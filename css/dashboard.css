@@ -244,7 +244,7 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
 .type-meta { font-family: var(--sans); font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: normal; word-spacing: normal; color: var(--body); }
 .type-row { padding: var(--s6) 0; border-bottom: 1px solid var(--line); }
 .type-name { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--body); }
-.type-tok code { display: inline-block; padding: 0 var(--s2); border-radius: var(--s1); background: var(--line); font-family: var(--sans); font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: normal; word-spacing: normal; color: var(--ink); }
+.type-tok code { display: inline-block; padding: 0 var(--s2); border-radius: var(--s1); background: var(--line); font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: var(--ink); } /* only the Token cell is mono; Role, Weight, Size and Line Height stay Instrument Sans 400 */
 .type-note { margin-top: var(--s4); color: var(--faint); font-size: 12px; line-height: 16px; }
 @media (max-width: 900px) {
   .type-head { display: none; }
