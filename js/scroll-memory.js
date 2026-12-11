@@ -38,8 +38,6 @@
   function apply(){
     if(!restoring||gated()) return;
     const y=target(); last=y; jump(y);
-    /* settled once nothing has moved the layout for 600ms */
-    clearTimeout(quietTimer); quietTimer=setTimeout(()=>{ if(Math.abs(window.scrollY-Math.max(0,target()))<=2) finish(); else apply(); },600);
   }
   if(restoring){
     /* the user taking over always wins */
@@ -51,7 +49,11 @@
     /* any height change (traffic panel, agents list, iframe stage, fonts) re-applies until things go quiet */
     if("ResizeObserver" in window){ ro=new ResizeObserver(apply); ro.observe(document.body); const st=document.getElementById("stage-wrap"); if(st) ro.observe(st); }
     new MutationObserver(apply).observe(de,{attributes:true,attributeFilter:["class"]});
-    hardStop=setTimeout(finish,8000);
+    /* Keep holding the saved place through late layout (fonts, images, traffic, iframe) until the user touches the page.
+       Anything that moves the page without user input (anchor jumps, focus(), scrollIntoView in the preview iframe,
+       browser default restore) is put back. The window ends after 12s or at the first wheel/touch/key/click. */
+    window.addEventListener("scroll",()=>{ if(restoring&&Math.abs(window.scrollY-Math.max(0,target()))>2) apply(); },{passive:true});
+    hardStop=setTimeout(finish,12000);
   }
   let to=0,lastSave=0;
   window.addEventListener("scroll",()=>{
