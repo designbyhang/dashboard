@@ -237,7 +237,6 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
    Header and metadata use the mono label style; rows are separated by full-width 1px rules. */
 .type-table { min-width: 0; }
 .type-fam { color: var(--body); font-size: 16px; line-height: 24px; margin-bottom: var(--s6); }
-.type-group { margin-top: var(--s6); font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: #333; }
 .type-head, .type-row { display: grid; grid-template-columns: 184px 72px minmax(0, 1fr) minmax(0, 1fr) 160px; gap: var(--s4); align-items: center; }
 .type-head { padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
 .type-head span { font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: #333; text-transform: none; }
