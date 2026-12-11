@@ -236,7 +236,7 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
 /* Typography table (Atlassian pattern): Preview | Token | Font weight | Font size | Line height.
    Header and metadata use the mono label style; rows are separated by full-width 1px rules. */
 .type-table { min-width: 0; }
-.type-fam { color: var(--body); font-size: 16px; line-height: 24px; margin-bottom: var(--s6); }
+.type-fam { color: var(--body); font-size: 16px; line-height: 24px; margin-bottom: var(--s6); background: var(--paper); border-radius: var(--s4); corner-shape: superellipse(1.3); padding: var(--s6); } /* same card as the Foundations rules above (.rules li) */
 .type-head, .type-row { display: grid; grid-template-columns: 32px 184px minmax(0, 1fr) minmax(0, 1fr) 72px 200px; gap: var(--s4) var(--s6); align-items: center; }
 .type-head { padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
 .type-head span { font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: #333; text-transform: none; }
