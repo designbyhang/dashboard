@@ -91,10 +91,14 @@ a { color: inherit; }
 .sub-kicker { margin-top: var(--s8); font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mute); }
 /* How I design / How I lead: shared stacked list */
 .formula { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s4); counter-reset: none; }
-.formula li { display: grid; grid-template-columns: var(--s12) 1fr; gap: var(--s4); align-items: baseline; padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.formula li { display: block; padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
 .formula li:last-child { border-bottom: 0; padding-bottom: 0; }
 .formula .step { font-size: 16px; line-height: 24px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.formula p { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; }
+.formula p { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; color: var(--ink); }
+.formula .cat { font-weight: 600; color: #000; }
+.acrostic p { color: #4a4a4a; }
+.acrostic .initial { font-weight: 700; color: #000; }
+.hang .sub-kicker, .block > .sub-kicker { color: var(--mute); }
 /* How I lead: HANG lines, same list style as How I design */
 .hang { margin-top: var(--s8); padding-top: var(--s6); border-top: 1px solid var(--line); }
 .hang .sub-kicker { margin-top: 0; }
