@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="js/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Private staging dashboard for Hang Zheng. Not the live portfolio.">
+<title>Dashboard — Design by Hang</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<a class="skip" href="#principles">Skip to content</a>
+<header class="mast">
+  <div class="mast-title">
+    <p class="kicker">Design by Hang</p>
+    <h1>Dashboard</h1>
+  </div>
+  <p class="lede">Private staging tool for Hang Zheng. Token edits stay in this browser. Nothing here publishes to the live site.</p>
+</header>
+<nav class="jump" aria-label="Sections">
+  <a href="#principles">Principles</a>
+  <a href="#tokens">Tokens</a>
+  <a href="#traffic">Traffic</a>
+  <a href="#agents">Agents</a>
+</nav>
+<main>
+  <section id="principles" class="block" aria-labelledby="principles-title">
+    <p class="kicker">01</p>
+    <h2 id="principles-title">Principles</h2>
+    <ol class="acrostic">
+      <li><span class="letter">H</span><p>Human first</p></li>
+      <li><span class="letter">A</span><p>Aligns brands</p></li>
+      <li><span class="letter">N</span><p>Never stops</p></li>
+      <li><span class="letter">G</span><p>Goes beyond</p></li>
+    </ol>
+    <ul class="rules">
+      <li>
+        <h3>8pt grid</h3>
+        <p>Even spacing scale: 4, 8, 12, 16, 24, 32, 40, and onward.</p>
+        <div class="scale" aria-hidden="true">
+          <span><i style="width:4px"></i>4</span>
+          <span><i style="width:8px"></i>8</span>
+          <span><i style="width:12px"></i>12</span>
+          <span><i style="width:16px"></i>16</span>
+          <span><i style="width:24px"></i>24</span>
+          <span><i style="width:32px"></i>32</span>
+          <span><i style="width:40px"></i>40</span>
+        </div>
+      </li>
+      <li>
+        <h3>Motion</h3>
+        <p>Durations, delays, and holds are multiples of 8 ms.</p>
+      </li>
+      <li>
+        <h3>Squircle corners</h3>
+        <p>60% corner smoothing, from the shared squircle.</p>
+        <div class="sq" aria-hidden="true"></div>
+      </li>
+      <li>
+        <h3>Fix at the root</h3>
+        <p>Change the shared component. Do not patch the instance.</p>
+      </li>
+      <li>
+        <h3>Real vectors</h3>
+        <p>Exact Figma vectors and real source assets only. Never redrawn.</p>
+      </li>
+      <li>
+        <h3>Restraint</h3>
+        <p>Stillness where it belongs. One demo playing at a time.</p>
+      </li>
+      <li>
+        <h3>Sound follows motion</h3>
+        <p>A sound is earned by a visual event, never generic.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="tokens" class="block" aria-labelledby="tokens-title">
+    <p class="kicker">02</p>
+    <h2 id="tokens-title">Tokens</h2>
+    <p class="lede">Controls write CSS variables into the staging copy. They snap to the even spacing scale and to 8 ms. Reset restores the published values. Saved only in localStorage.</p>
+    <div class="controls">
+      <fieldset>
+        <legend>Page</legend>
+        <div class="choices" id="page-choices">
+          <button type="button" data-page="/staging/index.html" aria-pressed="true">Homepage</button>
+          <button type="button" data-page="/staging/projects/fmss.html" aria-pressed="false">FMSS case study</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Corner radius</legend>
+        <div class="choices" id="radius-choices" role="group" aria-label="Corner radius"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Spacing unit</legend>
+        <p class="hint">4 is the live unit. Steps stay on 4, 8, 12, 16, 24, 32, 40, and onward.</p>
+        <div class="choices" id="space-choices" role="group" aria-label="Spacing unit"></div>
+      </fieldset>
+      <fieldset class="times">
+        <legend>Motion</legend>
+        <label>Entrance <input id="dur-in" type="number" min="0" max="4000" step="8" value="800" inputmode="numeric"> <span>ms</span></label>
+        <label>Micro <input id="dur-micro" type="number" min="0" max="4000" step="8" value="200" inputmode="numeric"> <span>ms</span></label>
+        <label>Delay <input id="dur-delay" type="number" min="0" max="4000" step="8" value="50" inputmode="numeric"> <span>ms</span></label>
+        <label>Loop <input id="dur-nudge" type="number" min="0" max="4000" step="8" value="1800" inputmode="numeric"> <span>ms</span></label>
+        <label class="ease">Easing
+          <select id="ease">
+            <option value="live">Live curves</option>
+            <option value="smooth">Smooth cubic-bezier(.2,.7,.2,1)</option>
+            <option value="out">Ease out</option>
+            <option value="standard">Standard</option>
+            <option value="linear">Linear</option>
+          </select>
+        </label>
+      </fieldset>
+      <div class="control-row">
+        <button type="button" id="reset-tokens" class="reset">Reset to live values</button>
+        <p id="token-state" aria-live="polite">Live values</p>
+      </div>
+      <fieldset>
+        <legend>Preview width</legend>
+        <div class="choices" id="width-choices">
+          <button type="button" data-width="desktop" aria-pressed="true">Desktop</button>
+          <button type="button" data-width="tablet" aria-pressed="false">Tablet</button>
+          <button type="button" data-width="mobile" aria-pressed="false">Mobile</button>
+        </div>
+      </fieldset>
+    </div>
+    <div class="stage" id="stage-wrap">
+      <iframe id="stage" title="Staging copy of the homepage" src="staging/index.html"></iframe>
+    </div>
+  </section>
+
+  <section id="traffic" class="block" aria-labelledby="traffic-title">
+    <p class="kicker">03</p>
+    <h2 id="traffic-title">Traffic</h2>
+    <p class="lede">GoatCounter counts unique path-visits per session. The figure below is page visits. A session count, when the file has one, is labeled approximate sessions.</p>
+    <div id="traffic-panel" class="panel" aria-live="polite"></div>
+    <p class="note">Hang's own devices are excluded since 16 Nov 2026.</p>
+  </section>
+
+  <section id="agents" class="block" aria-labelledby="agents-title">
+    <p class="kicker">04</p>
+    <h2 id="agents-title">Agents</h2>
+    <div id="agent-panel" class="panel" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="colophon">
+  <p>Staging copy only. designbyhang.com is untouched.</p>
+</footer>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

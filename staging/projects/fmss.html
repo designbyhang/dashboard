@@ -1,0 +1,242 @@
+<!-- Staging copy of the public FMSS case study. Gate, analytics, and the easter-egg script are omitted. Embedded prototypes are not included. -->
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../../js/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>(function(){try{var t=localStorage.getItem("dbh-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta name="theme-color" content="#ededed"><script>if(document.documentElement.dataset.theme==="dark")document.querySelector("meta[name=theme-color]").content="#111111"</script>
+
+<link rel="canonical" href="https://designbyhang.com/projects/fmss.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facebook Monetization Split Screen — Design by Hang</title>
+<meta name="description" content="Building a shared interaction model for Facebook's ad experiences.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/type.css?v=370"><link rel="stylesheet" href="../css/gate.css?v=339"><link rel="stylesheet" href="../css/case.css?v=519"><link rel="stylesheet" href="../css/arrows.css?v=347"><link rel="stylesheet" href="../css/theme.css?v=432"><link rel="stylesheet" href="../css/hang-egg.css?v=521"><link rel="stylesheet" href="../css/card.css?v=400"><link rel="stylesheet" href="../preview/shared/feed/feed.css?v=359"><link rel="stylesheet" href="../css/proto-fs.css?v=432">
+</head>
+<!--
+  HOW TO EDIT: all copy is plain HTML below; each <section> is one chapter.
+  Images live in ../content/projects/fmss/case/ (webp, 2x). Swap a file with the same name, or change src/alt.
+  Images marked data-video="…" are stills standing in for video (see content/projects/fmss/VIDEO_PLACEHOLDERS.md).
+  To swap in a video: replace the <img> with <video src="…mp4" poster="(same webp)" autoplay muted loop playsinline></video>.
+-->
+<body class="cs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="../index.html" aria-label="Design by Hang, home">DESIGN BY HANG</a>
+  <span class="bar-mid" id="bar-mid" aria-hidden="true"></span>
+  <nav class="bar-right" aria-label="Site"><a class="ax" href="../index.html" aria-label="Back to home"><span class="arr arr-back" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span><span class="t">BACK</span></a></nav>
+  <div class="prog" aria-hidden="true"><i></i></div>
+</header>
+
+<nav class="toc" aria-label="On this page"><ol>
+  <li><a href="#overview">Overview</a></li><li><a href="#problem">Problem</a></li><li><a href="#insights">Insights</a></li>
+  <li><a href="#opportunity">Opportunity</a></li><li><a href="#solution">Solution</a></li><li><a href="#adoption">Validation</a></li>
+  <li><a href="#system">Scale</a></li><li><a href="#evolution">Evolution</a></li><li><a href="#results">Results</a></li>
+</ol></nav>
+
+<main id="main" class="sheet">
+<div class="cs-head">
+<section id="top" class="wrap hero">
+  <p class="kicker fx">Case Study · Facebook</p>
+  <h1 class="fx">Facebook Monetization<br>Split Screen</h1>
+  <p class="sum fx">Building a shared interaction model for Facebook's ad experiences.</p>
+  <dl class="meta fx">
+    <div><dt>Role</dt><dd>Lead Product Designer</dd></div>
+    <div><dt>Scope</dt><dd>Cross-Org Framework, Vision to Adoption</dd></div>
+    <div><dt>Timeline</dt><dd>2023–2025</dd></div>
+  </dl>
+</section>
+
+<figure class="bleed hero-media fx">
+  <div class="media cover hero-slot fmss-wrap"><img src="../assets/cover-fmss-hero.webp?v=355" width="2944" height="1640" alt="Facebook Monetization Split Screen project cover"><span class="fmss-anim" data-fmss-anim data-art="2944 1640 1088 240" aria-hidden="true"></span></div>
+</figure>
+</div>
+
+<div class="wrap">
+  <section id="overview" data-title="Overview" class="sec sec-grid">
+    <p class="sec-label">01 — Overview</p>
+    <div class="prose fx">
+      <p>In 2023, I developed FMSS, a design framework to unify Facebook's ad experiences. I aligned stakeholders across Meta organizations and scaled its adoption throughout the app, establishing it as a canonical framework for Facebook Design.</p>
+      <p>Its interaction patterns went on to influence broader industry approaches to ad engagement. In 2025, FMSS generated over $51M in incremental revenue for Meta.</p>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="problem" data-title="Problem" class="sec sec-grid">
+    <p class="sec-label">02 — Problem</p>
+  </section>
+  <figure class="fig fx" style="margin-bottom:72px"><div class="media dark draw mframe"><img src="../assets/fmss/research-drawing.webp?v=355" width="1920" height="1080" loading="lazy" alt="A hand-drawn scribble of overlapping loops and ellipses"></div>
+    <figcaption>When asked how the Facebook app's navigation works, a research participant drew this.</figcaption></figure>
+
+</div>
+<figure class="bleed fig fx" style="margin-bottom:72px"><div class="media dark mframe exit-rings"><img src="../assets/fmss/exit-affordances-base.webp?v=355" width="3840" height="2160" loading="lazy" alt="Ten Facebook surfaces in two rows (Marketplace PDP, Lead Gen Form, Stories, Image Viewer, In-App Browser, Reels, Video Feed, Fullscreen Video, Was Live Video, In-App Browser), each with its exit control circled in red" data-video="fmss_04"><svg class="rings" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g><circle cx="103" cy="181" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="103" cy="181" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="721" cy="143" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="721" cy="143" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="1092" cy="196" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="1092" cy="196" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="1192" cy="175" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="1192" cy="175" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="1559" cy="185" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="1559" cy="185" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="100" cy="633" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="100" cy="633" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="464" cy="632" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="464" cy="632" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="1092" cy="632" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="1092" cy="632" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="1198" cy="624" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="1198" cy="624" r="25" fill="none" stroke="#ff5151" stroke-width="2"/><circle cx="1546" cy="621" r="24" fill="#ff5151" fill-opacity=".08"/><circle cx="1546" cy="621" r="25" fill="none" stroke="#ff5151" stroke-width="2"/></g></svg></div>
+    <figcaption>Exit affordances across Facebook surfaces.</figcaption></figure>
+
+
+<div class="wrap">
+  <div class="sec-grid sec" style="padding-top:72px">
+    <p class="sec-label" aria-hidden="true"></p>
+    <div class="prose fx no-label">
+      <h2>A fragmented experience, multiplied by a fragmented organization</h2>
+      <p class="t-body">Facebook had accumulated years of localized product decisions, leaving people with inconsistent navigation patterns across surfaces.</p>
+      <p class="t-body">Ad experiences were no exception. Teams across Meta's monetization efforts independently built split screen experiences for different ad objectives, each optimized for their immediate needs.</p>
+      <p class="t-body">Without a unified framework in place, every new ad objective introduced a new way of interacting with split screen. The ad experience became harder to predict, and consistency became even harder to achieve.</p>
+    </div>
+  </div>
+  <div class="fig fx inc2">
+    <div class="inc-row" data-alternate>
+      <figure class="inc-col">
+        <div class="media mframe video pd-label"><div class="inc-scr">
+          <video class="demo-video" muted loop playsinline preload="auto" poster="../assets/fmss/inconsist-demo-poster.webp?v=382" width="636" height="1376" aria-label="Ad with Offsite Conversions objective">
+            <source src="../assets/fmss/inconsist-demo-1280.mp4?v=382" type="video/mp4" media="(max-width: 900px)">
+            <source src="../assets/fmss/inconsist-demo-1280.webm?v=382" type="video/webm" media="(max-width: 900px)">
+            <source src="../assets/fmss/inconsist-demo.mp4?v=382" type="video/mp4">
+            <source src="../assets/fmss/inconsist-demo.webm?v=382" type="video/webm">
+          </video>
+        </div></div>
+        <figcaption>Ad with Offsite Conversions objective</figcaption>
+      </figure>
+      <figure class="inc-col">
+        <div class="media mframe carousel pd-label" data-nodots data-dur="4000" data-hand="800" tabindex="0" aria-roledescription="carousel" aria-label="Slide 1 of 4">
+          <div class="car-track">
+            <img class="is-active" src="../assets/fmss/inconsist-1.webp?v=382" width="1440" height="1620" alt="">
+            <img src="../assets/fmss/inconsist-2.webp?v=382" width="1440" height="1620" alt="">
+            <img src="../assets/fmss/inconsist-3.webp?v=382" width="1440" height="1620" alt="">
+            <img src="../assets/fmss/inconsist-4.webp?v=382" width="1440" height="1620" alt="">
+          </div>
+        </div>
+        <figcaption data-static>Nav affordances &amp; video controls across ad objectives</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="insights" data-title="Insights" class="sec sec-grid">
+    <p class="sec-label">03 — Insights</p>
+    <div class="prose fx">
+      <h2 class="quote">Different objectives,<br>same user task</h2>
+      <p class="t-body">Ads served a range of objectives, from Conversions and Lead Generation to Business Messages and App Installs, but shared the same task: moving people from discovery to engagement to conversion.</p>
+      <h2 class="quote">Disconnected teams,<br>duplicated effort</h2>
+      <p class="t-body">Without a unified strategy or shared guidance, teams had to reinvent solutions independently, increasing development costs and making it harder to evolve the ad experience as a whole.</p>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="opportunity" data-title="Opportunity" class="sec sec-grid">
+    <p class="sec-label">04 — Opportunity</p>
+    <div class="prose fx">
+      <h2>How might we unify fragmented ad experiences<br>to create greater consistency and make them easier<br>to evolve?</h2>
+      <ol class="list">
+        <li><b>Establish a shared interaction model</b>To create familiarity and reinforce a consistent mental model across ad experiences.</li>
+        <li><b>Build reusable infrastructure</b>To enable system-level updates, reduce maintenance costs, and accelerate new monetization opportunities.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="solution" data-title="Solution" class="sec sec-grid">
+    <p class="sec-label">05 — Solution</p>
+    <div class="prose fx">
+      <h2>FMSS:<br>A design framework that establishes a consistent interaction model across ad objectives and Facebook surfaces</h2>
+    </div>
+  </section>
+</div>
+<figure class="bleed fig fx"><div class="media mframe sol" style="background:var(--frame)"><iframe data-src="../preview/fmss-sol1/?embed=1&v=499" data-autoplay title="Animation: feed ad, split screen and full screen across four ad objectives" loading="lazy" tabindex="-1" aria-hidden="true" style="display:block;width:100%;height:100%;border:0;pointer-events:none"></iframe></div>
+  <figcaption>A unified split screen experience across <strong>ad objectives</strong>.</figcaption></figure>
+<figure class="bleed fig fx" style="margin-top:72px"><div class="media mframe sol" style="background:var(--frame)"><iframe data-src="../preview/fmss-sol2/?embed=1&v=499" data-autoplay title="Animation: ad, split screen and full screen across four Facebook surfaces" loading="lazy" tabindex="-1" aria-hidden="true" style="display:block;width:100%;height:100%;border:0;pointer-events:none"></iframe></div>
+  <figcaption>A unified split screen experience across <strong>Facebook surfaces</strong>.</figcaption></figure>
+<figure class="bleed fig fx" style="margin-top:72px"><div class="media mframe carousel" tabindex="0" aria-roledescription="carousel" aria-label="Slide 1 of 4">
+  <div class="car-track">
+    <span class="car-slide is-active"><img class="theme-light" src="../assets/fmss/solution-1-light.webp?v=421" width="3840" height="2160" alt="FMSS Anatomy"><img class="theme-dark" src="../assets/fmss/solution-1-dark.webp?v=421" width="3840" height="2160" alt="FMSS Anatomy"></span>
+    <span class="car-slide"><img class="theme-light" src="../assets/fmss/solution-2-light.webp?v=421" width="3840" height="2160" alt="FMSS Principles"><img class="theme-dark" src="../assets/fmss/solution-2-dark.webp?v=421" width="3840" height="2160" alt="FMSS Principles"></span>
+    <span class="car-slide"><img class="theme-light" src="../assets/fmss/solution-3-light.webp?v=421" width="3840" height="2160" alt="FMSS Properties"><img class="theme-dark" src="../assets/fmss/solution-3-dark.webp?v=421" width="3840" height="2160" alt="FMSS Properties"></span>
+    <span class="car-slide"><img class="theme-light" src="../assets/fmss/solution-4-light.webp?v=421" width="3840" height="2160" alt="FMSS Best Practices"><img class="theme-dark" src="../assets/fmss/solution-4-dark.webp?v=421" width="3840" height="2160" alt="FMSS Best Practices"></span>
+  </div>
+</div>
+  <figcaption>FMSS <span class="ss-roll"><span class="is-on">Anatomy</span><span aria-hidden="true">Principles</span><span aria-hidden="true">Properties</span><span aria-hidden="true">Best Practices</span></span></figcaption></figure>
+
+<div class="wrap">
+  <section id="adoption" data-title="Validation" class="sec sec-grid">
+    <p class="sec-label">06 — Validation</p>
+    <div class="prose fx">
+      <h2>Adoption is where a framework proves its value</h2>
+      <p class="t-body">Because ad experiences spanned multiple organizations beyond Facebook Monetization (Browser Ecosystem, App &amp; Gaming, Business Messaging, and more), I worked team by team to galvanize cross-functional partners around a unified vision through design advocacy, strategic reviews, and close collaboration.</p>
+      <p class="t-body">Through a series of cross-org experiments, we validated the framework across existing use cases, demonstrating its ability to improve user experience and business outcomes.</p>
+    </div>
+  </section>
+
+  <div class="sub fx"><h3>Unified Split Screen</h3><p>Brings every split screen experience into one prototype, with a consistent interaction model across ad objectives and Facebook surfaces.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/fmss-all/?embed=1&amp;inline=1&amp;v=527" data-autoplay title="Unified Split Screen, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+
+  <section id="system" data-title="Scale" class="sec sec-grid">
+    <p class="sec-label">07 — Scale</p>
+    <div class="prose fx">
+      <h2>A structured system,<br>built for growth</h2>
+      <p class="t-body">The unification effort went beyond fixing a fragmented user experience. It reshaped how Facebook ad post clicks were architected by establishing a layered system that separated shared infrastructure from experience-specific logic.</p>
+      <p class="t-body">This scalable foundation enabled us to validate new features and iterate holistically across split screen experiences, from the way media and the bottom sheet divide the screen to how video controls, gestures, and transitions behave.</p>
+      <p class="t-body">With the system in place, we even brought split screen experiences to Facebook ads on iPad for the first time.</p>
+    </div>
+  </section>
+</div>
+<div class="bleed fx iter-wrap">
+    <ul class="iter-grid">
+      <li><b>Split Ratio</b><span>More flexible anchor points</span><i class="iter-vis" aria-hidden="true"><svg viewBox="0 0 48 76"><defs><clipPath id="ivSrClip"><rect x="7" y="5" width="34" height="66" rx="5"/></clipPath></defs><rect class="iv-ph" x="6" y="4" width="36" height="68" rx="6"/><rect class="iv-med iv-sr-top" x="9" y="7" width="30" height="28" rx="3"/><line class="iv-dim iv-sr-line" x1="7.5" y1="36.5" x2="40.5" y2="36.5"/><g clip-path="url(#ivSrClip)"><rect class="iv-faint iv-sr-bot" x="7" y="38" width="34" height="34" rx="4"/><rect class="iv-hdl iv-sr-hdl" x="20" y="41" width="8" height="1.5" rx=".75"/></g></svg></i></li>
+      <li><b>Tap to Pause/Resume</b><span>More intuitive video playback</span><i class="iter-vis" aria-hidden="true"><svg viewBox="0 0 48 76"><defs><clipPath id="ivTpClip"><rect x="7" y="5" width="34" height="66" rx="5"/></clipPath></defs><rect class="iv-ph" x="6" y="4" width="36" height="68" rx="6"/><rect class="iv-med" x="9" y="7" width="30" height="44" rx="3"/><g clip-path="url(#ivTpClip)"><rect class="iv-faint" x="7" y="54" width="34" height="18" rx="4"/><rect class="iv-hdl" x="20" y="57" width="8" height="1.5" rx=".75"/></g><circle class="iv-str iv-tp-ring" cx="24" cy="29" r="7.5" opacity="0"/><g class="iv-tp-pause"><rect class="iv-ink" x="21.5" y="25.5" width="1.6" height="7" rx=".8"/><rect class="iv-ink" x="24.9" y="25.5" width="1.6" height="7" rx=".8"/></g><path class="iv-ink iv-tp-play" transform="translate(18 23) scale(.75)" d="M5.087 4L5.087 12A0.8 0.8 0 0 0 6.311 12.678L12.711 8.678A0.8 0.8 0 0 0 12.711 7.322L6.311 3.322A0.8 0.8 0 0 0 5.087 4Z"/></svg></i></li>
+      <li><b>Media Controls</b><span>Simplified UI with auto-hide</span><i class="iter-vis" aria-hidden="true"><svg viewBox="0 0 48 76"><defs><clipPath id="ivMcClip"><rect x="7" y="5" width="34" height="66" rx="5"/></clipPath></defs><rect class="iv-ph" x="6" y="4" width="36" height="68" rx="6"/><rect class="iv-med" x="9" y="7" width="30" height="44" rx="3"/><g clip-path="url(#ivMcClip)"><rect class="iv-faint" x="7" y="54" width="34" height="18" rx="4"/><rect class="iv-hdl" x="20" y="57" width="8" height="1.5" rx=".75"/></g><g class="iv-mc-ui"><rect class="iv-ink" x="12" y="40.6" width="7" height="2.4" rx="1.2" opacity=".6"/><circle class="iv-ink" cx="30.8" cy="41.8" r="1.2" opacity=".6"/><circle class="iv-ink" cx="34.8" cy="41.8" r="1.2" opacity=".6"/><rect class="iv-trk" x="12" y="46" width="24" height="2" rx="1"/><rect class="iv-ink iv-mc-fill" x="12" y="46" width="5" height="2" rx="1"/></g></svg></i></li>
+      <li><b>Entry/Exit Animations</b><span>Smoother transitions between ad states</span><i class="iter-vis" aria-hidden="true"><svg viewBox="0 0 48 76"><defs><clipPath id="ivEeClip"><rect x="7" y="5" width="34" height="66" rx="5"/></clipPath></defs><rect class="iv-ph" x="6" y="4" width="36" height="68" rx="6"/><g clip-path="url(#ivEeClip)"><rect class="iv-med iv-ee-m" x="7" y="21" width="34" height="34" rx="0"/><g class="iv-ee-s"><rect class="iv-faint" x="7" y="38" width="34" height="34" rx="4"/><rect class="iv-hdl" x="20" y="41" width="8" height="1.5" rx=".75"/></g></g></svg></i></li>
+      <li><b>Gesture Interactions</b><span>Refined swipe and drag behaviors</span><i class="iter-vis" aria-hidden="true"><svg viewBox="0 0 48 76"><defs><clipPath id="ivGsClip"><rect x="7" y="5" width="34" height="66" rx="5"/></clipPath></defs><rect class="iv-ph" x="6" y="4" width="36" height="68" rx="6"/><g clip-path="url(#ivGsClip)"><rect class="iv-med" x="9" y="7" width="30" height="28" rx="3"/><rect class="iv-faint iv-gs-s" x="7" y="38" width="34" height="34" rx="4"/><rect class="iv-hdl iv-gs-h" x="20" y="41" width="8" height="1.5" rx=".75"/><circle class="iv-ink iv-gs-d" cx="24" cy="48" r="3.5"/></g></svg></i></li>
+      <li><b>Scrubber &amp; Thumbnail</b><span>Faster navigation with previews</span><i class="iter-vis" aria-hidden="true"><svg viewBox="0 0 48 76"><defs><clipPath id="ivScClip"><rect x="7" y="5" width="34" height="66" rx="5"/></clipPath></defs><rect class="iv-ph" x="6" y="4" width="36" height="68" rx="6"/><rect class="iv-med" x="9" y="7" width="30" height="44" rx="3"/><g clip-path="url(#ivScClip)"><rect class="iv-faint" x="7" y="54" width="34" height="18" rx="4"/><rect class="iv-hdl" x="20" y="57" width="8" height="1.5" rx=".75"/></g><rect class="iv-trk" x="12" y="46" width="24" height="2" rx="1"/><rect class="iv-ink iv-sc-f" x="12" y="46" width="5" height="2" rx="1"/><rect class="iv-faint iv-sc-t" x="11" y="25" width="12" height="16" rx="2"/><circle class="iv-ink iv-sc-k" cx="17" cy="47" r="2.5"/></svg></i></li>
+      <li><b>Format Extensibility</b><span>Flexible support across ad experiences</span><i class="iter-vis" aria-hidden="true"><svg viewBox="0 0 48 76"><defs><clipPath id="ivMfClip"><rect x="7" y="5" width="34" height="66" rx="5"/></clipPath></defs><rect class="iv-ph" x="6" y="4" width="36" height="68" rx="6"/><g clip-path="url(#ivMfClip)"><g class="iv-mf-1"><rect class="iv-med" x="9" y="7" width="30" height="28" rx="3"/><path class="iv-ink" transform="translate(18 15) scale(.75)" d="M5.087 4L5.087 12A0.8 0.8 0 0 0 6.311 12.678L12.711 8.678A0.8 0.8 0 0 0 12.711 7.322L6.311 3.322A0.8 0.8 0 0 0 5.087 4Z"/></g><g class="iv-mf-2"><rect class="iv-med" x="9" y="7" width="30" height="28" rx="3"/><path class="iv-ink" fill-rule="evenodd" d="M21.1 16.5H26.9A1.6 1.6 0 0 1 28.5 18.1V23.9A1.6 1.6 0 0 1 26.9 25.5H21.1A1.6 1.6 0 0 1 19.5 23.9V18.1A1.6 1.6 0 0 1 21.1 16.5ZM22 18A1 1 0 1 0 22 20A1 1 0 1 0 22 18ZM20.4 24.3L22.6 21.3L24.5 23.4L25.8 22L27.6 24.3Z"/></g><g class="iv-mf-3"><circle class="iv-hdl" cx="11.5" cy="20" r="2.5"/><rect class="iv-hdl" x="15.5" y="19" width="9" height="2" rx="1"/><rect class="iv-hdl" x="9" y="24.5" width="30" height="2" rx="1"/><rect class="iv-hdl" x="9" y="28.5" width="30" height="2" rx="1"/><rect class="iv-hdl" x="9" y="32.5" width="18" height="2" rx="1"/></g><g class="iv-mf-4"><rect class="iv-med" x="5.5" y="7" width="3.5" height="28" rx="1.5"/><rect class="iv-med" x="11" y="7" width="26" height="28" rx="3"/><rect class="iv-med" x="39" y="7" width="3.5" height="28" rx="1.5"/></g><rect class="iv-faint" x="7" y="38" width="34" height="34" rx="4"/><rect class="iv-hdl" x="20" y="41" width="8" height="1.5" rx=".75"/></g></svg></i></li>
+      <li class="iter-ipad"><b>Split Screen on iPad</b><span>Adaptive portrait and landscape layouts</span><i class="iter-vis iter-vis-ipad" aria-hidden="true"><svg viewBox="0 0 68 76"><defs><clipPath id="ivPadPtClip"><rect x="12" y="5" width="44" height="66" rx="5"/></clipPath><clipPath id="ivPadLsClip"><rect x="1" y="16" width="66" height="44" rx="5"/></clipPath></defs><g class="iv-pad-dev"><rect class="iv-ph" x="11" y="4" width="46" height="68" rx="6"/><g class="iv-pad-pt-g" clip-path="url(#ivPadPtClip)"><g class="iv-pad-fl-pt"><rect class="iv-faint" x="20" y="5" width="28" height="18.1"/><rect class="iv-faint" x="20" y="52.9" width="28" height="18.1"/></g><rect class="iv-med iv-pad-m-pt" x="20" y="24" width="28" height="28" rx="0"/><g class="iv-pad-s-pt"><rect class="iv-faint" x="12" y="38" width="44" height="34" rx="4"/><rect class="iv-hdl" x="30" y="41" width="8" height="1.5" rx=".75"/></g></g></g><g class="iv-pad-ls-g" clip-path="url(#ivPadLsClip)"><g class="iv-pad-fl-ls"><rect class="iv-faint" x="20" y="16" width="28" height="7.1"/><rect class="iv-faint" x="20" y="52.9" width="28" height="7.1"/></g><rect class="iv-med iv-pad-m-ls" x="20" y="24" width="28" height="28" rx="0"/><rect class="iv-faint iv-pad-s-ls" x="35" y="16" width="32" height="44" rx="4"/></g></svg></i></li>
+    </ul>
+</div>
+<div class="wrap">
+
+  <section id="evolution" data-title="Evolution" class="sec sec-grid">
+    <p class="sec-label">08 — Evolution</p>
+    <div class="prose fx">
+      <h2>New experiences, one cohesive system</h2>
+      <p>FMSS continues to evolve, enabling new monetization opportunities across Facebook. Here are a few key projects powered by FMSS, each designed to help people explore ads in context while driving more qualified traffic for advertisers.</p>
+    </div>
+  </section>
+
+  <div class="sub fx"><h3>Caption &amp; Browse</h3><p>Gives people a quick preview of the ad's destination the moment they want to learn more, without pulling them out of Reels.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/fmss-cb/?embed=1&amp;inline=1&amp;v=499" data-autoplay title="Caption &amp; Browse, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+
+  <div class="sub fx"><h3>H-Scroll &amp; Browse</h3><p>Turns multi-product ads into a swipe-able split screen, so people can browse product details side by side without leaving the ad.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/fmss-hs/?embed=1&amp;inline=1&amp;v=499" data-autoplay title="H-Scroll &amp; Browse, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+
+  <div class="sub fx"><h3>Profile &amp; Browse</h3><p>Lets people peek at the ad's destination without leaving the brand's Profile.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/fmss-profile/?embed=1&amp;inline=1&amp;v=499" data-autoplay title="Profile &amp; Browse, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+
+  <section id="results" data-title="Results" class="sec sec-grid">
+    <p class="sec-label">09 — Results</p>
+  </section>
+  <dl class="meta results fx">
+    <div><dd><b class="rv">$51M iRev</b><p><b>Incremental Revenue</b> generated for Meta in 2025 through feature, surface, and platform expansion enabled by FMSS.</p></dd></div>
+    <div><dd><b class="rv">6.4 EYS</b><p><b>Engineering Years Saved</b> for Facebook through reduced operational costs in product development, testing, and SEV response, enabled by FMSS.</p></dd></div>
+  </dl>
+
+  <aside class="next fx" aria-label="Next project">
+    <a class="next-hit proj" href="vac.html" aria-label="Next project: Video Ad Chaining"><p class="k ax" aria-hidden="true"><span class="t">NEXT <span class="t2">CASE STUDY</span></span><span class="arr" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span></p><span class="next-card"><span class="media-wrap"><img src="../assets/cover-vac-home.webp?v=400" width="2880" height="1640" loading="lazy" alt="" draggable="false"></span></span></a>
+  </aside>
+</div>
+</main>
+<footer class="foot"><a class="ax" href="#top"><span class="t">BACK TO TOP</span><span class="arr arr-up" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span></a></footer>
+<footer class="bot"><span><span class="c-sr">© </span><span class="c-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.333"/><circle class="c-arc" cx="8" cy="8" r="3.4"/><circle class="c-eye" cx="5.87" cy="5.87" r="1"/><circle class="c-eye c-eye-r" cx="10.13" cy="5.87" r="1"/></svg></span><span class="t">2026 DESIGNBYHANG</span></span></footer>
+<script src="../js/demos.js?v=355"></script><script src="../js/squircle.js?v=375"></script><script src="../js/sfx.js?v=491"></script><script src="../js/theme.js?v=482"></script><script src="../js/fs-motion.js?v=355"></script><script src="../js/case.js?v=519"></script><script src="../js/proto-fs.js?v=326"></script><script src="../js/video-scrubber.js?v=424" defer></script><script src="../preview/shared/iab/header.js?v=137" defer></script><script src="../js/device-cover.js?v=355" defer></script><script src="../js/fmss-split.js?v=420" defer></script>
+<script src="../js/tokens-bridge.js"></script>
+</body></html>

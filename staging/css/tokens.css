@@ -1,0 +1,72 @@
+/* One token file for the staging copy.
+   Defaults are the published values, written the same way as the live CSS.
+   When the dashboard sets --s on the html element, spacing switches to the scaled formulas.
+   --card-radius stays unset so cards keep the live proportional radius until a control sets it. */
+
+:root {
+  --s: 4;
+
+  --side: clamp(16px, 3vw, 32px);
+  --m-in: 16px;
+  --gap: clamp(12px, 1.6vw, 24px);
+  --inset-wide: clamp(20px, 5vw, 72px);
+  --pad-y: 22px;
+  --pad-y-m: 18px;
+  --nav-gap: 20px;
+  --footer-gap: 16px;
+  --dot-gap: 12px;
+  --label-offset: 40px;
+  --strip-pad-t: 4px;
+  --strip-pad-b: 48px;
+  --stack-gap: 4px;
+
+  --radius-div: 30;
+  --radius-div-m: 20;
+  --r: 24px;
+
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --ease-ui: ease;
+  --dur-in: .8s;
+  --dur-in-delay: .05s;
+  --dur-micro: .2s;
+  --dur-ui: .25s;
+  --dur-link: .3s;
+  --dur-nudge: 1.8s;
+
+  --page: #ededed;
+  --ink: #171717;
+  --mute: #6f6f6f;
+  --faint: #9a9a9a;
+  --card: #fcfcfc;
+  --line: #e2e2e2;
+  --accent: #ff5a36;
+  --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "Bitcount Grid Single", ui-monospace, Menlo, monospace;
+  --h: min(68vh, 640px);
+}
+
+/* Inline --s from the dashboard (the style attribute contains "--s:"). */
+:root[style*="--s:"] {
+  --side: clamp(calc(16px * var(--s) / 4), calc(3vw * var(--s) / 4), calc(32px * var(--s) / 4));
+  --m-in: calc(16px * var(--s) / 4);
+  --gap: clamp(calc(12px * var(--s) / 4), calc(1.6vw * var(--s) / 4), calc(24px * var(--s) / 4));
+  --inset-wide: clamp(calc(20px * var(--s) / 4), calc(5vw * var(--s) / 4), calc(72px * var(--s) / 4));
+  --pad-y: calc(22px * var(--s) / 4);
+  --pad-y-m: calc(18px * var(--s) / 4);
+  --nav-gap: calc(20px * var(--s) / 4);
+  --footer-gap: calc(16px * var(--s) / 4);
+  --dot-gap: calc(12px * var(--s) / 4);
+  --label-offset: calc(40px * var(--s) / 4);
+  --strip-pad-t: calc(4px * var(--s) / 4);
+  --strip-pad-b: calc(48px * var(--s) / 4);
+  --stack-gap: calc(4px * var(--s) / 4);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --m-in: clamp(20px, 5vw, 72px);
+  }
+  :root[style*="--s:"] {
+    --m-in: var(--inset-wide);
+  }
+}

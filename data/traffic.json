@@ -1,0 +1,32 @@
+{
+  "range": {
+    "start": "2026-11-30",
+    "end": "2026-12-06"
+  },
+  "pageviews": 1,
+  "visitors": 1,
+  "top_pages": [
+    {
+      "path": "/",
+      "views": 1
+    }
+  ],
+  "previous": {
+    "range": {
+      "start": "2026-11-23",
+      "end": "2026-11-29"
+    },
+    "pageviews": 7,
+    "sessions_approx": 5,
+    "top_pages": [
+      {
+        "path": "/",
+        "views": 6
+      },
+      {
+        "path": "/projects/usps.html",
+        "views": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+<!-- Staging copy of the public designbyhang.com homepage. Passcode gate and GoatCounter are omitted so this private preview can show the page. This file is not the live site. -->
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../js/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>(function(){try{var t=localStorage.getItem("dbh-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta name="theme-color" content="#ededed"><script>if(document.documentElement.dataset.theme==="dark")document.querySelector("meta[name=theme-color]").content="#111111"</script>
+
+<link rel="canonical" href="https://designbyhang.com/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selected Case Studies — Design by Hang</title>
+<meta name="description" content="Hang Zheng is a product designer turning ambiguous, complex problems into user experiences and systems that scale.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/noto-sans-tc-500-sub.woff2?v=525" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/noto-sans-tc-400-sub.woff2?v=525" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/type.css?v=370"><link rel="stylesheet" href="css/gate.css?v=339"><link rel="stylesheet" href="css/home.css?v=525"><link rel="stylesheet" href="css/arrows.css?v=347"><link rel="stylesheet" href="css/theme.css?v=432"><link rel="stylesheet" href="css/hang-egg.css?v=521"><link rel="stylesheet" href="css/card.css?v=400">
+<script>/* return-to-card: set when a case study is left via BACK/next-project/browser back (see js/home.js) */(function(){try{var K="dbh-ret",r=JSON.parse(sessionStorage.getItem(K)||"null");sessionStorage.removeItem(K);if(!r||Date.now()-r.ts>36e5)return;var n=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type,m=/\/projects\/([\w-]+)\.html/.exec(document.referrer||""),rs=m&&document.referrer.indexOf(location.origin)===0?m[1]:null,bf=n==="back_forward";if(!bf&&!rs)return;var slug=bf?r.slug:rs;window.__dbhRet={slug:slug,m:slug===r.slug?r.m:null,t:r.t,y:r.y};document.documentElement.classList.add("ret");if("scrollRestoration"in history)history.scrollRestoration="manual";}catch(e){}})();</script>
+<style>html.ret .strip,html.ret .poster-svg .a,html.ret .poster-cap{animation:none!important;opacity:1!important}</style>
+</head>
+<!-- HOW TO EDIT: each project is one <li class="card"> in the strip below. Covers live in assets/cover-*.webp.
+     To publish a project, wrap its card contents in <a href="projects/…html"> like the FMSS card and remove the "Coming soon" tag. -->
+<body class="home">
+<a class="skip" href="#work">Skip to work</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="Design by Hang, home">DESIGN BY HANG</a>
+  <div class="dots" id="dots" role="group" aria-label="Cards"></div>
+  <nav aria-label="Site"><a href="#work" class="is-active" aria-current="page">Case Studies</a><a href="#about">About</a></nav>
+</header>
+
+<main>
+  <h1 class="sr">Hang Zheng — Product Designer</h1>
+  <section class="rail" id="work" aria-label="Case studies. Scroll or use arrow keys to move through projects." tabindex="0">
+    <ol class="strip" id="strip">
+      <li class="card intro">
+        <div class="media-wrap surface" data-sq-tile><div class="intro-in poster" id="poster">
+          <p class="sr">Hang Zheng — Selected Case Studies.</p>
+          <svg class="poster-svg" aria-hidden="true" focusable="false"></svg>
+          <div class="poster-cap"><button type="button" class="poster-title poster-cta ax" aria-label="Selected case studies: go to the first project"><span class="cta-t">Selected Case Studies</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 20 14" fill="none"><path d="M0 7H19M12.5 .5L19 7l-6.5 6.5"/></svg></span></button></div>
+        </div></div></li>
+      <li class="card proj live"><a class="hit" href="projects/fmss.html" aria-label="Facebook Monetization Split Screen, view case study"><span class="media-wrap" data-sq-tile><img src="assets/cover-fmss-home.webp?v=355" width="2880" height="1640" alt="Facebook Monetization Split Screen cover" draggable="false"></span></a></li>
+      <li class="card proj live"><a class="hit" href="projects/vac.html" aria-label="Video Ad Chaining, view case study"><span class="media-wrap" data-sq-tile><img src="assets/cover-vac-home.webp?v=400" width="2880" height="1640" alt="Video Ad Chaining cover" loading="lazy" draggable="false"></span></a></li>
+      <li class="card proj live"><a class="hit" href="projects/citi.html" aria-label="Citi Mobile, view case study"><span class="media-wrap" data-sq-tile><img src="assets/cover-citi-home.webp?v=355" width="2880" height="1640" alt="Citi Mobile cover" loading="lazy" draggable="false"></span></a></li>
+      <li class="card proj live"><a class="hit" href="projects/studio.html" aria-label="Studio Model, view case study"><span class="media-wrap" data-sq-tile><img src="assets/cover-studio-home.webp?v=355" width="2880" height="1640" alt="Studio Model cover" loading="lazy" draggable="false"></span></a></li>
+      <li class="card proj live"><a class="hit" href="projects/usps.html" aria-label="USPS Innovations, view case study"><span class="media-wrap" data-sq-tile><img src="assets/cover-usps-home.webp?v=355" width="2880" height="1640" alt="USPS Innovations cover" loading="lazy" draggable="false"></span></a></li>
+      <li class="card about" id="about" aria-label="About">
+        <div class="media-wrap surface" data-sq-tile><div class="about-in">
+          <p class="statement">I design at the intersection of products, systems, and strategy. Over the past 10 years, I've built experiences used by billions of people, taken products from 0→1, and turned ambiguous problems into clear directions that teams can rally around. At Meta, much of my work has involved navigating the messy space between user needs, business goals, technical constraints, and organizational complexity, and finding a way through. I'm at my best when the path isn't obvious: framing the problem, seeing the opportunity others might miss, and turning a strong point of view into something <b>real</b>, <b>useful</b>, and <b>scalable</b>.</p>
+          <p class="hint contact"><a href="mailto:hello@designbyhang.com"><span class="t">hello@designbyhang.com</span></a> <a class="ax" href="https://www.linkedin.com/in/thisishang/" target="_blank" rel="noopener"><span class="t">LinkedIn</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span></a></p>
+        </div></div></li>
+    </ol>
+  </section>
+</main>
+<footer class="bot"><span><span class="c-sr">© </span><span class="c-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.333"/><circle class="c-arc" cx="8" cy="8" r="3.4"/><circle class="c-eye" cx="5.87" cy="5.87" r="1"/><circle class="c-eye c-eye-r" cx="10.13" cy="5.87" r="1"/></svg></span><span class="t">2026 DESIGNBYHANG</span></span></footer>
+<script src="js/demos.js?v=355"></script><script src="js/squircle.js?v=375"></script><script src="js/sfx.js?v=491"></script><script src="js/theme.js?v=482"></script><script src="js/hang-glyphs.js?v=355"></script><script src="js/hang-letters.js?v=355"></script><script src="js/home.js?v=525"></script><script src="js/fs-motion.js?v=355"></script>
+<script src="js/tokens-bridge.js"></script>
+</body></html>
