@@ -237,7 +237,7 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
    Header and metadata use the mono label style; rows are separated by full-width 1px rules. */
 .type-table { min-width: 0; }
 .type-fam { color: var(--body); font-size: 16px; line-height: 24px; margin-bottom: var(--s6); }
-.type-head, .type-row { display: grid; grid-template-columns: 32px 184px minmax(0, 1fr) minmax(0, 1fr) 72px 160px; gap: var(--s4); align-items: center; }
+.type-head, .type-row { display: grid; grid-template-columns: 32px 184px minmax(0, 1fr) minmax(0, 1fr) 72px 200px; gap: var(--s4); align-items: center; }
 .type-head { padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
 .type-head span { font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: #333; text-transform: none; }
 /* table cells use the regular body font */
@@ -246,7 +246,7 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
 .type-num { font-family: var(--sans); font-size: 16px; line-height: 24px; font-weight: 400; color: var(--faint); }
 .type-name { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--body); }
 .type-use { display: block; color: var(--faint); font-size: 12px; line-height: 16px; } /* usage context, the 12/16 Hint style */
-.type-tok code { display: inline-block; padding: 0 var(--s2); border-radius: var(--s1); background: var(--line); font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: var(--ink); } /* only the Token cell is mono; Role, Weight, Size and Line Height stay Instrument Sans 400 */
+.type-tok code { display: inline-block; white-space: nowrap; padding: 0 var(--s2); border-radius: var(--s1); background: var(--line); font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: var(--ink); } /* only the Token cell is mono; Role, Weight, Size and Line Height stay Instrument Sans 400 */
 .type-note { margin-top: var(--s4); color: var(--faint); font-size: 12px; line-height: 16px; }
 @media (max-width: 900px) {
   .type-head { display: none; }
