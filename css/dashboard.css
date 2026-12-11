@@ -273,7 +273,9 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
 .spec dd { margin: 0; color: var(--body); }
 .swatches > div { grid-template-columns: 200px minmax(0, 1fr); }
 .sw { display: inline-block; width: 24px; height: 24px; border-radius: var(--s1); border: 1px solid var(--line); flex: none; }
-@media (max-width: 900px) { .spec > div { grid-template-columns: 1fr; gap: 0; } }
+.rules .spec { margin-top: var(--s4); }
+.rules .spec > div { grid-template-columns: 144px minmax(0, 1fr); } /* spec lists inside Foundations cards */
+@media (max-width: 900px) { .spec > div, .rules .spec > div { grid-template-columns: 1fr; gap: 0; } }
 
 .colophon { margin-top: var(--s16); color: var(--faint); font-size: 12px; line-height: 16px; }
 
