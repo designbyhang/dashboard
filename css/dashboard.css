@@ -99,7 +99,8 @@ a { color: inherit; }
 .formula p.note { margin-top: var(--s1); font-size: 20px; line-height: 32px; letter-spacing: 0; color: var(--mute); }
 .acrostic p { color: #4a4a4a; }
 .acrostic .initial { font-weight: 500; color: #000; }
-.hang .sub-kicker, .block > .sub-kicker { color: var(--mute); }
+/* How I design / How I lead: same mono label as the case study pages (case.css .kicker/.sec-label) */
+#principles .sub-kicker { font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; text-transform: none; color: #333; }
 /* How I lead: HANG lines, same list style as How I design */
 .hang { margin-top: var(--s8); padding-top: var(--s6); border-top: 1px solid var(--line); }
 .hang .sub-kicker { margin-top: 0; }
