@@ -89,18 +89,15 @@ a { color: inherit; }
 
 .mantra { margin-top: var(--s4); max-width: 640px; font-size: 20px; line-height: 32px; color: var(--ink); }
 .sub-kicker { margin-top: var(--s8); font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mute); }
-/* Headline: the adoption formula */
+/* How I design / How I lead: shared stacked list */
 .formula { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s4); counter-reset: none; }
 .formula li { display: grid; grid-template-columns: var(--s12) 1fr; gap: var(--s4); align-items: baseline; padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
 .formula li:last-child { border-bottom: 0; padding-bottom: 0; }
 .formula .step { font-size: 16px; line-height: 24px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .formula p { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; }
-/* Supporting: the HANG acronym, one compact row */
+/* How I lead: HANG lines, same list style as How I design */
 .hang { margin-top: var(--s8); padding-top: var(--s6); border-top: 1px solid var(--line); }
 .hang .sub-kicker { margin-top: 0; }
-.acrostic { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
-.acrostic li { display: flex; gap: var(--s2); align-items: baseline; }
-.acrostic p { color: var(--mute); }
 .letter { font-size: 16px; line-height: 24px; font-weight: 600; }
 
 .rules { list-style: none; margin: var(--s8) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
@@ -223,7 +220,6 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
   .mast .lede { text-align: left; }
   .rules { grid-template-columns: 1fr; }
   .formula p { font-size: 24px; line-height: 32px; }
-  .acrostic { grid-template-columns: 1fr 1fr; }
   .times { grid-template-columns: 1fr 1fr; }
   .agents li { grid-template-columns: 1fr; gap: var(--s2); }
 }
