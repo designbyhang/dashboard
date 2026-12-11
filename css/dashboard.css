@@ -105,9 +105,9 @@ a { color: inherit; }
 .jump a:hover { color: var(--ink); }
 /* Two-column section grid, matches case study .sec-grid: 232px label column, 48px gap, stacks under 900px */
 .sec-grid { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 0 var(--s12); align-items: start; }
-.sec-grid .sub-kicker { margin-top: 0; padding-top: 6px; white-space: nowrap; }
+/* label sits 8px down so its 24px line box centers on the first 40px line of the text beside it (same for Design Philosophy, How I design, How I lead) */
+.sec-grid .sub-kicker { margin-top: 0; padding-top: var(--s2); white-space: nowrap; }
 .sec-grid .formula { margin-top: 0; }
-.kicker + .sec-grid { margin-top: var(--s6); }
 .intro { margin: 0; max-width: 720px; font-size: 24px; line-height: 40px; letter-spacing: -0.01em; font-weight: 400; color: var(--ink); }
 /* How I lead: HANG lines, same list style as How I design */
 /* One long divider between the two sections, same rhythm as case study sections: clamp(40px,5vw,64px) above the rule, 48px below */
