@@ -61,11 +61,23 @@
     document.querySelectorAll("#width-choices button").forEach(function (el) {
       el.setAttribute("aria-pressed", el === button ? "true" : "false");
     });
-    stageWrap.classList.remove("is-tablet", "is-mobile");
-    var width = button.getAttribute("data-width");
-    if (width === "tablet") stageWrap.classList.add("is-tablet");
-    if (width === "mobile") stageWrap.classList.add("is-mobile");
+    fitStage(button.getAttribute("data-width"));
   });
+
+  var DEVICE = { desktop: 1440, tablet: 768, mobile: 390 };
+  var stageMode = "desktop";
+  function fitStage(mode) {
+    if (mode) stageMode = mode;
+    var target = DEVICE[stageMode] || DEVICE.desktop;
+    var box = stageWrap.clientWidth;
+    var height = stageWrap.clientHeight;
+    var scale = Math.min(1, box / target);
+    frame.style.width = target + "px";
+    frame.style.height = Math.round(height / scale) + "px";
+    frame.style.transform = "translateX(-50%) scale(" + scale + ")";
+  }
+  window.addEventListener("resize", function () { fitStage(); });
+  fitStage("desktop");
 
   frame.addEventListener("load", function () {
     push({ replay: motionChanged(state) });
