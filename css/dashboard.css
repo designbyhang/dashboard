@@ -238,7 +238,7 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
 .type-table { min-width: 0; }
 .type-fam { color: var(--body); font-size: 16px; line-height: 24px; margin-bottom: var(--s6); }
 .type-group { margin-top: var(--s6); font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: #333; }
-.type-head, .type-row { display: grid; grid-template-columns: 184px 160px 72px minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: center; }
+.type-head, .type-row { display: grid; grid-template-columns: 184px 72px minmax(0, 1fr) minmax(0, 1fr) 160px; gap: var(--s4); align-items: center; }
 .type-head { padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
 .type-head span { font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: #333; text-transform: none; }
 /* table cells use the regular body font */
@@ -252,7 +252,7 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
   .type-row { grid-template-columns: 1fr 1fr; gap: var(--s2) var(--s4); }
   .type-name, .type-tok { grid-column: 1 / -1; }
   .type-meta::before { content: attr(data-label) ": "; color: var(--faint); }
-  .type-meta:last-child { grid-column: 1 / -1; }
+  .type-meta:nth-last-child(2) { grid-column: 1 / -1; }
 }
 .found-row { margin-top: var(--s12); }
 .spec { margin: 0; display: grid; gap: var(--s3); }
