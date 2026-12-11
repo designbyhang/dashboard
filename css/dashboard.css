@@ -233,6 +233,24 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
 .agent-note { color: var(--mute); margin-bottom: var(--s6); }
 
 /* Foundations reference rows: mono label left, spec list right (same two-column grid) */
+/* Typography table (Atlassian pattern): Preview | Token | Font weight | Font size | Line height.
+   Header and metadata use the mono label style; rows are separated by full-width 1px rules. */
+.type-table { min-width: 0; }
+.type-fam { color: var(--body); font-size: 16px; line-height: 24px; margin-bottom: var(--s6); }
+.type-head, .type-row { display: grid; grid-template-columns: minmax(0, 1fr) 168px 80px 160px 176px; gap: var(--s4); align-items: center; }
+.type-head { padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+.type-head span, .type-meta { font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; word-spacing: -0.32em; color: #333; }
+.type-row { padding: var(--s6) 0; border-bottom: 1px solid var(--line); }
+.type-prev { color: var(--ink); white-space: nowrap; }
+.type-tok code { display: inline-block; padding: 0 var(--s2); border-radius: var(--s1); background: var(--line); font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; color: var(--ink); }
+.type-note { margin-top: var(--s4); color: var(--faint); font-size: 12px; line-height: 16px; }
+@media (max-width: 900px) {
+  .type-head { display: none; }
+  .type-row { grid-template-columns: 1fr 1fr; gap: var(--s2) var(--s4); }
+  .type-prev, .type-tok { grid-column: 1 / -1; }
+  .type-meta::before { content: attr(data-label) ": "; color: var(--faint); }
+  .type-meta:last-child { grid-column: 1 / -1; }
+}
 .found-row { margin-top: var(--s12); }
 .spec { margin: 0; display: grid; gap: var(--s3); }
 .spec > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s4); font-size: 16px; line-height: 24px; }
