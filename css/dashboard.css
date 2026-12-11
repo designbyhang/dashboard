@@ -95,7 +95,7 @@ a { color: inherit; }
 .formula .step { font-size: 16px; line-height: 24px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .formula p { font-size: 24px; line-height: 40px; letter-spacing: -0.01em; color: var(--ink); } /* same size and line-height as .intro */
 .formula .cat { font-weight: 400; color: var(--body); }
-.formula p.note { margin-top: var(--s1); font: 400 18px/28px var(--sans); letter-spacing: 0; color: var(--body); text-wrap: pretty; }
+.formula p.note { margin-top: var(--s1); font: 400 18px/28px var(--sans); letter-spacing: 0; color: #4a4a4a; text-wrap: pretty; }
 .acrostic p { color: #4a4a4a; } /* one color for every line: letter, dot and words inherit it */
 .acrostic .initial { font-weight: 400; color: inherit; }
 /* Separator dot: plain middle dot with one regular space on each side, no margin or padding, same size and color as the line */
@@ -108,6 +108,7 @@ a { color: inherit; }
 /* label sits 8px down so its 24px line box centers on the first 40px line of the text beside it (same for Design Philosophy, How I design, How I lead) */
 .sec-grid .sub-kicker { margin-top: 0; padding-top: var(--s2); white-space: nowrap; }
 .sec-grid .formula { margin-top: 0; }
+.intro-col { display: grid; gap: var(--s6); } /* 24px between the two paragraphs */
 .intro { margin: 0; max-width: 720px; font-size: 24px; line-height: 40px; letter-spacing: -0.01em; font-weight: 400; color: var(--ink); }
 /* How I lead: HANG lines, same list style as How I design */
 /* One long divider between the two sections, same rhythm as case study sections: clamp(40px,5vw,64px) above the rule, 48px below */
