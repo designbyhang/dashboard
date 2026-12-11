@@ -61,7 +61,6 @@ a { color: inherit; }
 .lede { max-width: 640px; color: var(--mute); margin-top: var(--s4); }
 .hint, .note { color: var(--faint); font-size: 12px; line-height: 16px; }
 .mast { display: flex; justify-content: space-between; gap: var(--s8); align-items: flex-end; }
-.mast .lede { margin-top: 0; max-width: 360px; text-align: right; }
 /* Header and nav share the page's left edge: the 32px title's side bearing is pulled back,
    and the nav's link padding hangs outside the edge so link text lines up with the content. */
 .mast-title { display: grid; gap: var(--s1, 4px); }
@@ -86,7 +85,9 @@ a { color: inherit; }
 }
 .jump a:hover { background: var(--paper); }
 
-.block { margin-top: var(--s12); }
+/* Anchor jumps (jump nav, #hash) stop below the sticky nav (64px tall) plus the case study section gap clamp(40px,5vw,64px) */
+:root { --nav-h: 64px; }
+.block { margin-top: var(--s12); scroll-margin-top: calc(var(--nav-h) + clamp(40px, 5vw, 64px)); }
 .block + .block { margin-top: var(--s16); }
 
 .sub-kicker { margin-top: var(--s8); font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mute); }
@@ -94,7 +95,7 @@ a { color: inherit; }
 .formula { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s6); counter-reset: none; }
 .formula li { display: block; }
 .formula .step { font-size: 16px; line-height: 24px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.formula p { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; color: var(--ink); }
+.formula p { font-size: 24px; line-height: 40px; letter-spacing: -0.01em; color: var(--ink); } /* same size and line-height as .intro */
 .formula .cat { font-weight: 400; color: var(--body); }
 .formula p.note { margin-top: var(--s1); font: 400 18px/28px var(--sans); letter-spacing: 0; color: var(--body); text-wrap: pretty; }
 .acrostic p { color: #4a4a4a; }
@@ -239,9 +240,8 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
   .intro { font-size: 20px; line-height: 32px; }
   body { padding: var(--s4); }
   .mast { flex-direction: column; align-items: flex-start; gap: var(--s4); }
-  .mast .lede { text-align: left; }
   .rules { grid-template-columns: 1fr; }
-  .formula p { font-size: 24px; line-height: 32px; }
+  .formula p { font-size: 20px; line-height: 32px; }
   .times { grid-template-columns: 1fr 1fr; }
   .agents li { grid-template-columns: 1fr; gap: var(--s2); }
 }
