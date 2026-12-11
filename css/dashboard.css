@@ -243,6 +243,7 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
 .type-row { padding: var(--s6) 0; border-bottom: 1px solid var(--line); }
 .type-prev { color: var(--ink); white-space: nowrap; }
 .type-tok code { display: inline-block; padding: 0 var(--s2); border-radius: var(--s1); background: var(--line); font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0.04em; color: var(--ink); }
+.type-role { display: block; margin-top: var(--s1); color: var(--mute); font-size: 12px; line-height: 16px; }
 .type-note { margin-top: var(--s4); color: var(--faint); font-size: 12px; line-height: 16px; }
 @media (max-width: 900px) {
   .type-head { display: none; }
