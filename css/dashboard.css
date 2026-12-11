@@ -273,7 +273,6 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
   .sec-grid .sub-kicker { padding: 0 0 var(--s3); }
 }
 @media (max-width: 900px) {
-  .formula p.note { font-size: 17px; line-height: 26px; }
 }
 @media (max-width: 800px) {
   .intro { font-size: 20px; line-height: 32px; }
