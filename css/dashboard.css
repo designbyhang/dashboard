@@ -101,7 +101,7 @@ a { color: inherit; }
 .formula .step { font-size: 16px; line-height: 24px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .formula p { font-size: 24px; line-height: 40px; letter-spacing: -0.01em; color: var(--ink); } /* same size and line-height as .intro */
 .formula .cat { font-weight: 400; color: var(--body); }
-.formula p.note { margin-top: var(--s1); font: 400 18px/28px var(--sans); letter-spacing: 0; color: #4a4a4a; text-wrap: pretty; }
+.formula p.note { margin-top: var(--s1); font: 400 15px/1.5 var(--sans); /* site --t-s15 / 1.5, the FMSS Role, Scope, Timeline values (.meta dd) */ letter-spacing: 0; color: #4a4a4a; text-wrap: pretty; }
 .acrostic p { color: #4a4a4a; } /* one color for every line: letter, dot and words inherit it */
 .acrostic .initial { font-weight: 400; color: inherit; }
 /* Separator dot: plain middle dot with one regular space on each side, no margin or padding, same size and color as the line */
