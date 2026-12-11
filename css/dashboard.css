@@ -129,6 +129,7 @@ a { color: inherit; }
   corner-shape: superellipse(1.3);
   padding: var(--s6);
 }
+.rules-stack { grid-template-columns: minmax(0, 1fr); align-items: start; } /* Foundations: one card per row, height from content */
 .rules p { color: var(--mute); margin-top: var(--s2); }
 
 .scale { display: flex; align-items: flex-end; gap: var(--s4); margin-top: var(--s4); }
