@@ -96,7 +96,7 @@ a { color: inherit; }
 .formula .step { font-size: 16px; line-height: 24px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .formula p { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; color: var(--ink); }
 .formula .cat { font-weight: 500; color: #000; }
-.formula p.note { margin-top: var(--s1); font-size: 16px; line-height: 24px; letter-spacing: 0; color: var(--mute); }
+.formula p.note { margin-top: var(--s1); font-size: 20px; line-height: 32px; letter-spacing: 0; color: var(--mute); }
 .acrostic p { color: #4a4a4a; }
 .acrostic .initial { font-weight: 500; color: #000; }
 .hang .sub-kicker, .block > .sub-kicker { color: var(--mute); }
