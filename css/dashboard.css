@@ -60,6 +60,11 @@ a { color: inherit; }
 .hint, .note { color: var(--faint); font-size: 12px; line-height: 16px; }
 .mast { display: flex; justify-content: space-between; gap: var(--s8); align-items: flex-end; }
 .mast .lede { margin-top: 0; max-width: 360px; text-align: right; }
+/* Header and nav share the page's left edge: the 32px title's side bearing is pulled back,
+   and the nav's link padding hangs outside the edge so link text lines up with the content. */
+.mast-title { display: grid; gap: var(--s1, 4px); }
+.mast h1 { margin-left: -0.05em; }
+.jump { margin-left: calc(-1 * var(--s3)); }
 
 .jump {
   display: flex;
