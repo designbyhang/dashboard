@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAC · Multi-Ad Chaining: grid → Reels chain — interactive prototype</title>
+<script src="../shared/demo/demo-clock.js?v=355"></script>   <!-- first: the shared pausable clock (one demo plays at a time, js/case.js) -->
+<script>
+/* theme: same contract as the portfolio (html[data-theme], localStorage 'dbh-theme'); ?theme=dark|light overrides for testing */
+(function(){var q=new URLSearchParams(location.search).get('theme');var t=q;if(!t){try{t=localStorage.getItem('dbh-theme')}catch(_){}}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();
+/* ?embed=1: framed inside a case-study page; only the device stage shows, the parent page supplies the container. 'proto-doc' on the iframe
+   tells the host this document exists, so a full-screen host (js/proto-fs.js, js/case.js) sets its state before the first paint */
+if(/[?&]embed=1(&|$)/.test(location.search)){document.documentElement.classList.add('embed');['selectstart','dragstart'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},true)});try{var pt=parent.document.documentElement.getAttribute('data-theme');if(pt==='dark'||pt==='light')document.documentElement.setAttribute('data-theme',pt)}catch(_){}try{frameElement&&frameElement.dispatchEvent(new Event('proto-doc'))}catch(_){}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/type.css?v=370"><link rel="stylesheet" href="../../css/theme.css?v=432">
+<!-- shared FMSS foundation: the IAB sheet (header + sheet) and the edge swipe back; no player controls here -->
+<link rel="stylesheet" href="../shared/iab/iab.css?v=355"><link rel="stylesheet" href="../shared/caption/caption.css?v=359"><link rel="stylesheet" href="../shared/ufi/ufi.css?v=358"><script src="../shared/ufi/ufi.js?v=356"></script><link rel="stylesheet" href="../../css/ad-cta.css?v=358"><script src="../../js/vac-caption.js?v=457"></script><script src="../shared/caption/caption.js?v=408"></script><script src="../../js/squircle.js?v=375"></script><script src="../shared/iab/header.js?v=137"></script><script src="../shared/iab/iab.js?v=479"></script><script src="../shared/edge-back/edge-back.js?v=355"></script><script src="../../js/video-scrubber.js?v=424"></script><script src="../shared/pause/pause.js?v=423"></script>
+<!-- preview-only page: no gate.js / passcode -->
+<link rel="stylesheet" href="../shared/device/device.css?v=499">
+<style>
+:root{--sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--page:#ededed;--frame:#f4f4f4;--line:#e6e6e6;--ink:#171717;--mute:#6b6b6b;--ease:cubic-bezier(.2,.7,.2,1)}
+html[data-theme=dark]{--page:#111;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a6a6a6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:400 16px/24px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:background-color .4s var(--ease),color .4s var(--ease)}
+.wrap{max-width:1440px;margin:0 auto;padding:48px 48px 96px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px}
+header.top h1{font-size:20px;line-height:24px;font-weight:600;margin:0;letter-spacing:-.01em}
+header.top p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:20px}
+.theme{appearance:none;border:1px solid var(--line);background:var(--frame);color:var(--ink);font:inherit;font-size:14px;line-height:16px;padding:8px 16px;border-radius:999px;cursor:pointer}
+.mframe{position:relative;width:100%;aspect-ratio:3840/2052;background:var(--frame);border:1px solid var(--line);overflow:hidden;contain:layout paint;transition:background-color .4s var(--ease),border-color .4s var(--ease);-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){.wrap{padding:24px 16px 64px}header.top{margin-bottom:24px}.mframe{aspect-ratio:4/5}}
+.stage{position:absolute;left:50%;top:50%;width:375px;height:812px;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--s,.8))}
+.below{max-width:640px;color:var(--mute);font-size:14px;line-height:24px;margin-top:32px}
+
+/* ---------- phone: 375×812 screen + 8px theme-aware bezel (as preview/vac-proto) ---------- */
+.phone{position:absolute;inset:0;border-radius:40px;overflow:hidden;background:#131013;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+.bezel{position:absolute;inset:-8px;filter:drop-shadow(40px 0 20px rgba(0,0,0,.2));pointer-events:none}
+.bezel-fill{position:absolute;inset:0;background:var(--bezel);border-radius:48px;transition:background-color .4s var(--ease)}
+.phone img,.phone video,.phone canvas{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.L{position:absolute;left:0;top:0;display:block;margin:0}
+.btn{appearance:none;border:0;padding:0;margin:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit}
+.btn:focus,.btn:focus-visible,.mv:focus,.mv:focus-visible{outline:none}
+video{display:block;object-fit:cover}
+/* layers, bottom → top. Grid: "Suggested for you", four ad tiles (172×272, r12, the 60% squircle); tiles 1 (Oakley) and 4 (Starbucks)
+   are seeds: each is its seed video itself (.mv), which grows into Reels, its tile only a stand-in while another chain is open or the pop
+   runs. Reels: the tapped seed's chain (Oakley → LensCrafters → Ray-Ban, or Starbucks → Blue Bottle → La Colombe), one 734px pitch, the
+   comment bar under it. Seeds and reels are built from the chain data (CH, in the script) */
+.grid{width:375px;height:812px;z-index:1;will-change:transform}
+.tile{width:172px;height:272px;overflow:hidden;background:#131013 center/cover no-repeat;will-change:transform,opacity}
+.tile video,.tile canvas{position:absolute;inset:0;width:100%;height:100%}
+.rbg{width:375px;height:812px;z-index:2;background:#000;opacity:0;will-change:transform,opacity}
+.mv{z-index:5;width:375px;height:734px;overflow:hidden;background:#131013 center/cover no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:0 0;will-change:transform,clip-path}
+.mv video{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* a seed whose grid footage is a wider cut than its reel's (Starbucks): the tile layer (.mt) sits in the box at its aligned rect, past the
+   box's sides, so the box does not clip (its clip-path does) */
+.mv.mx{overflow:visible}
+.mv .mt{inset:auto}
+.gtop{width:375px;height:812px;z-index:6;pointer-events:none;will-change:transform,opacity}
+.th{width:171.5px;height:60px}
+.reels{width:375px;height:812px;z-index:7;pointer-events:none;opacity:0;will-change:transform}
+.pg{width:375px;height:734px;will-change:transform}
+.pg .grad{position:absolute;left:0;top:470px;width:375px;height:264px;background:linear-gradient(to top,rgba(0,0,0,.4),rgba(0,0,0,0))}
+.pg img,.pg video,.pg .hs{position:absolute}
+/* the ad details: the shared layout (preview/shared/caption/caption.css .c-stack, as VAC's .vc-dt), bottom-anchored 12px above the
+   reel's bottom (734), nothing under the CTA: author row 606–642 (avatar 36 and the name, its line at 605, baked in the .c-det rasters; the
+   verified badge 4px after the name's advance and the globe 4 after it, FMSS's, top 609; "Sponsored" at 626, as VAC), caption line 654–674 ("… more ⌄", the VAC
+   caption), CTA 686–722 (the live .ad-cta, css/ad-cta.css: the one video ad CTA, 303×36, r8, its 60% squircle): caption → CTA 12px, as VAC. LensCrafters: author 570, caption 618, carousel 650–722 */
+.cbadge,.cglobe{width:12px;height:12px;pointer-events:none}
+/* the caption line ("<cut text>… more ⌄"): the VAC caption (js/vac-caption.js) in the shared layout, cut on whole glyphs so the whole
+   line, arrow included, ends at least 4px inside the CTA's right edge (x 311); "more ⌄" follows the cut */
+.lc{background:#101010;overflow:hidden}
+.lc video{left:0;top:126px;width:375px;height:375px}
+/* the LensCrafters carousel, as sap-demo: the shared layout's action region (650–722), the same thumbnails, the right-edge fade */
+.hs{width:303px;height:72px;overflow:hidden;-webkit-mask:linear-gradient(to right,#000 285.4px,rgba(0,0,0,0) 306.6px);mask:linear-gradient(to right,#000 285.4px,rgba(0,0,0,0) 306.6px)}
+.hs i{position:absolute;left:0;top:0;width:472px;height:72px;display:block;will-change:transform}
+.hs span{position:absolute;top:0;width:72px;height:72px;border-radius:8px;overflow:hidden;background:#fff}
+.hs span img{position:absolute;inset:0;width:100%;height:100%}
+.chrome{width:375px;height:96px;z-index:3}
+.bar{top:734px;width:375px;height:78px;z-index:3}
+.pager{width:375px;height:734px;z-index:8;display:none;touch-action:none;cursor:grab}
+.pager.on{display:block}
+.pager.drag{cursor:grabbing}
+.cta{z-index:9;display:none;pointer-events:none}
+.cta.on{display:block}
+.back{left:2px;top:48px;width:44px;height:44px;z-index:9;display:none}
+.back.on{display:block}
+/* the shared IAB, in its own 375×812 host, over every surface with the FMSS dim under it (Learn more → full screen) */
+.dim{width:375px;height:812px;z-index:19;background:rgba(0,0,0,.4);opacity:0;pointer-events:none}
+.iab{width:375px;height:812px;z-index:20;pointer-events:none}
+.iab .web{height:1252px;background:#fff}
+.iab .web>img{position:absolute;left:0;top:0;width:375px;height:1252px}
+#iabRB .web{height:1678px}
+#iabRB .web>img{height:1678.5px}
+.ctap{background:#000;z-index:9;opacity:0;pointer-events:none;transition:opacity .12s var(--ease)}
+.ctap.down{opacity:.18}
+/* the device status bar: one, above every surface (the IAB included); only its colour follows the surface (render(): sd) */
+.sb{width:375px;height:44px;z-index:39;pointer-events:none;background:#fff;-webkit-mask:url(assets/status.webp?v=223) 0 0/375px 44px no-repeat;mask:url(assets/status.webp?v=223) 0 0/375px 44px no-repeat}
+.home{left:120.5px;top:799px;width:134px;height:5px;border-radius:3px;background:#fff;z-index:40;pointer-events:none}
+.finger,.ufinger{left:0;top:0;width:47px;height:47px;margin:-23.5px 0 0 -23.5px;border-radius:50%;z-index:60;pointer-events:none;opacity:0;background:rgba(140,140,140,.35);box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 10px rgba(0,0,0,.35);transition:opacity .248s var(--ease),scale .176s var(--ease)}
+.finger.on,.ufinger.on{opacity:.9}
+.finger.down,.ufinger.down{scale:.85}
+/* the scripted touch: the same FMSS circle with more contrast, so it reads on the bright Oakley tile at the inline scale */
+.finger{background:rgba(120,120,120,.5);box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.2),0 2px 12px rgba(0,0,0,.45)}
+.finger.on{opacity:1}
+.ufinger{z-index:61;transition:opacity .152s var(--ease),scale .12s var(--ease)}
+.phone.u-on .finger{opacity:0!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.finger{display:none}*{transition-duration:0s!important}.ufinger.down{scale:1}}
+html.embed,html.embed body{height:100%;overflow:hidden;background:var(--frame)}
+html.embed{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.embed .wrap{max-width:none;padding:0}
+html.embed header.top,html.embed .below,html.embed .spacer{display:none}
+html.embed .mframe{aspect-ratio:auto;height:100vh;border:0}
+html.embed-full,html.embed-full body,html.embed-full .mframe{background:transparent;touch-action:none;overscroll-behavior:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>MAC · Multi-Ad Chaining</h1><p>Interactive prototype · a grid of ads; Oakley and Starbucks each seed their own Reels ad chain · the FMSS IAB sheet and edge swipe back, shared</p></div>
+    <button class="theme" id="theme" type="button">Theme</button>
+  </header>
+  <div class="mframe" id="frame">
+    <div class="stage" id="stage">
+      <div class="bezel" aria-hidden="true"><div class="bezel-fill" id="bezelFill"></div></div>
+      <div class="phone" id="phone">
+        <div class="L grid" id="grid">
+          <div class="L tile" id="t1" style="background-image:url(../../assets/vac/vac-mac-oakley.webp?v=223);left:12px;top:170px"><canvas id="snap" width="344" height="544"></canvas></div>
+          <div class="L tile" id="t2" style="background-image:url(../../assets/vac/vac-mac-samsung.webp?v=223);left:191.5px;top:170px"><video muted playsinline loop preload="auto" disableremoteplayback poster="../../assets/vac/vac-mac-samsung.webp?v=355" src="../../assets/vac/vac-mac-samsung.mp4?v=355"></video></div>
+          <div class="L tile" id="t3" style="background-image:url(../../assets/vac/vac-mac-lululemon.webp?v=223);left:12px;top:450px"><video muted playsinline loop preload="auto" disableremoteplayback poster="../../assets/vac/vac-mac-lululemon.webp?v=355" src="../../assets/vac/vac-mac-lululemon.mp4?v=355"></video></div>
+          <div class="L tile" id="t4" style="background-image:url(../../assets/vac/vac-mac-starbucks.webp?v=223);left:192px;top:450px"><canvas width="344" height="544"></canvas></div>
+        </div>
+        <i class="L rbg" id="rbg" aria-hidden="true"></i>
+        <!-- the seed boxes (.mv), one per chain: built from CH -->
+        <div class="L gtop" id="gtop" aria-hidden="true">
+          <img class="L th" id="h1" alt="" src="assets/tile-h1.webp?v=355" style="left:12px;top:170px">
+          <img class="L th" id="h2" alt="" src="assets/tile-h4-samsung.webp?v=355" style="left:191.5px;top:170px;width:171px">
+          <img class="L th" id="h3" alt="" src="assets/tile-h3.webp?v=355" style="left:12px;top:450px">
+          <img class="L th" id="h4" alt="" src="assets/tile-h2-starbucks.webp?v=355" style="left:192px;top:450px">
+          <img class="L" alt="" src="assets/grid-title.webp?v=355" style="left:116px;top:116px;width:144px;height:39.5px">
+          <img class="L" alt="" src="assets/grid-nav.webp?v=355" style="left:0;top:44px;width:375px;height:52px">
+        </div>
+        <div class="L reels" id="reels" aria-hidden="true">
+          <!-- the reels (.pg), every chain's: built from CH -->
+          <img class="L chrome" alt="" src="assets/reels-nav.webp?v=355" style="top:44px;height:52px">
+          <img class="L bar" alt="" src="assets/reels-bar.webp?v=355">
+          <div class="L" id="pz" style="left:155.5px;top:374px;z-index:2"></div>   <!-- the shared play glyph while a reel is paused (../shared/pause) -->
+        </div>
+        <div class="L pager" id="pager" aria-label="Reels: swipe up for the next ad in the chain"></div>
+        <div class="L" id="rc" style="z-index:9"></div>   <!-- the Reels video controls (../shared/pause: the split screen's scrubber, above the comment bar), over the pager so the track takes its own presses -->
+        <i class="L ctap ad-cta" id="ctap" aria-hidden="true"></i>
+        <button class="L btn cta" id="cta" type="button" aria-label="Learn more: open oakley.com in the in-app browser (IAB) full screen"></button>
+        <button class="L btn back" id="back" type="button" aria-label="Back to the grid"></button>
+        <i class="L dim" id="dim" aria-hidden="true"></i>
+        <div class="L iab" id="iab"></div>
+        <div class="L iab" id="iabRB"></div>
+        <i class="L sb" id="sb" aria-hidden="true"></i>
+        <i class="L home" id="home" aria-hidden="true"></i>
+        <div class="L finger" id="finger" aria-hidden="true"></div>
+        <div class="L ufinger" id="ufinger" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+  <p class="below">A Suggested for you grid of ads. Tap the Oakley ad: it grows into Reels and seeds a chain of related ads; swipe up through it (Oakley → LensCrafters → Ray-Ban). The Starbucks ad seeds its own chain the same way (Starbucks → Blue Bottle → La Colombe). Learn more on the Oakley ad opens oakley.com, and on the Ray-Ban ad ray-ban.com, in the in-app browser full screen; × or Escape returns to the reel. Back (or an edge swipe from the left) returns to the grid, into the ad that seeded the chain.</p>
+  <div class="spacer" style="height:120vh" aria-hidden="true"></div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+
+/* ---------- the chains (data): each seed tile opens its own Reels chain; the one grow / reel / CTA / exit code below drives them all.
+   tile: the seed's grid tile (its stand-in while another chain is open, and the frame it holds while the pop runs) and T its rect.
+   seed: the box (.mv) that grows from the tile into the chain's first reel (the shared element), playing that reel's video. Oakley's
+   tile is that video's centre crop. Starbucks' grid footage (vac-mac-starbucks) is a wider cut of the same shot as its reel's (CC's
+   vac-cc-sbux; the clips are time-aligned), so its seed also carries the tile footage (tile.vid) laid over the reel video at TW, its rect
+   in the reel's 375×734 box (matched on features): the grow opens on the tile footage and, once the window is as tall as TW (aspect
+   375/720), carries on with the reel's while the tile layer fades out (no jump: both are the same frame there).
+   ads: the chain's reels, top to bottom. det: the author row (avatar + name, one raster as s-det; Starbucks, Blue Bottle and La Colombe
+   rendered from CC's avatars by the renderer that reproduces s-det), bx: the verified badge's x (FMSS's, 4 past the name's advance; the
+   globe 4 after it, bx + 16), ufi: the counts (like / comment / share / save; the shared UFI, preview/shared/ufi; CC's where CC has the
+   brand, the VAC hero's for LensCrafters and Ray-Ban), cap, cta: [label, colour], hs: the
+   product row (LensCrafters), src: the reel's own video (the seed reel has none: the seed box plays it), site: its Learn more opens the
+   IAB (SITE, Oakley's). Reused as is: CC's videos, names, captions, CTA labels and colours */
+const V='?v=355',VA='../../assets/vac/';
+const CH=[
+  {id:'oakley',tile:'t1',ti:0,T:[12,170,172,272],
+   seed:{id:'mv',vid:'vid',src:'vac-mac-oakley',bg:'vac-mac-oakley.webp?v=223'},
+   ads:[{id:'p0',name:'Oakley',det:'s-det',bx:98.5,ufi:['1.3K','1.5K','107','86'],site:1,cta:['Learn more','#750401'],
+         cap:'Pre-order the Limited Edition Oakley Meta HSTN, performance AI glasses with a built-in camera and open-ear audio.'},
+        {id:'p1',kind:'lc',vid:'lcv',src:'vac-mac-lenscrafters',name:'LensCrafters',det:'lc-det',bx:141,ufi:['1.6K','312','148','124'],hs:6,
+         cap:'High-quality prescription glasses standard with every pair. Book an eye exam at a LensCrafters near you.'},
+        {id:'p2',vid:'rbv',src:'vac-mac-rayban',name:'Ray-Ban',det:'rb-det',bx:109.5,ufi:['12K','3.4K','1.1K','860'],site:1,cta:['Learn more','#6f533c'],
+         cap:'Hey Meta, Who Eats Art? With Chris Hemsworth and Chris Pratt.'}]},
+  {id:'sbux',tile:'t4',ti:3,T:[192,450,172,272],
+   seed:{id:'mv2',vid:'sv',src:'vac-cc-sbux',bg:'vac-cc-sbux.webp'+V,tile:{vid:'stv',src:'vac-mac-starbucks',TW:[-39.515,7.08,455.32,720.04]}},
+   ads:[{id:'q0',name:'Starbucks',det:'sbux-det',bx:122,ufi:['8.9K','1.1K','402','615'],cta:['Order now','#00573f'],
+         cap:"This summer's new drink just dropped. Order ahead in the Starbucks app."},
+        {id:'q1',vid:'bbv',src:'vac-cc-bb',name:'Blue Bottle Coffee',det:'bb-det',bx:177.5,ufi:['2.4K','312','96','140'],cta:['Learn more','#1f6cb0'],
+         cap:'Ceremonial-grade craft matcha, whisked to order at Blue Bottle.'},
+        {id:'q2',vid:'lcolv',src:'vac-cc-lc',name:'La Colombe Coffee',det:'lcol-det',bx:186,ufi:['1.8K','204','77','131'],cta:['Learn more','#d9475f'],
+         cap:'Because a draft is always the right move. Meet the Strawberry Mocha Draft Latte.'}]}];
+(function build(){   // the seeds (under the grid's top layer) and the reels (under Reels' chrome), the same markup for every chain
+  const vt=(id,src,cls,st)=>`<video${id?` id="${id}"`:''}${cls?` class="${cls}"`:''} muted playsinline loop preload="auto" disableremoteplayback poster="${VA}${src}.webp${V}" src="${VA}${src}.mp4${V}"${st?` style="${st}"`:''}></video>`;
+  const top=$('gtop'),chrome=document.querySelector('#reels .chrome');
+  for(const C of CH){const S=C.seed,t=S.tile;
+    top.insertAdjacentHTML('beforebegin',`<div class="L mv${t?' mx':''}" id="${S.id}" style="background-image:url(${VA}${S.bg})" role="button" aria-label="${C.ads[0].name} video ad: open it in Reels">`+
+      vt(S.vid,S.src)+(t?vt(t.vid,t.src,'mt',`left:${t.TW[0]}px;top:${t.TW[1]}px;width:${t.TW[2]}px;height:${t.TW[3]}px`):'')+'</div>');
+    for(const a of C.ads){
+      const stk=`<img class="c-det" alt="" src="assets/${a.det}.webp${V}"><img class="cbadge" alt="" src="../shared/reel/verified.png?v=359" style="left:${a.bx}px"><img class="cglobe" alt="" src="../shared/reel/globe.png?v=359" style="left:${a.bx+16}px"><p class="c-sp">Sponsored</p><p class="c-cap">${a.cap}</p>`;
+      let h;
+      if(a.hs){let r='';for(let i=0;i<a.hs;i++)r+=`<span style="left:${i*80}px"><img alt="" src="assets/lc-p${i+1}.webp${V}"></span>`;
+        h=vt(a.vid,a.src)+`<div class="c-stack c-hs">${stk}<div class="hs c-act"><i id="hsr">${r}</i></div></div>`}
+      else h=(a.src?vt(a.vid,a.src,'','left:0;top:0;width:375px;height:734px'):'')+`<i class="grad"></i><div class="c-stack">${stk}<p class="c-act ad-cta" style="background:${a.cta[1]}">${a.cta[0]}</p></div>`;
+      chrome.insertAdjacentHTML('beforebegin',`<div class="L pg${a.kind?' '+a.kind:''}" id="${a.id}">${h}${ReelsUFI.html(a.ufi)}</div>`)}}
+  for(const C of CH){const S=C.seed,t=S.tile;
+    C.box=$(S.id);C.sv=$(S.vid);C.mt=t?$(t.vid):null;C.TW=t?t.TW:null;C.place=$(C.tile);C.snap=C.place.querySelector('canvas');
+    C.pages=C.ads.map(a=>$(a.id));C.vids=C.ads.map(a=>a.vid?$(a.vid):null);C.last='';
+    if(t){const [Tx,Ty,Tw,Th]=C.T,A=375/t.TW[3];C.A=A;C.eS=(A*Th-Tw)/((375-Tw)-A*(734-Th))}}   // the handover: the window's aspect reaches A
+})();
+const frame=$('frame'),stage=$('stage'),phone=$('phone'),vid=$('vid'),pager=$('pager');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- fit phone to container (as preview/vac-proto) ---------- */
+function fit(){
+  const r=frame.getBoundingClientRect();
+  const pad=r.width<=640?24:40,fs=document.documentElement.classList.contains('embed-full');
+  const s=fs?Math.min(r.height/(812+16),r.width/531):Math.min((r.height-pad*2)/(812+16),(r.width-pad*2)/(375+16+40));
+  stage.style.setProperty('--s',s.toFixed(4));
+}
+new ResizeObserver(fit).observe(frame);fit();
+
+/* ---------- Figma corner smoothing (the site's squircle, 60%) ---------- */
+function squircle(w,h,R,sm){
+  const rad=x=>x*Math.PI/180,budget=Math.min(w,h)/2;R=Math.min(R,budget);
+  let p=(1+sm)*R;const arcM=90*(1-sm),arc=Math.sin(rad(arcM/2))*R*Math.SQRT2,al=(90-arcM)/2,p34=R*Math.tan(rad(al/2)),be=45*sm;
+  const c=p34*Math.cos(rad(be)),d=c*Math.tan(rad(be));let b=(p-arc-c-d)/3,a=2*b;
+  if(p>budget){const m=budget-d-arc-c,minA=m/6;b=Math.min(b,m-minA);a=m-b;p=budget}
+  const f=n=>+n.toFixed(3),A=f(a),AB=f(a+b),ABC=f(a+b+c),BC=f(b+c),C=f(c),D=f(d),S=f(arc),r=f(R);
+  return `M${f(w-p)} 0c${A} 0 ${AB} 0 ${ABC} ${D}a${r} ${r} 0 0 1 ${S} ${S}c${D} ${C} ${D} ${BC} ${D} ${ABC}`+
+    `L${w} ${f(h-p)}c0 ${A} 0 ${AB} ${-D} ${ABC}a${r} ${r} 0 0 1 ${-S} ${S}c${-C} ${D} ${-BC} ${D} ${-ABC} ${D}`+
+    `L${f(p)} ${h}c${-A} 0 ${-AB} 0 ${-ABC} ${-D}a${r} ${r} 0 0 1 ${-S} ${-S}c${-D} ${-C} ${-D} ${-BC} ${-D} ${-ABC}`+
+    `L0 ${f(p)}c0 ${-A} 0 ${-AB} ${D} ${-ABC}a${r} ${r} 0 0 1 ${S} ${-S}c${C} ${-D} ${BC} ${-D} ${ABC} ${-D}Z`;
+}
+function squircleAt(ox,oy,w,h,R,sm){   // the same outline, drawn at (ox, oy) (the seed's clip inside its full-size box)
+  return squircle(w,h,R,sm).replace(/([ML])(-?[\d.]+) (-?[\d.]+)/g,(m,c,x,y)=>c+(+(+x+ox).toFixed(3))+' '+(+(+y+oy).toFixed(3)));
+}
+const CLIP=CSS.supports('clip-path','path("M0 0H1V1Z")');
+if(CLIP){phone.style.clipPath=`path('${squircle(375,812,40,.6)}')`;$('bezelFill').style.clipPath=`path('${squircle(391,828,48,.6)}')`;
+  ['t1','t2','t3','t4'].forEach(id=>{$(id).style.clipPath=`path('${squircle(172,272,12,.6)}')`});
+  document.querySelectorAll('.ad-cta').forEach(e=>{e.style.clipPath=`path('${squircle(...ReelsCaption.CTA,.6)}')`})}   // the CTAs and their press dim: the shared CTA's 60% squircle
+else ['t1','t2','t3','t4'].forEach(id=>{$(id).style.borderRadius='12px'});
+
+/* ---------- motion: the site's Slow spring (Figma [80, 20, 1], js/state-seq.js springEase), time-scaled to each move (664ms);
+   springV: released with the finger's velocity ---------- */
+const SK=80,SC=20,W0=Math.sqrt(SK),ZT=SC/(2*Math.sqrt(SK)),R1=-ZT*W0+W0*Math.sqrt(ZT*ZT-1),R2=-ZT*W0-W0*Math.sqrt(ZT*ZT-1);
+function springPos(y0p){const A=(y0p-R2)/(R1-R2),B=1-A;return s=>A*Math.exp(R1*s)+B*Math.exp(R2*s)}
+const ST=(()=>{const y=springPos(0);let T=0;for(let s=0;s<20;s+=.0005)if(Math.abs(y(s))>=.001)T=s;return T+.0005})();
+const SLOW=(()=>{const y=springPos(0),e=1-y(ST);return u=>u<=0?0:u>=1?1:(1-y(u*ST))/e})();
+function springV(ms,vNorm){const y=springPos(-vNorm*(ms/1000)/ST),e=1-y(ST);return u=>u<=0?0:u>=1?1:(1-y(u*ST))/e}
+const DUR=664;
+function anim(get,set){let raf=0,busy=false;
+  return {get busy(){return busy},stop(){cancelAnimationFrame(raf);busy=false},
+    to(target,{ms=DUR,ease=SLOW,onDone}={}){cancelAnimationFrame(raf);const from=get();
+      if(RM.matches||ms<=0||from===target){set(target);busy=false;onDone&&onDone();return}
+      busy=true;const t0=performance.now();
+      const f=now=>{const q=clamp((now-t0)/ms);set(lerp(from,target,ease(q)));if(q<1)raf=requestAnimationFrame(f);else{busy=false;onDone&&onDone()}};
+      raf=requestAnimationFrame(f)}}}
+
+/* ---------- the screen: one set of values, everything rendered from them ----------
+   e  grid → Reels: the seed tile grows into the chain's first reel (0 → 1)     k  the reel in the chain (0 the seed · 1 · 2)
+   b  back: the pop to the grid (0 → 1)                                        g  the grid's intro (tiles rise in, inline only)
+   ci the chain open (or last open, CH), N its last reel */
+const FULL=[0,0,375,734],BOX=[0,0,375,734],PG=734;
+let e=0,k=0,b=0,g=1,mode='grid',ci=0,N=CH[0].ads.length-1;   // grid · open · reels · close (the Back tap) · pop (the edge swipe)
+const eA=anim(()=>e,v=>{e=v;render()}),kA=anim(()=>k,v=>{k=v;render()}),bA=anim(()=>b,v=>{b=v;render()}),gA=anim(()=>g,v=>{g=v;render()});
+const tr=(x,y)=>`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
+const op=(el,v)=>{const s=v<=0?'0':v>=1?'1':v.toFixed(3);if(el.style.opacity!==s)el.style.opacity=s};
+const els={grid:$('grid'),rbg:$('rbg'),gtop:$('gtop'),reels:$('reels'),sb:$('sb'),home:$('home'),dim:$('dim'),hsr:$('hsr'),
+  t:[$('t1'),$('t2'),$('t3'),$('t4')],h:[$('h1'),$('h2'),$('h3'),$('h4')]};
+let VIDS=[],sheetP=0,sd=0,lastSb='',lastHome='',hx=0,lastCj=-1;
+const pageY=j=>PG*clamp(j-k,-1,1);
+/* a seed: ONE full-size box (375×734, the reel's), scaled down onto its tile and clipped to it (shared element). The grow is a transform +
+   clip, so the video never resizes or re-lays out and keeps playing through it; tile and reel crop the same way (cover, centred on the
+   content: the box, or TW while the tile footage shows), so the frame is continuous. Then it rides page 0. In the grid every seed sits on
+   its tile; once one is tapped, only that chain's shows */
+function seedAt(C,c){
+  const S=C.box,on=c===ci&&mode!=='grid';
+  if(mode!=='grid'&&!on){if(S.style.visibility!=='hidden')S.style.visibility='hidden';return}
+  if(S.style.visibility)S.style.visibility='';
+  const pop=mode==='pop',ee=on?e:0,full=on&&(pop||e>=1),T=C.T;
+  let x,y,w,h,r;
+  if(full){[x,y,w,h]=FULL;x+=pop?375*b:0;y+=pageY(0);r=0}
+  else{x=lerp(T[0],FULL[0],ee);y=lerp(T[1],FULL[1],ee)+24*(1-g);w=lerp(T[2],FULL[2],ee);h=lerp(T[3],FULL[3],ee);r=12*(1-ee)}
+  const cb=C.TW&&!full&&w/h>C.A?C.TW:BOX;
+  const sc=Math.max(w/cb[2],h/cb[3]),ww=w/sc,wh=h/sc,wx=cb[0]+(cb[2]-ww)/2,wy=cb[1]+(cb[3]-wh)/2;   // the window, in box px
+  S.style.transform=`translate3d(${(x-wx*sc).toFixed(3)}px,${(y-wy*sc).toFixed(3)}px,0) scale(${sc.toFixed(5)})`;
+  op(S,full?1:g);
+  if(C.mt)op(C.mt,full?0:cb===C.TW?1:1-clamp((ee-C.eS)/(1-C.eS)));   // the tile footage, over the reel's until the handover, then fading
+  const key=`${wx.toFixed(2)},${wy.toFixed(2)},${ww.toFixed(2)},${wh.toFixed(2)},${r.toFixed(2)},${sc.toFixed(4)}`;
+  if(key!==C.last){C.last=key;
+    if(Math.abs(wx)<.01&&Math.abs(wy)<.01&&ww>374.98&&wh>733.98&&r<.05)S.style.clipPath='';
+    else if(CLIP&&r>.05)S.style.clipPath=`path('${squircleAt(wx,wy,ww,wh,r/sc,.6)}')`;
+    else S.style.clipPath=`inset(${wy.toFixed(2)}px ${(375-wx-ww).toFixed(2)}px ${(734-wy-wh).toFixed(2)}px ${wx.toFixed(2)}px round ${(r/sc).toFixed(2)}px)`}
+}
+function render(){
+  const pop=mode==='pop',rx=pop?375*b:0,gx=pop?-120*(1-b):0;
+  CH.forEach(seedAt);
+  /* the grid: fades under the growing tile (Figma's smart animate), slides back in from −120 on the pop */
+  const gv=pop?1:1-e;
+  els.grid.style.transform=tr(gx,0);els.gtop.style.transform=tr(gx,0);
+  els.grid.style.visibility=e>=1&&!pop?'hidden':'visible';
+  /* the tiles: a seed's is hidden under its seed in the grid, and holds the seed's frame for the pop; the rest fade with the grid */
+  const ty=24*(1-g);
+  els.t.forEach((t,i)=>{const c=CH.findIndex(C=>C.ti===i);op(t,c<0?gv*g:mode==='grid'?0:c===ci?(pop?1:0):gv*g);t.style.transform=tr(0,ty)});
+  els.h.forEach(t=>{op(t,g);t.style.transform=tr(0,ty)});
+  op(els.gtop,gv);
+  /* Reels: black ground with the grow, its UI (gradient, details, UFI, back, comment bar) over its second half */
+  op(els.rbg,pop?1:e);els.rbg.style.transform=tr(rx,0);
+  op(els.reels,pop?1:clamp((e-.5)/.5));els.reels.style.transform=tr(rx,0);
+  CH.forEach((C,c)=>C.pages.forEach((p,j)=>{const vis=c===ci&&Math.abs(j-k)<1;p.style.visibility=vis?'visible':'hidden';p.style.transform=tr(0,pageY(j))}));
+  els.hsr.style.transform=tr(hx,0);
+  const cj=ctaPage(),ca=ctaAd();$('cta').classList.toggle('on',mode==='reels'&&cta===null&&!!ca);
+  const cl=ca?ca.cta[0]+(cj>=0?`: open ${SITE[cj].url} in the in-app browser (IAB) full screen`:`: ${ca.name}`):'';
+  if(ca&&cl!==lastCj){lastCj=cl;$('cta').setAttribute('aria-label',cl)}
+  op(els.dim,cta!==null?sheetP:0);
+  /* status bar and home indicator: light on the dark app, dark on the IAB's white page, on the sheet's own spring */
+  const gl=Math.round(255*clamp(1-sd)),sbc=`rgb(${gl},${gl},${gl})`;if(sbc!==lastSb){lastSb=sbc;els.sb.style.backgroundColor=sbc}
+  const hl=Math.round(255*clamp(1-(cta!==null?sheetP:0))),hc=`rgb(${hl},${hl},${hl})`;if(hc!==lastHome){lastHome=hc;els.home.style.backgroundColor=hc}
+  vidSync();
+}
+
+/* ---------- the IAB: the shared FMSS sheet, closed ↔ full only (Learn more, as vac-proto's CTA path: entry 'cta', no drag); × or Escape
+   closes it back onto the reel, untouched. One sheet per site (Oakley on the seed, Ray-Ban on the last ad of the chain), each in its
+   own host; the module is shared and unchanged ---------- */
+let cta=null,act=null;   // cta: the page whose IAB is open (0 Oakley · 2 Ray-Ban) · act: the sheet that drives the dim and the bars
+const SITE={0:{url:'oakley.com',name:'Oakley',host:'iab',hdr:'assets/iab-header-full.svg?v=223',page:'assets/page.webp?v=223',alt:'oakley.com: Oakley Meta HSTN',webH:1252},
+  2:{url:'ray-ban.com',name:'Ray-Ban',host:'iabRB',hdr:'assets/iab-header-full-rayban.svg?v=223',page:'assets/page-rayban.webp?v=223',alt:'ray-ban.com: Ray-Ban Meta glasses',webH:1678}};
+function mkIAB(j){const S=SITE[j];
+  const I=FMSSIAB.create({host:$(S.host),label:'In-app browser (IAB): '+S.url,url:S.url,
+    headers:{full:S.hdr},handle:true,shift:'p',
+    web:`<div class="web"><img alt="${S.alt}" src="${S.page}"></div>`,webH:S.webH,
+    fullness:y=>clamp((I.Y1-y)/(I.Y1-I.Y3)),hold:()=>true,
+    onRender:o=>{if(I!==act)return;sheetP=o.p;sd=o.sd;render()},
+    onState:s=>{if(cta===j)say(s===1?S.name+' reel':S.url+' open full screen')},
+    onClosed:()=>{if(cta===j){cta=null;phone.classList.remove('cta-open');render()}},
+    onX:()=>I.go(1),
+    wheelTo:(ev,d,apply)=>{if(apply(d)&&ev.cancelable)ev.preventDefault()}});
+  $(S.host).querySelectorAll('[id]').forEach(n=>{n.id=S.host+'-'+n.id});   // the module names its parts by id; keep the two sheets' ids unique
+  return I}
+SITE[0].iab=mkIAB(0);SITE[2].iab=mkIAB(2);
+const iab=SITE[0].iab,iabRB=SITE[2].iab;act=iab;
+const CTA_R=ReelsCaption.act(0);   // the Learn more on a reel at rest (the shared layout; no pill under it in MAC)
+['ctap','cta'].forEach(id=>{const e=$(id).style;e.left=CTA_R[0]+'px';e.top=CTA_R[1]+'px';e.width=CTA_R[2]+'px';e.height=CTA_R[3]+'px'});
+const ctaAt=(x,y)=>x>=CTA_R[0]&&x<=CTA_R[0]+CTA_R[2]&&y>=CTA_R[1]&&y<=CTA_R[1]+CTA_R[3];
+function ctaAd(){const j=Math.round(k),a=CH[ci].ads[j];return a&&a.cta&&Math.abs(k-j)<.01?a:null}   // the reel at rest has a CTA
+function ctaPage(){const a=ctaAd();return a&&a.site?Math.round(k):-1}   // … that opens a site (in the IAB)
+function ctaDown(on){$('ctap').classList.toggle('down',!!on)}   // press feedback on the Learn more button
+/* tap the reel to pause / play (the shared FMSS tap to pause, ../shared/pause, as VAC and CC): full screen only, on a reel at rest with a
+   video, anywhere on it that is not the chrome / back (y < 96), the author + caption + CTA block (y >= 596) or the action rail (x >= 326
+   below 486). It also brings up the video controls above the comment bar (734), the reel's overlay raised over them. Moving to another
+   reel, back to the grid or a reset plays it again */
+const curV=()=>{const j=Math.round(k),C=CH[ci];return mode==='reels'&&Math.abs(k-j)<.01?(j?C.vids[j]:C.sv)||null:null};
+const pz=FMSSPause.mount($('pz'),{video:curV,at:$('rc'),bar:734,scope:()=>CH[ci].pages[Math.round(k)],also:()=>[$('ctap'),$('cta')]});
+const reelTap=(x,y)=>!INL()&&cta===null&&!!curV()&&y>=96&&y<596&&(x<326||y<486);
+function togglePause(){if(pz.paused){pz.set(false,true);vidSync()}else{const v=curV();if(!v)return;pz.set(true);v.pause()}}
+function unpause(){if(pz.on||pz.paused){pz.set(false);vidSync()}}
+function openCta(){
+  const j=ctaPage();
+  if(cta!==null||mode!=='reels'||kA.busy||j<0)return false;
+  const I=SITE[j].iab;if(I.state!==1||I.busy||(act&&act!==I&&act.state!==1))return false;
+  cta=j;act=I;phone.classList.add('cta-open');
+  I.go(3,{w:16,why:'learn-more',entry:'cta'});return true;   // a CTA open: no drag on the full screen sheet
+}
+$('cta').addEventListener('click',()=>openCta());   // a CTA with no site (the Starbucks chain) only presses   // keyboard; a pointer tap comes through the pager (pagerUp)
+
+/* ---------- grid → the seed reel: the tapped seed's tile grows into Reels (Figma: smart animate, Slow); c: the chain (index or id) ---------- */
+function openSeed(c=0){
+  if(typeof c==='string')c=CH.findIndex(C=>C.id===c);
+  const C=CH[c];if(!C||mode!=='grid'||bA.busy||g<1)return;
+  ci=c;N=C.ads.length-1;
+  if(C.mt){const t=C.mt.currentTime,d=C.sv.duration||0;try{if(d&&t>=d-.05){C.mt.currentTime=0;C.sv.currentTime=0}else C.sv.currentTime=t}catch(_){}}   // the reel footage picks up the tile's frame
+  rotate(-1,true);mode='open';homeTell(false);k=0;hx=0;
+  eA.to(1,{onDone:()=>{if(mode!=='open')return;mode='reels';setReels(true);render();say(C.ads[0].name+' reel')}});
+}
+CH.forEach((C,c)=>{const S=C.box;let mp=null;
+  S.addEventListener('pointerdown',ev=>{if(ev.button>0||mode!=='grid')return;mp={id:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:false}});
+  S.addEventListener('pointermove',ev=>{if(mp&&ev.pointerId===mp.id&&Math.hypot(ev.clientX-mp.x,ev.clientY-mp.y)>10)mp.moved=true});
+  const up=ev=>{if(!mp||ev.pointerId!==mp.id)return;const p=mp;mp=null;if(ev.type==='pointerup'&&!p.moved)openSeed(c)};
+  S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
+  S.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&mode==='grid'){ev.preventDefault();openSeed(c)}});
+  S.tabIndex=0});
+
+/* ---------- Reels: the open chain (Oakley → LensCrafters → Ray-Ban, Starbucks → Blue Bottle → La Colombe; 1:1 drag, projected snap, a flick moves one; Figma: push, Slow).
+   LensCrafters' product row scrolls sideways (a horizontal drag that starts on it) ---------- */
+function setReels(on){pager.classList.toggle('on',on);$('back').classList.toggle('on',on)}
+let pd=null;
+const HS=ReelsCaption.hs(),HMIN=-(5*80+72-303);
+pager.addEventListener('pointerdown',ev=>{if(ev.button>0||mode!=='reels')return;kA.stop();
+  const [px,py]=ptOf(ev),hi=CH[ci].ads.findIndex(a=>a.hs),onHs=hi>=0&&Math.abs(k-hi)<.01&&px>=HS[0]&&px<=HS[0]+HS[2]&&py>=HS[1]&&py<=HS[1]+HS[3];
+  if(ctaAd()&&ctaAt(px,py+pz.lift))ctaDown(true);
+  pd={id:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:false,axis:null,onHs,hx0:hx,k0:k,s:[[performance.now(),k]],sc:phone.getBoundingClientRect().height/812};
+  try{pager.setPointerCapture(ev.pointerId)}catch(_){}pager.classList.add('drag')});
+pager.addEventListener('pointermove',ev=>{if(!pd||ev.pointerId!==pd.id)return;
+  const dx=ev.clientX-pd.x,dy=ev.clientY-pd.y;if(Math.hypot(dx,dy)>10){pd.moved=true;ctaDown(false)}
+  if(!pd.axis&&pd.moved)pd.axis=pd.onHs&&Math.abs(dx)>Math.abs(dy)?'h':'v';
+  if(pd.axis==='h'){hx=FMSSIAB.rbRange(pd.hx0+dx/pd.sc,HMIN,0,HS[2]);render();return}
+  k=FMSSIAB.rbRange(pd.k0-dy/pd.sc/PG,0,N,1);render();
+  const now=performance.now();pd.s.push([now,k]);while(pd.s.length>2&&now-pd.s[0][0]>100)pd.s.shift()});
+function pagerUp(ev){if(!pd||ev.pointerId!==pd.id)return;const d=pd;pd=null;pager.classList.remove('drag');ctaDown(false);
+  if(d.axis==='h'){const t=clamp(hx,HMIN,0);if(t!==hx){const hA=anim(()=>hx,v=>{hx=v;render()});hA.to(t,{ms:400})}return}
+  if(ev.type==='pointerup'&&!d.moved){k=d.k0;render();const [px,py]=ptOf(ev);if(ctaAt(px,py-pageY(Math.round(k))+pz.lift)&&openCta())return;if(reelTap(px,py+pz.lift)){togglePause();return}}   // a tap on Learn more (raised while the video controls show), else on the video: pause / play
+  const A=d.s[0],B=d.s[d.s.length-1],v=B[0]-A[0]>0&&performance.now()-B[0]<80?(B[1]-A[1])/((B[0]-A[0])/1000):0;   // pages/s (+ = up, the next ad)
+  let t=Math.round(k+v*.18);const from=Math.round(d.k0);
+  if(Math.abs(v*PG)>320)t=from+(v>0?1:-1);t=clamp(clamp(t,from-1,from+1),0,N);
+  step(t,v)}
+pager.addEventListener('pointerup',pagerUp);pager.addEventListener('pointercancel',pagerUp);
+function step(t,v=0){const was=Math.round(k);if(t!==was)restart(t);
+  const d=t-k,C=CH[ci];kA.to(t,{ease:d&&v?springV(DUR,v/d):SLOW,onDone:()=>say(C.ads[t].name+' reel')})}
+function restart(j){unpause();const C=CH[ci],v=j>0?C.vids[j]:null;if(v){try{v.currentTime=0}catch(_){}}if(C.ads[j]&&C.ads[j].hs){hx=0}}
+let wT=0,wAcc=0;
+pager.addEventListener('wheel',ev=>{if(mode!=='reels')return;if(ev.cancelable)ev.preventDefault();
+  const now=performance.now();if(now-wT<480)return;wAcc+=ev.deltaY;
+  if(Math.abs(wAcc)>40){const t=clamp(Math.round(k)+(wAcc>0?1:-1),0,N);wAcc=0;wT=now;if(t!==Math.round(k))step(t)}},{passive:false});
+
+/* ---------- the edge swipe back: the pop (Reels slides off right with the finger, the grid in from −120), then the clean grid. The seed's current frame is held in
+   its tile while it pops (the video rides away with Reels): the tile footage's own frame where the seed has one (seeked to the reel's) ---------- */
+function snapDraw(C,v){const c=C.snap,x=c.getContext('2d');
+  try{if(v.readyState>=2){const vw=v.videoWidth,vh=v.videoHeight,s=Math.max(c.width/vw,c.height/vh),w=vw*s,h=vh*s;x.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h)}}catch(_){}}
+function clearSnap(C){const c=C.snap;c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function seedHome(C){[C.sv,C.mt].forEach(v=>{if(v)try{v.currentTime=0}catch(_){}})}   // the seed back on its first frame (left from a later reel)
+function startPop(){unpause();kA.stop();k=Math.round(k);const C=CH[ci];
+  if(k>=1){clearSnap(C);seedHome(C)}
+  else if(C.mt){const v=C.mt,f=()=>{v.removeEventListener('seeked',f);snapDraw(C,v)};snapDraw(C,v);v.addEventListener('seeked',f);try{v.currentTime=C.sv.currentTime}catch(_){f()}}
+  else snapDraw(C,C.sv);
+  mode='pop';setReels(false);b=0;render()}
+/* the Back tap (and Escape): the grow in reverse, from any reel of the chain. Reels' UI fades out over the first half and the seed shrinks
+   back into the tile it grew from while the grid fades in under it (Slow, 664). From a later ad in the chain, that reel fades off the seed
+   as it shrinks */
+function back(){if(mode!=='reels'||cta!==null)return;unpause();kA.stop();k=Math.round(k);const C=CH[ci];
+  if(k>=1)seedHome(C);else if(C.mt){try{C.mt.currentTime=C.sv.currentTime}catch(_){}}   // the tile footage back in step with the reel's
+  mode='close';setReels(false);render();
+  eA.to(0,{onDone:()=>{if(mode!=='close')return;toGrid();homeTell(true);say('Grid')}})}
+$('back').addEventListener('click',back);
+/* the edge swipe back: the shared FMSS gesture (../shared/edge-back), the finger drives the pop (b); read in the capture phase so it
+   can take the press from the pager once it is a horizontal drag off the left edge */
+let eg=null,edging=false;
+const EB=FMSSEdgeBack.create({width:375,
+  onMove:p=>{bA.stop();b=p;render()},
+  onEnd:done=>{edging=false;if(done){toGrid();homeTell(true);say('Grid')}else{b=0;mode='reels';setReels(true);render()}}});
+phone.addEventListener('pointerdown',ev=>{eg=null;if(ev.button>0||cta!==null||edging||EB.settling||mode!=='reels')return;
+  const [x]=ptOf(ev);if(!EB.zone(x))return;
+  eg={id:ev.pointerId,x0:ev.clientX,y0:ev.clientY,s:phone.getBoundingClientRect().width/375,t0:performance.now(),on:false}},true);
+phone.addEventListener('pointermove',ev=>{if(!eg||ev.pointerId!==eg.id)return;
+  const dx=(ev.clientX-eg.x0)/eg.s,dy=(ev.clientY-eg.y0)/eg.s;
+  if(!eg.on){
+    if(!EB.claims(dx,dy)){if(Math.abs(dy)>6)eg=null;return}
+    eg.on=true;edging=true;
+    if(pd){k=pd.k0;pd=null;pager.classList.remove('drag')}
+    try{phone.setPointerCapture(ev.pointerId)}catch(_){}
+    startPop();EB.begin(eg.t0)}
+  ev.stopPropagation();EB.move(dx)},true);
+function edgeUp(ev){if(!eg||ev.pointerId!==eg.id)return;const d=eg;eg=null;if(!d.on)return;ev.stopPropagation();EB.end((ev.clientX-d.x0)/d.s)}
+phone.addEventListener('pointerup',edgeUp,true);phone.addEventListener('pointercancel',edgeUp,true);
+function toGrid(){unpause();eA.stop();kA.stop();bA.stop();mode='grid';e=k=b=0;hx=0;cta=null;phone.classList.remove('cta-open');ctaDown(false);iab.reset();iabRB.reset();act=iab;setReels(false);sheetP=0;sd=0;
+  CH.forEach(clearSnap);rot0=CH[ci].ti;render();freeRot()}   // the turns pick up at the seed the chain grew from
+document.addEventListener('keydown',ev=>{if(INL())return;
+  if(ev.key==='Escape'){userActed();if(cta!==null){if(act.state!==1)act.go(1)}else if(mode==='reels')back()}
+  else if(mode==='reels'&&cta===null&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();step(clamp(Math.round(k)+(ev.key==='ArrowDown'?1:-1),0,N))}});
+
+/* ---------- the videos: each plays only while it is on screen (and the demo is: in view, the one playing, js/case.js) ---------- */
+let seen=false,visible=false,held=false;
+const gridOn=()=>mode!=='reels'||e<1;
+/* the grid's turns: one tile plays at a time, in reading order (Oakley, Galaxy Z Flip7, lululemon, Starbucks), each for one equal
+   slice (SLICE); the others hold their poster, the frame each clip starts on. A tile that hands over seeks back to that frame */
+const TV=els.t.map((t,i)=>{const C=CH.find(C=>C.ti===i);return C?(C.mt||C.sv):t.querySelector('video')}),SLICE=1600;   // a seed's turn: its tile footage
+let gAct=-1,rotT=0,rot0=0;
+function setActive(i,keep){if(i===gAct)return;const o=gAct;gAct=i;
+  if(o>=0&&!(keep&&o===CH[ci].ti)){const v=TV[o];v.pause();try{v.currentTime=0}catch(_){}}vidSync()}
+function rotate(i,keep){clearTimeout(rotT);rotT=0;setActive(i,keep);if(i>=0&&!autoOn)rotT=setTimeout(()=>rotate((i+1)%4),SLICE)}
+/* full screen (and inline without autoplay): the turns run on their own while the grid is up; the inline loop drives them itself */
+function freeRot(){if(autoOn)return;if(ready&&mode==='grid'&&visible&&!document.hidden){if(!rotT)rotate(gAct>=0?gAct:rot0)}else if(rotT){clearTimeout(rotT);rotT=0}}
+/* per chain: the seed's reel video (in the grid only when it is the tile itself: Oakley's turn), its tile footage (its turn; the grow and
+   the shrink), each later reel's video while that reel is on screen; then the plain tiles */
+VIDS=[];
+CH.forEach((C,c)=>{
+  VIDS.push([C.sv,()=>mode==='grid'?!C.mt&&gAct===C.ti:c===ci&&mode!=='pop'&&!(mode==='reels'&&k>=.999)]);
+  if(C.mt)VIDS.push([C.mt,()=>mode==='grid'?g>0&&gAct===C.ti:c===ci&&(mode==='open'||mode==='close')]);
+  C.vids.forEach((v,j)=>{if(v)VIDS.push([v,()=>c===ci&&(mode==='reels'||mode==='pop'||mode==='close')&&Math.abs(k-j)<1])})});
+TV.forEach((v,i)=>{if(!CH.some(C=>C.ti===i))VIDS.push([v,()=>gridOn()&&g>0&&gAct===i])});
+const pend=new WeakSet();
+function vidSync(){const on=visible&&!document.hidden;
+  for(const [v,f] of VIDS){const sh=on&&f()&&v!==pz.paused;   // a reel the viewer paused stays paused
+    if(sh&&v.paused&&!pend.has(v)){pend.add(v);const p=v.play();if(p&&p.then)p.then(()=>pend.delete(v),()=>{pend.delete(v);armGesture()});else pend.delete(v)}
+    else if(!sh&&!v.paused)v.pause()}}
+function armGesture(){const f=()=>{removeEventListener('pointerdown',f,true);vidSync()};addEventListener('pointerdown',f,true)}
+VIDS.forEach(([v])=>v.addEventListener('canplay',vidSync));addEventListener('pageshow',vidSync);
+addEventListener('demo:host',()=>setVis());addEventListener('embed:hold',()=>{held=true;setVis()});addEventListener('embed:release',()=>{held=false;setVis()});
+new IntersectionObserver(es=>{seen=es[0].isIntersecting;setVis()},{threshold:.35}).observe(frame);
+function setVis(){visible=(seen||demoClock.hosted)&&!held;if(visible){vidSync();sched()}else{VIDS.forEach(([v])=>v.pause());stopAuto()}freeRot()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){VIDS.forEach(([v])=>v.pause());stopAuto()}else{vidSync();sched()}freeRot()});
+
+/* ---------- no cover: the grid shows from its first paint, each tile on its poster (the frame its clip starts on) with its video over it,
+   as the FMSS prototypes. The first-load wait (posters + nav decoded, each grid video's first frame, max 3.2s) only holds the turns'
+   start; it runs on the real clock (demoClock.native), since the demo clock holds its frames and timers until it has the turn ---------- */
+let ready=false;
+(function(){const imgs=[...document.querySelectorAll('#gtop img')].map(i=>i.src).concat(['vac-mac-oakley.webp?v=223','vac-mac-samsung.webp?v=223','vac-mac-lululemon.webp?v=223','vac-mac-starbucks.webp?v=223'].map(n=>'../../assets/vac/'+n));
+  const dec=u=>{const im=new Image();im.src=u;return (im.decode?im.decode():new Promise(r=>{im.onload=im.onerror=r})).catch(()=>{})};
+  const vf=v=>v.readyState>=2?Promise.resolve():new Promise(r=>{v.addEventListener('loadeddata',r,{once:true});v.addEventListener('error',r,{once:true})});
+  const all=Promise.all(imgs.map(dec).concat(TV.map(vf)));
+  let done=false;const go=()=>{if(done)return;done=true;ready=true;sched();freeRot()};
+  const N=demoClock.native;all.then(()=>N.raf(()=>N.raf(go)));N.setTimeout(go,3200)})();
+
+/* ---------- a11y + proto-state (the host page: js/proto-fs.js desktop, js/case.js phone) ---------- */
+function say(t){$('live').textContent=t}
+let homeS=null;function homeTell(h){if(h===homeS)return;homeS=h;if(parent!==window)parent.postMessage({type:'proto-state',home:h},'*')}
+
+/* ---------- theme toggle + follow the site theme ---------- */
+$('theme').addEventListener('click',()=>{const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem('dbh-theme',n)}catch(_){}});
+(function(){if(new URLSearchParams(location.search).get('theme'))return;const h=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');const sync=()=>{let t=null;try{t=localStorage.getItem('dbh-theme')}catch(_){}if(t!=='dark'&&t!=='light')t=mq.matches?'dark':'light';if(h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)};addEventListener('storage',ev=>{if(ev.key===null||ev.key==='dbh-theme')sync()});mq.addEventListener('change',sync);try{if(parent!==window&&parent.document){const pd=parent.document.documentElement;new MutationObserver(()=>{const t=pd.getAttribute('data-theme');if((t==='dark'||t==='light')&&h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)}).observe(pd,{attributes:true,attributeFilter:['data-theme']})}}catch(_){}})();
+
+/* ---------- the inline demo (case page, ?inline=1, not full screen): autoplay only, no input; full screen moves only on real input.
+   One loop, 25.536s (every time a multiple of 8ms; the app's own moves on the Slow spring, 664): the grid 6664 (264 for the pop to
+   settle, then the four turns, 1600 each: Oakley, Galaxy Z Flip7, lululemon, Starbucks; one tile plays at a time, the rest hold their
+   posters) · tap Oakley (1032; the grow starts at 632 and the Oakley video plays from it) · seed 3600 · swipe up (1080; the push
+   starts at 632) · LensCrafters 2800 · swipe up · Ray-Ban 1600 · tap
+   Learn more (1032; press feedback, the ray-ban.com IAB opens at 632 on the shared sheet's own spring and plays its page load) ·
+   the page 1440 · scroll the page 240 (1544; a press, then the page rides the finger on the Slow spring) · 640 · tap × (1032; the
+   sheet closes at 632 back onto the Ray-Ban reel) · the reel 960 · tap Back (1032; the reverse grow to the grid starts at 632) · round again
+   from the grid: no cut anywhere in the loop. The touch shows 480 before every press and stays 160 after the release, then fades
+   (248), so it is on screen ~880 around each press ---------- */
+const finger=$('finger');
+let autoOn=false,token=0,stepI=0,inStep=false,broken=false,userDirty=false;
+const wait=(ms,tk)=>new Promise((res,rej)=>{const t0=performance.now();const f=()=>{if(tk!==token)return rej('x');const left=ms-(performance.now()-t0);left<=0?res():setTimeout(f,Math.min(48,left))};f()});
+const easeIn=q=>q*q;
+const frames=(ms,tk,fn)=>new Promise((res,rej)=>{const t0=performance.now();const f=now=>{if(tk!==token)return rej('x');const q=clamp((now-t0)/ms);fn(q);q<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+function fingerAt(x,y){finger.style.translate=`${x.toFixed(2)}px ${y.toFixed(2)}px`}
+function fingerOff(){finger.classList.remove('on','down');ctaDown(false)}
+const LEAD=480,PRESS=152,HOLD=160,FADE=240;
+async function tap(x,y,tk,fn,btn){   // 1032: appear 480 before the press, press 152, release = the action, hold 160, fade
+  fingerAt(x,y);finger.classList.add('on');await wait(LEAD,tk);
+  finger.classList.add('down');if(btn)ctaDown(true);await wait(PRESS,tk);
+  finger.classList.remove('down');if(btn)ctaDown(false);fn();await wait(HOLD,tk);
+  finger.classList.remove('on');await wait(FADE,tk)}
+async function swipeUp(tk){   // 1080: one ad up the chain
+  const k0=Math.round(k),y0=560;fingerAt(187.5,y0);finger.classList.add('on');await wait(LEAD,tk);finger.classList.add('down');kA.stop();
+  try{await frames(200,tk,q=>{const d=96*easeIn(q);fingerAt(187.5,y0-d);k=k0+d/PG;render()})}catch(err){k=k0;render();throw err}
+  finger.classList.remove('down');step(Math.min(N,k0+1));await wait(HOLD,tk);finger.classList.remove('on');await wait(FADE,tk)}
+async function pageScroll(dist,tk){   // 1544: the open page scrolls a little, the finger pressed on it and riding it (Slow, 664)
+  const I=act,x=250,y0=600,s0=I.scroll;fingerAt(x,y0);finger.classList.add('on');await wait(LEAD,tk);finger.classList.add('down');
+  try{await frames(DUR,tk,q=>{const d=dist*SLOW(q);I.setScroll(s0+d);fingerAt(x,y0-d)})}catch(err){I.setScroll(s0);throw err}
+  finger.classList.remove('down');await wait(HOLD,tk);finger.classList.remove('on');await wait(FADE,tk)}
+const STEPS=[
+  gridTurns,tk=>tap(98,306,tk,openSeed),             // the grid's four turns; tap the Oakley ad → it grows into the seed reel (664, from 632)
+  3600,tk=>swipeUp(tk),                               // Oakley → LensCrafters (664 push, from 632)
+  2800,tk=>swipeUp(tk),                               // LensCrafters → Ray-Ban
+  1600,tk=>tap(163.5,CTA_R[1]-15,tk,openCta,true),    // Learn more (pressed; 15 over the CTA's top, as before) → ray-ban.com opens full screen on the IAB
+  1440,tk=>pageScroll(240,tk),                        // read, then scroll the page a little
+  640,tk=>tap(347,68,tk,()=>act.go(1)),               // × → the sheet closes back onto the Ray-Ban reel
+  960,tk=>tap(24,70,tk,back)];                        // Back → the grow in reverse, into the Oakley tile (664, from 632), and round again
+const SETTLE=264;
+async function gridTurns(tk){   // 6664: the pop settles (264), then each tile's turn (4 × 1600); stopped mid-way, it restarts clean
+  rotate(-1);await wait(SETTLE,tk);for(let i=0;i<4;i++){rotate(i);await wait(SLICE,tk)}rotate(-1)}
+gridTurns.soft=true;
+async function loop(tk){while(tk===token){const s=STEPS[stepI];if(typeof s==='number')await wait(s,tk);else if(s.soft)await s(tk);else{inStep=true;await s(tk);inStep=false}stepI=(stepI+1)%STEPS.length}}
+function reset(gv=1){gA.stop();rotate(-1);TV.forEach(v=>{try{if(v.currentTime)v.currentTime=0}catch(_){}});toGrid();g=gv;render();fingerOff();homeS=null;homeTell(true)}
+const INLP=/[?&]inline=1\b/.test(location.search),INL=()=>INLP&&!document.documentElement.classList.contains('embed-full');
+let wasInl=INL();
+if(INLP)new MutationObserver(()=>{const i=INL();if(i===wasInl)return;wasInl=i;
+  if(!i){stopAuto();reset();stepI=0;broken=userDirty=false;return}   // into full screen: the clean start (the grid), no demo
+  if(stepI||userDirty)broken=true;sched()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+function canRun(){return ready&&!(/[?&]auto=0\b/.test(location.search))&&!RM.matches&&visible&&!document.hidden&&INL()}
+function startAuto(){if(autoOn||!canRun())return;autoOn=true;clearTimeout(rotT);rotT=0;const tk=++token;frame.dataset.autoplay='on';
+  const run=()=>loop(tk).catch(()=>{});
+  if(broken||userDirty||mode!=='grid'){broken=userDirty=false;stepI=0;reset();try{vid.currentTime=0}catch(_){}}run()}   // back to the clean start: a cut to the grid, each tile on its poster
+function stopAuto(){if(!autoOn)return;autoOn=false;token++;frame.dataset.autoplay='off';fingerOff();if(inStep){inStep=false;broken=true}freeRot()}
+function sched(){if(!autoOn&&canRun())startAuto()}
+function userActed(){if(INL())return;userDirty=true}
+frame.addEventListener('pointerdown',ev=>{if(ev.isTrusted)userActed()},{capture:true,passive:true});
+
+/* ---------- real pointer → touch-indicator circle (same as the FMSS prototypes) ---------- */
+const uf=$('ufinger');let uShow=false,uTouch=null;
+const FINE=matchMedia('(hover:hover) and (pointer:fine)'),isFine=ev=>ev.pointerType!=='touch'&&FINE.matches;
+function ptOf(ev){const r=phone.getBoundingClientRect(),s=r.width/375;return [(ev.clientX-r.left)/s,(ev.clientY-r.top)/s]}
+function uPos(ev){const [x,y]=ptOf(ev);uf.style.translate=`${x.toFixed(2)}px ${y.toFixed(2)}px`}
+function uOff(){if(!uShow)return;uShow=false;uf.classList.remove('on','down');phone.classList.remove('u-on')}
+phone.addEventListener('pointerdown',ev=>{if(!ev.isTrusted)return;if(!isFine(ev))uTouch=ev.pointerId;uPos(ev);uShow=true;uf.classList.add('on','down');phone.classList.add('u-on')},true);
+phone.addEventListener('pointermove',ev=>{if(ev.isTrusted&&uShow&&(ev.pointerId===uTouch||isFine(ev)))uPos(ev)},true);
+function uUp(ev){if(!ev.isTrusted)return;uf.classList.remove('down');if(ev.pointerId===uTouch){uTouch=null;uOff()}else if(isFine(ev))uOff()}
+addEventListener('pointerup',uUp,true);addEventListener('pointercancel',uUp,true);
+phone.addEventListener('touchmove',ev=>{if(ev.cancelable)ev.preventDefault()},{passive:false});
+
+window.__mac={get chain(){return CH[ci].id},openSbux:()=>openSeed('sbux'),sv:$('sv'),stv:$('stv'),get mode(){return mode},get e(){return e},get k(){return k},get b(){return b},get g(){return g},iab,vid,
+  get cta(){return cta===null?null:cta===0?'reels':'rb'},iabRB,get act(){return act===iabRB?'rb':'oakley'},openCta,openSeed,back,step,reset,get auto(){return autoOn},get stepI(){return stepI},
+  get gAct(){return gAct},get playing(){return VIDS.filter(([v])=>!v.paused).map(([v])=>v.id||v.src.split('/').pop().split('?')[0])}};
+render();homeTell(true);
+})();
+</script>
+</body>
+</html>

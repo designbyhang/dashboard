@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMSS · Solution: across Facebook surfaces (animation)</title>
+<script>
+/* theme: same contract as the portfolio (html[data-theme], localStorage 'dbh-theme'); ?theme=dark|light overrides for testing */
+(function(){var q=new URLSearchParams(location.search).get('theme');var t=q;if(!t){try{t=localStorage.getItem('dbh-theme')}catch(_){}}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();
+/* ?embed=1: framed inside projects/fmss.html; the parent page supplies the container and the theme */
+if(/[?&]embed=1(&|$)/.test(location.search)){document.documentElement.classList.add('embed');try{var pt=parent.document.documentElement.getAttribute('data-theme');if(pt==='dark'||pt==='light')document.documentElement.setAttribute('data-theme',pt)}catch(_){}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/type.css?v=370"><link rel="stylesheet" href="../../css/theme.css?v=432"><link rel="stylesheet" href="../shared/device/device.css?v=499"><link rel="stylesheet" href="../shared/feed/feed.css?v=359"><link rel="stylesheet" href="../shared/backdrop/backdrop.css?v=402">
+<style>
+:root{--page:#ededed;--frame:#f4f4f4;--line:#e6e6e6;--ink:#171717;--ease:cubic-bezier(.2,.7,.2,1)}
+html[data-theme=dark]{--page:#111;--line:#2a2a2a;--ink:#f2f2f2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);transition:background-color .4s var(--ease),color .4s var(--ease)}
+body{pointer-events:none;user-select:none;-webkit-user-select:none}
+.wrap{max-width:1440px;margin:0 auto;padding:48px}
+/* container: same proportions as the case-study .media.mframe (3840/2052) */
+.mframe{position:relative;width:100%;aspect-ratio:3840/2052;background:var(--frame);border:1px solid var(--frame-line,var(--line));overflow:hidden;contain:layout paint;transition:background-color .4s var(--ease),border-color .4s var(--ease)}
+/* stage = the Figma slide minus its title row: 1920×1026 design px, scaled to the frame */
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1026px;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--s,.5))}
+/* phone: Figma 375×812 screen at x 90/545/1000/1455 (80px apart); 8px code-drawn bezel outside it */
+.dev{position:absolute;top:96px;width:375px;height:812px}
+.bezel{position:absolute;inset:-8px;filter:drop-shadow(40px 0 20px rgba(0,0,0,.2))}
+.bezel-fill{position:absolute;inset:0;background:var(--bezel);border-radius:48px;transition:background-color .4s var(--ease)}
+.scr{position:absolute;inset:0;border-radius:40px;overflow:hidden;background:#fff;isolation:isolate}
+.scr img{position:absolute;left:0;top:0;width:375px;height:812px;display:block;-webkit-user-drag:none}
+.scr img.uih{height:481px}.scr img.uis,.scr img.uiu{height:253px}.scr img.uib{height:78px}
+/* B sheet top, live (no baked corners or handle): the sheet image (.bs) is clipped to the sheet's own shape, a 16px squircle top corner each
+   side (60% smoothing, at drawn size, set in fit()), and its first 18 rows (the lossy-compressed corners and grab handle baked into it, which
+   read pixelated, most of all at 3x and over a light backdrop) are drawn live by .bk: the sheet colour under the same clip, with the
+   handle (40x4 #C9CCD1 r2 at 168,8, as preview/shared/iab/header.js draws it for the IAB sheets). Under the sheet's corners and round the
+   video's bottom corners is the B backdrop itself (.bu, ../shared/backdrop, as preview/fmss-all): 734 tall, so the corners and the split-line
+   seam show the backdrop's own image, never a flat band, the screen white or the bezel black */
+/* B backdrop (.bu): the whole 375 x 734 canvas, still; its clip-path (set in fit(), at drawn size) is the backdrop's box: the video's surface
+   rect growing to the canvas with the video, and back */
+.scr .bu{left:0;top:0;width:375px;height:734px}
+.bk{position:absolute;left:0;width:375px}.bk>i{position:absolute;background:#C9CCD1}
+.L{will-change:transform,opacity}
+/* layers at drawn size: the stage's scale(s) does not shrink a composited layer's backing store in WebKit (each is backed at its
+   375×812 design size × the pixel ratio, ~11MB, some 40 per animation, which pushed iOS Safari past its memory limit), so every animated
+   layer is laid out at its drawn size (design px × s) and scaled back up by its own `scale` (1/s): it draws exactly where and how big it
+   did, with a backing store of its drawn size. Moves use `translate`, which applies before `scale`, so they stay in design px */
+@supports (scale:2){.scr .L,.scr .rl{transform-origin:0 0;scale:calc(1 / var(--s,.5))}
+ /* the bezel too: its drop-shadow filter would otherwise be backed at design size (shadow and squircle clip at drawn size, set in fit()) */
+ .bezel{transform-origin:0 0;scale:calc(1 / var(--s,.5));right:auto;bottom:auto;width:calc(391px * var(--s,.5));height:calc(828px * var(--s,.5));filter:drop-shadow(calc(40px * var(--s,.5)) 0 calc(20px * var(--s,.5)) rgba(0,0,0,.2))}
+ .bezel-fill{border-radius:calc(48px * var(--s,.5))}
+ /* and the label: its own small layer, so the stage itself paints nothing and needs no design-size backing store */
+ .bezel,.lab{will-change:transform}
+ /* the white under every layer stops 8px short of the screen's side edges: the layers' anti-aliased side columns meet the bezel there, not white (no light hairline down the sides) */
+ .scr{background:none}.scr>.bg{position:absolute;left:8px;top:0;background:#fff;width:calc(359px * var(--s,.5));height:calc(812px * var(--s,.5))}
+ .scr img.L{width:calc(375px * var(--s,.5));height:calc(812px * var(--s,.5))}
+ .scr img.L.uih{height:calc(481px * var(--s,.5))}
+ .scr img.L.uis,.scr img.L.uiu{height:calc(253px * var(--s,.5))}
+ .scr img.L.uib{height:calc(78px * var(--s,.5))}
+ .scr .bk{width:calc(375px * var(--s,.5))}
+ .scr .bu{width:calc(375px * var(--s,.5));height:calc(734px * var(--s,.5))}.scr .bu>i{width:calc(375px * var(--s,.5));height:calc(734px * var(--s,.5))}.scr .bu img,.scr .bu b{width:calc(375px * var(--s,.5))}
+ .scr .cu{right:auto;bottom:auto;width:calc(383px * var(--s,.5));height:calc(36px * var(--s,.5))}
+ .scr .cs{right:auto;width:calc(383px * var(--s,.5));height:calc(28px * var(--s,.5))}
+ .scr .rl{width:calc(375px * var(--s,.5));height:calc(734px * var(--s,.5))}}
+/* full screen (C) bottom underlay: a solid strip in the C screen's own bottom colour (toolbar / keyboard / sheet), under C, riding with it and running 4px past the screen edge (clipped by the screen), so the resampled edge row of the C image never lets the B webpage show through at the rounded bottom */
+.cu{position:absolute;left:-4px;right:-4px;top:780px;bottom:-4px}
+/* status bar / IAB header seam: a strip in the C header colour, under the C status bar and header, riding with the header for the last 1% of split -> full
+   (and while full), so the spring's sub-pixel tail never opens a hairline of the B media between the fixed status bar and the rising header */
+.cs{position:absolute;left:-4px;right:-4px;top:24px;height:28px}
+/* ad media: one playing <video> per phone; its box travels from the surface rect to the split-screen rect (position, size, corner radius) and back */
+.mv{position:absolute;overflow:hidden;will-change:left,top,width,height;z-index:0}
+/* .vs itself is height 0 (no o.height), so its overflowing timestamp / icons / track can vanish under the
+   taller Reels <video> layer on Safari, iOS and Chrome; give .bc the screen and stack it above .mv */
+.bc{z-index:2;height:812px}
+.rl{position:absolute;left:0;top:0;width:375px;height:734px;overflow:hidden}   /* In-Content: Figma 'Media / Organic' (the Reels player) [0,0,375,734] */
+.mv video,.rl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:translateZ(0)}
+/* Stories header (Figma .Header: Stepper + Meta + Icon Button Group), live so it can move inward with the media */
+.hd{position:absolute;left:0;top:0;width:375px;height:120px;color:#fff;font-family:var(--t-sf)}
+.hd>*{position:absolute;will-change:transform}
+.hd .pb{left:12px;top:52px;width:351px;height:2px;border-radius:2px;background:rgba(255,255,255,.2);transform-origin:0 0}
+.hd .meta{left:12px;top:66px;height:36px;display:flex;align-items:center;white-space:nowrap}
+.scr .hd .meta img{position:static;width:36px;height:36px;border-radius:50%;display:block;margin-right:8px;-webkit-user-drag:none}
+/* type: the shared Reels roles (css/type.css): the name --t-r-name, "Sponsored" --t-r-sp-st; the font's own SF tracking off (--t-sf-ft) */
+.hd .nm{display:flex;align-items:center;font:var(--t-r-name);letter-spacing:var(--t-r-name-ls);font-feature-settings:var(--t-sf-ft);text-shadow:0 0 1px rgba(0,0,0,.62)}
+.hd .nm svg{width:12px;height:12px;margin-left:4px;filter:drop-shadow(0 0 1px rgba(0,0,0,.62))}
+.hd .sp{font:var(--t-r-sp-st);letter-spacing:var(--t-r-sp-st-ls);font-feature-settings:var(--t-sf-ft);color:var(--t-r-sp-st-c);text-shadow:0 0 1px rgba(0,0,0,.62)}
+.hd .ic{left:295px;top:72px;width:68px;height:24px}
+.hd .ic svg{position:absolute;top:0;width:24px;height:24px}
+.n-ttl{position:absolute;left:0;width:375px;height:20px;will-change:transform,opacity;pointer-events:none}
+.n-ttl>b{position:absolute;left:12px;top:0;padding:0;background:none;font:700 16px/20px var(--t-sf);font-feature-settings:var(--t-sf-ft);letter-spacing:-.32px;color:#050505;white-space:nowrap;-webkit-font-smoothing:antialiased}
+/* label: Figma "Notes", Bitcount Grid Single 16/32, 40px under the screen */
+.lab{position:absolute;left:0;width:375px;top:852px;text-align:center;font:400 16px/32px "Bitcount Grid Single",ui-monospace,Menlo,monospace;letter-spacing:.32px;white-space:nowrap;color:var(--ink);transition:color .4s var(--ease)}
+html.embed,html.embed body{height:100%;overflow:hidden;background:var(--frame)}
+html.embed .wrap{max-width:none;padding:0}
+html.embed .mframe{aspect-ratio:auto;height:100vh;border:0}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="mframe" id="frame" aria-hidden="true"><div class="stage" id="stage"></div></div></div>
+<script src="../../js/squircle.js?v=375"></script><script src="../shared/backdrop/backdrop.js?v=402"></script><script src="../shared/iab/header.js?v=137"></script><script src="../../js/video-scrubber.js?v=424"></script><script src="../../js/device-cover.js?v=355"></script>
+<script>
+(function(){
+const PH=[{"label": "Feed", "top": 406}, {"label": "Video (Reels)", "top": 548}, {"label": "Stories", "top": 680}, {"label": "In-Content Ads", "top": 406}];
+/* media rects from the Figma frames (surface A -> split screen B): [x,y,w,h], corner radii [tl,tr,br,bl], corner smoothing; cs = player-controls travel */
+const MED=[
+  {a:[0,216,375,375],ar:[0,0,0,0],asm:0,  b:[12,44,351,350],cs:185},   // Feed: full-bleed square post media -> inset
+  {a:[0,0,375,734],  ar:[0,0,0,0],asm:0,  b:[12,44,351,492],cs:264},   // Reels: full-bleed vertical video -> inset
+  {a:[0,44,375,667], ar:[16,16,16,16],asm:.6,b:[12,44,351,624],cs:0},  // Stories: canvas -> inset canvas
+  {a:[12,644,74,74], ar:[8,0,0,8],asm:0,  b:[12,44,351,350],cs:406}];  // In-Content: banner thumbnail -> inset
+const BR=16,BSM=.6;
+const V='?v=460';
+/* Motion ported from the Evolution prototypes. preview/fmss-hs makeSpring() (same as fmss-cb springTo(), fmss-profile spring()):
+   a critically damped spring on the sheet's top edge, a += -w²(x-target) - 2ζw·v, semi-implicit Euler with 4 substeps per 60Hz frame,
+   ζ=1 (no overshoot), at rest once |x-target|<.3px and |v|<7.5px/s, then snapped to the target. ω=16 for opening from the feed and
+   closing back to it (hs openAt()/openCta() {w:16}, go(1) forces w=16), ω=18 for split ↔ full (hs/cb go(3)/go(2), default w=18).
+   Simulated here once with the prototype's own sheet stops (hs Y1 812, Y2 407, Y3 44) and pre-sampled, so every phone shares
+   one clock. As in the prototypes' render(), every layer is a pure function of the sheet progress: the media's x, y, width, height
+   and corner radius all lerp on that one value (straight path, size not scale, radius in step), backdrops and chrome fade on it. */
+function spr(x0,tg,w){let x=x0,v=0;const o=[0],dt=1/60;for(;;){for(let i=0;i<4;i++){const h=dt/4;v+=(-w*w*(x-tg)-2*w*v)*h;x+=v*h}
+  if(Math.abs(x-tg)<.3&&Math.abs(v)<7.5){o.push(1);return o}o.push((x-x0)/(tg-x0))}}
+const FR=1000/60,S1=spr(812,407,16),S2=spr(407,44,18),S3=spr(44,407,18),S4=spr(407,812,16);
+/* 8ms grid: each simulated curve is time-scaled (same shape, linearly resampled) to an exact length, feed <-> split 640ms (natural 650),
+   split <-> full 560ms (natural 567), and sampled every 8ms, so every keyframe lands on a multiple of 8ms */
+const STEP=8,rs=(S,ms)=>{const n=ms/STEP,L=S.length-1,o=[];for(let k=0;k<=n;k++){const u=k/n*L,i=Math.min(L-1,Math.floor(u)),f=u-i;o.push(k===n?1:S[i]+(S[i+1]-S[i])*f)}return o};
+const R1=rs(S1,640),R2=rs(S2,560),R3=rs(S3,560),R4=rs(S4,640);
+const dur=S=>(S.length-1)*STEP;
+/* holds: the original Solution video's (A 3.8s, C 3.4s, A 0.5s before the loop; B 4504ms) scaled ~0.81x to a 16000ms loop in v132
+   (A 3096, B 3664, C 2768, A 408), then (v140) to a 20000ms loop: the extra 4000ms shared by the holds in proportion (x1.294) on the 8ms
+   grid, transitions unchanged (2400ms): A 4000, B 4744, C 3584, A 528. Both split-screen (B) holds 4744ms: the player controls fade out
+   (gone 2400ms after split screen is reached, ../../js/video-scrubber.js) and a 2344ms beat without them; loop 20000ms.
+   Marks: t1 4000, t1e 4640, t2 9384, t2e 9944, t3 13528, t3e 14088, t4 18832, t4e 19472.
+   Videos on the 20000ms loop: Feed, Reels and Stories (v1-v3: 15.133, 14.567, 17.300s) keep running free on their own native loop as
+   before (no close-up to hide; locking them to the clock made WebKit stall on the seeks and the shared wrap). In-Content keeps its own
+   sync (below): the thumbnail v4 (22.033s) plays t1-t4 (14.83s) from 0:00; the reel r4 (6.9s) plays t4 -> t1e (5.81s) and is
+   rewound to 0:00 while hidden, so it never wraps on screen. Feed and Reels are locked to each other (follow(), below) */
+const HOLD=4744,t1=4000,t1e=t1+dur(R1),t2=t1e+HOLD,t2e=t2+dur(R2),t3=t2e+3584,t3e=t3+dur(R3),t4=t3e+HOLD,t4e=t4+dur(R4),T=t4e+528;
+/* the loop as poses: a = surface → split progress, c = split → full progress, one sample every 8ms inside each transition,
+   and over the post-exit tail (t4e -> T) so the Reels / Stories CTAs fade out smoothly before the loop wraps */
+const POSE=(()=>{const P=[{t:0,a:0,c:0}],seg=(t0,S,f)=>S.forEach((e,k)=>P.push({t:t0+k*STEP,...f(e)}));
+  seg(t1,R1,e=>({a:e,c:0}));seg(t2,R2,e=>({a:1,c:e}));seg(t3,R3,e=>({a:1,c:1-e}));seg(t4,R4,e=>({a:1-e,c:0}));
+  for(let t=t4e+STEP;t<=T;t+=STEP)P.push({t,a:0,c:0});return P})();
+/* WAAPI keyframes from POSE: the shared track (../../js/device-cover.js), linear between the 8ms samples, dropping a sample equal to both
+   neighbours (WebKit re-processes every keyframe of accelerated animations on every scrolled frame) */
+const track=fn=>DeviceCover.track(POSE,T,fn);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,e)=>a+(b-a)*e;
+/* drawn-size layers (see .L in the style): lengths inside a layer are design px × s, its moves go on `translate` (design px) */
+const IT=CSS.supports('scale','2'),dp=v=>IT?`calc(${v}px * var(--s,.5))`:v+'px',ty=v=>IT?{translate:`0 ${v}px`}:{transform:`translateY(${v}px)`};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const frame=document.getElementById('frame'),stage=document.getElementById('stage');
+/* asset set: every image and video is drawn at its design size × the stage scale × the screen's pixel ratio. At or under 1:1 the
+   half-size set (assets/h/: the same files at 375 design px wide) is used, a quarter of the decoded pixels and video decode surface;
+   above it the full 750px set. Chosen before the first request; if the frame later grows past 1:1 it is upgraded once (never back down) */
+const scl=()=>{const r=frame.getBoundingClientRect();return Math.min(r.width/1920,r.height/1026)};
+let half=scl()*(devicePixelRatio||1)<=1;const AS=half?'assets/h/':'assets/';
+function upgrade(){if(!half)return;half=false;const up=u=>u.replace('assets/h/','assets/');
+  stage.querySelectorAll('img').forEach(im=>{const u=im.getAttribute('src');if(u&&u.indexOf('assets/h/')===0)im.src=up(u)});
+  stage.querySelectorAll('.bu b').forEach(b=>{b.style.backgroundImage=up(b.style.backgroundImage)});
+  stage.querySelectorAll('video').forEach(v=>{const p=v.getAttribute('poster'),u=v.getAttribute('src');if(p)v.poster=up(p);if(!u||u.indexOf('assets/h/')!==0)return;
+    const t=v.currentTime,on=!v.paused;v.src=up(u);v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t}catch(_){}},{once:true});if(on){const q=v.play();q&&q.catch(()=>{})}})}
+/* Figma-style smoothed rounded rect; per-corner radii [tl,tr,br,bl] */
+function squircle(w,h,R,sm){
+  const rad=x=>x*Math.PI/180,budget=Math.min(w,h)/2,f=n=>+n.toFixed(3);
+  const Rs=Array.isArray(R)?R:[R,R,R,R];
+  const k=R=>{R=Math.min(R,budget);let p=(1+sm)*R;const arcM=90*(1-sm),arc=Math.sin(rad(arcM/2))*R*Math.SQRT2,al=(90-arcM)/2,p34=R*Math.tan(rad(al/2)),be=45*sm;
+    const c=p34*Math.cos(rad(be)),d=c*Math.tan(rad(be));let b=(p-arc-c-d)/3,a=2*b;
+    if(p>budget){const m=budget-d-arc-c,minA=m/6;b=Math.min(b,m-minA);a=m-b;p=budget}
+    return {p:f(p),A:f(a),AB:f(a+b),ABC:f(a+b+c),BC:f(b+c),C:f(c),D:f(d),S:f(arc),r:f(R)}};
+  const [q0,q1,q2,q3]=Rs.map(k);
+  return `M${f(w-q1.p)} 0c${q1.A} 0 ${q1.AB} 0 ${q1.ABC} ${q1.D}a${q1.r} ${q1.r} 0 0 1 ${q1.S} ${q1.S}c${q1.D} ${q1.C} ${q1.D} ${q1.BC} ${q1.D} ${q1.ABC}`+
+    `L${w} ${f(h-q2.p)}c0 ${q2.A} 0 ${q2.AB} ${-q2.D} ${q2.ABC}a${q2.r} ${q2.r} 0 0 1 ${-q2.S} ${q2.S}c${-q2.C} ${q2.D} ${-q2.BC} ${q2.D} ${-q2.ABC} ${q2.D}`+
+    `L${q3.p} ${h}c${-q3.A} 0 ${-q3.AB} 0 ${-q3.ABC} ${-q3.D}a${q3.r} ${q3.r} 0 0 1 ${-q3.S} ${-q3.S}c${-q3.D} ${-q3.C} ${-q3.D} ${-q3.BC} ${-q3.D} ${-q3.ABC}`+
+    `L0 ${q0.p}c0 ${-q0.A} 0 ${-q0.AB} ${q0.D} ${-q0.ABC}a${q0.r} ${q0.r} 0 0 1 ${q0.S} ${-q0.S}c${q0.C} ${-q0.D} ${q0.BC} ${-q0.D} ${q0.ABC} ${-q0.D}Z`;
+}
+const SQ=CSS.supports('clip-path','path(evenodd,"M0 0H1V1Z")'),scrP=squircle(375,812,40,.6),bzP=squircle(391,828,48,.6);
+const DOTS='<svg viewBox="0 0 24 24" style="left:0;filter:drop-shadow(0 0 1px rgba(0,0,0,.62))"><g fill="#fff"><circle cx="4" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="20" cy="12" r="2.5"/></g></svg>';
+const CROSS='<svg viewBox="0 0 24 24" style="left:44px"><path d="M6 6L18 18M18 6L6 18" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+const CHECK='<svg viewBox="0 0 12 12"><mask id="ck"><rect width="12" height="12" fill="#fff"/><path d="M3.4 6.1L5.1 7.8L8.6 4.2" stroke="#000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><circle cx="6" cy="6" r="6" fill="#fff" mask="url(#ck)"/></svg>';
+const HD=[null,null,'away.com','away.com'];   // phones whose B sheet is an IAB: its header is the shared one (../shared/iab/header.js) for this domain
+const CS=['#f1f2f6','#f1f2f6','#fff','#fff'];   // C status bar + IAB header colour (one continuous surface)
+const CU=['#f7f7f7','#f7f7f7','#fff','#fff'];   // bottom colour of each C screen (c1-c4 last row)
+const SC=['#f1f2f6','#f1f2f6','#fff','#fff'];   // B sheet colour (each bl image's own flat top rows): the live sheet top, .bk
+const BU=[],anims=[],imgs=[],vids=[];let reel=null,thumb=null,clock=null,scrub4=null;
+const VS=window.VideoScrubber,split=VS&&VS.loop(()=>anims[0],T,[[t1,t1e,t3],[t3,t3e,t4e]]);
+PH.forEach((p,i)=>{
+  const top=p.top,up=top-44,dn=812-top,m=MED[i],n=i+1;
+  const dev=document.createElement('div');dev.className='dev';dev.style.left=(90+i*455)+'px';
+  const im=(c,f,st)=>`<img class="L ${c}" alt="" src="${AS}${f}.webp${V}"${st?` style="${st}"`:''}>`,cut=`height:${dp(top)}`;
+  dev.innerHTML=`<div class="bezel"><div class="bezel-fill"></div></div><div class="scr">`+(IT?'<i class="L bg"></i>':'')+
+    im('au',`au${n}`)+(n===1?'<i class="L fd-ic fd-bd" style="left:173px;top:122px"></i><i class="L fd-ic fd-gl" style="left:137px;top:141px"></i>':'')+   // phone 1's Feed header icons (Outdoor Voices), ../shared/feed over the baked ones
+    (n===4?`<div class="rl"><video muted playsinline loop preload="auto" disableremoteplayback poster="${AS}r4.webp${V}" src="${AS}r4.mp4${V}"></video></div>`+im('ag','ag4'):'')+FMSSBackdrop.html(`${AS}bu${n}.webp${V}`,top,{cls:'L',dp})+
+    `<div class="mv"><video muted playsinline loop preload="auto" disableremoteplayback poster="${AS}p${n}.webp${V}" src="${AS}v${n}.mp4${V}"></video></div>`+
+    (n===3?im('sg','sg3'):'')+
+    (n===2?im('ao-h','ao2','clip-path:inset(0 0 40.764% 0)')+
+      `<img class="L ao uis" alt="" src="../fmss-all/assets/ao2-scrim.webp${V}" style="top:481px">`+
+      `<img class="L ao uiu uiu-r" alt="" src="../fmss-all/assets/ao2-ui.webp${V}" style="top:481px;clip-path:polygon(84.267% 0,100% 0,100% 100%,84.267% 100%,84.267% 83.794%,0 83.794%,0 100%,84.267% 100%)">`+
+      `<img class="L ao uiu uiu-d" alt="" src="../fmss-all/assets/ao2-ui.webp${V}" style="top:481px;clip-path:inset(33.202% 15.733% 36.364% 0)">`+
+      `<img class="L ao uiu uiu-c" alt="" src="../fmss-all/assets/ao2-ui.webp${V}" style="top:481px;clip-path:inset(65.217% 15.733% 17.391% 0)">`+
+      `<img class="L ao uib" alt="" src="../fmss-all/assets/ao2-bar.webp${V}" style="top:734px">`
+      :(n===3?im('ao-t','ao3','clip-path:inset(0 0 73.892% 0)')+im('ao','ao3','clip-path:inset(26.108% 0 0 0)')
+      :(n!==1?im('ao',`ao${n}`):'')))+
+    (m.cs?(VS?'<i class="vs-at"></i>':im('bc',`bc${n}`,cut)):'')+im('bo',`bo${n}`,cut)+
+    (n===3?`<div class="hd"><i class="pb"></i><div class="meta"><img alt="" src="assets/av3.webp${V}"><div><div class="nm">Away${CHECK}</div><div class="sp">Sponsored</div></div></div><div class="ic">${DOTS}${CROSS}</div></div>`:'')+
+    im('bs',`bl${n}`,`top:${top}px;height:${dp(812-top)}`)+
+    `<i class="L bk" style="top:${top}px;height:${dp(18)};background:${SC[i]}">${HD[i]?'':`<i style="left:${dp(168)};top:${dp(8)};width:${dp(40)};height:${dp(4)};border-radius:${dp(2)}"></i>`}</i>`+
+    `<i class="L cu" style="background:${CU[i]}"></i>`+
+    `<i class="L cs" style="background:${CS[i]}"></i>`+
+    im('cb',`c${n}`,`clip-path:inset(${43/8.12}% 0 0 0)`)+
+    im('ct',`c${n}`,`clip-path:inset(0 0 ${768/8.12}% 0)`)+
+    (n<=2?`<div class="n-ttl" style="top:${top+34}px"><b>Explore Outdoor Voices</b></div>`:'')+
+    `</div><div class="lab">${p.label}</div>`;
+  stage.appendChild(dev);
+  if(SQ){dev.querySelector('.scr').style.clipPath=`path('${scrP}')`;dev.querySelector('.bezel-fill').style.clipPath=`path('${bzP}')`}
+  // IAB sheets: the sheet image's header strip is blank (the sheet's white); the shared header draws on it, over the live sheet top (.bk)
+  if(HD[i])dev.querySelector('.bk').after(FMSSIABHeader({url:HD[i],cls:'bhd',style:`top:${top}px;will-change:transform`}));
+  const q=s=>dev.querySelector(s);imgs.push(...dev.querySelectorAll('img'));vids.push(q('.mv video'));if(n===4){reel=q('.rl video');thumb=q('.mv video');clock=null}
+  // live player controls (../../js/video-scrubber.js): timestamp + track (read only) where bc's were, icons as a crop (ci); they fade out
+  // 2080–2400ms after split screen is reached (t1e, t3e)
+  if(m.cs&&VS){const c=VS.create({video:q('.mv video'),icons:`assets/ci${n}.webp${V}`,trackY:top-14,className:'bc',sinceSplit:split,readOnly:true,iconBox:{size:44},timeX:24});q('.vs-at').replaceWith(c.el);if(n===4)scrub4=c}   // same layout as vac-proto (iconBox/timeX); readOnly
+  const o={duration:T,iterations:Infinity,fill:'both'},A=(el,fn,x)=>{const an=q(el).animate(track(fn),o);anims.push(an);return an};
+  // A: under everything; hidden while B/C sit on top so nothing of it shows through the moving sheet
+  const showA=p=>({opacity:p.a<1?1:0});
+  A('.au',showA);if(n===1){A('.fd-bd',showA);A('.fd-gl',showA)}   // its header icons go with it
+  // In-Content: the reel plays in the Reels player behind the banner; on the way to split screen it stays put and the split screen's black backdrop grows out of the banner thumbnail over it (Figma B has no Reels player)
+  if(n===4){clock=A('.rl',showA);A('.ag',showA)}
+  // A's overlays on the media (Reels UI, nav, sticker, play button) fade out; B's overlays (nav, status) fade in (hs: mnav opacity = m);
+  // B's backdrop grows out of the media's surface box (rect and corners) with it (buFit)
+  BU.push({an:A('.bu',p=>({opacity:p.a>0?1:0})),el:q('.bu'),rect:m.a,R:m.ar,sm:p=>lerp(m.asm,BSM,p.a)});
+  /* Reels & Stories CTAs appear on exit from split screen (t4 -> t4e) and fade back to the no-CTA state over the loop tail (T-320 -> T) */
+  const ctaW=p=>{if(p.t<t3e)return 0;if(p.t<=T-320)return 1;const u=clamp((T-p.t)/320);return u*u*(3-2*u)};
+  if(n===3){A('.bo',p=>{const t=clamp((p.a-.2)/.8),e=t*t*(3-2*t);return {...ty((18*(1-e)).toFixed(2)),opacity:e}});
+    A('.ao-t',p=>{const t=clamp(1-p.a/.55);return {opacity:t*t}});
+    A('.ao',p=>{const t=clamp(1-p.a/.55);return {opacity:+(t*t*ctaW(p)).toFixed(4)}})}
+  else if(n===2){A('.bo',p=>({opacity:p.a}));
+    ['.ao-h','.uis','.uiu-r','.uib'].forEach(s=>A(s,p=>({opacity:1-p.a})));
+    A('.uiu-d',p=>({...ty((48*(1-ctaW(p))).toFixed(2)),opacity:1-p.a}));
+    A('.uiu-c',p=>({opacity:+((1-p.a)*ctaW(p)).toFixed(4)}))}
+  else{A('.bo',p=>({opacity:p.a}));if(q('.ao'))A('.ao',p=>({opacity:1-p.a}))}
+  // shared element: the same playing video's box travels surface rect -> split-screen rect (x, y, width, height, per-corner radius on one value) and back
+  A('.mv',p=>{const e=p.a,x=lerp(m.a[0],m.b[0],e),y=lerp(m.a[1],m.b[1],e),w=lerp(m.a[2],m.b[2],e),h=lerp(m.a[3],m.b[3],e),r=m.ar.map(v=>lerp(v,BR,e)),sm=lerp(m.asm,BSM,e);
+    const k={left:x.toFixed(2)+'px',top:y.toFixed(2)+'px',width:w.toFixed(2)+'px',height:h.toFixed(2)+'px'};
+    if(SQ)k.clipPath=`path('${squircle(+w.toFixed(2),+h.toFixed(2),r,sm)}')`;else k.borderRadius=r.map(v=>v.toFixed(2)+'px').join(' ');
+    return k});
+  // player controls ride up with the media (Figma: controls frame travel) while they fade in
+  if(m.cs)A('.bc',p=>({...ty((m.cs*(1-p.a)).toFixed(2)),opacity:p.a}));
+  // Stories header moves inward with the canvas (Figma: Meta/progress 12 -> 24, icons 291 -> 279, progress 351 -> 327 wide)
+  if(n===3){A('.pb',p=>({transform:`translateX(${(12*p.a).toFixed(2)}px) scaleX(${lerp(1,327/351,p.a).toFixed(4)})`}));
+    A('.meta',p=>({transform:`translateX(${(12*p.a).toFixed(2)}px)`}));A('.ic',p=>({transform:`translateX(${(-12*p.a).toFixed(2)}px)`}))}
+  // the B sheet is its own image (bl: b's rows from the split line down, first rows free of the backdrop's resampling bleed), laid at the
+  // split line, not the full b image under a clip-path inset: no mask edge and no baked tint row to show as a hairline under the video
+  // the B sheet rises from the bottom edge to the split line, then on to the top for full screen
+  A('.bs',p=>({...ty((dn*(1-p.a)-up*p.c).toFixed(2))}));A('.bk',p=>({...ty((dn*(1-p.a)-up*p.c).toFixed(2))}));   // live sheet top rides with it
+  if(n<=2)A('.n-ttl',p=>({...ty((dn*(1-p.a)-(top-24)*p.c).toFixed(2)),opacity:p.a>0?1:0}));
+  if(HD[i])A('.bhd',p=>({...ty((dn*(1-p.a)-up*p.c).toFixed(2))}));   // its header rides with it
+  // C content expands up out of the sheet position and dissolves in over it; C status bar dissolves in
+  A('.cs',p=>({...ty((up*(1-p.c)).toFixed(2)),opacity:p.c>=.99?1:0}));
+  A('.cu',p=>({...ty((up*(1-p.c)).toFixed(2)),opacity:p.c>=.6?1:0}));   // only while C is fully opaque over it, so it never brightens the dissolve
+  A('.cb',p=>({...ty((up*(1-p.c)).toFixed(2)),opacity:clamp(p.c/.6)}));
+  A('.ct',p=>({opacity:p.c}));
+});
+anims.forEach(a=>{a.pause();a.currentTime=0});
+/* B backdrop (../shared/backdrop): its box per 8ms pose, from the video's surface rect and corners to the 375 x 734 canvas on a (the video's
+   own progress, so it grows out of it and closes back into it frame for frame), as the clip-path of the still canvas. The clip is in the
+   layer's own px (drawn size: z design px -> px, per axis after snap()), so it is set again whenever the scale changes */
+let buZ=0;
+function buFit(z){const zs=IT?BU.map(o=>o.el._dw?[o.el._dw[0]/375,o.el._dw[1]/734]:[z,z]):BU.map(()=>[1,1]),key=zs.join();if(key===buZ)return;buZ=key;
+  BU.forEach((o,i)=>o.an.effect.setKeyframes(track(p=>({opacity:p.a>0?1:0,clipPath:FMSSBackdrop.clip(FMSSBackdrop.box(o.rect,o.R,p.a),o.sm(p),zs[i][0],zs[i][1])}))))}
+/* drawn-size boxes in whole px: Chromium paints a box snapped to whole px of its own coordinate space, and a drawn-size layer's own space
+   is drawn px, so a fractional drawn size (812 x .524 = 425.49) painted as 425 and, scaled back up by 1/s, stopped up to half a drawn px
+   (~1 design px) short of the screen's bottom or right edge (the bezel showing through there and round the bottom corners), or ran past it,
+   depending on the frame width. Each one (screen layers, bezel) is laid out at its drawn size rounded to whole px and scaled back to its
+   exact design size per axis: same place, same size, nothing snapped away */
+function snap(k){stage.querySelectorAll('.scr .L,.scr .rl,.bezel').forEach(e=>{let d=e._dz;
+  if(!d){const c=getComputedStyle(e);d=e._dz=[Math.round(parseFloat(c.width)/k),Math.round(parseFloat(c.height)/k)]}
+  const w=Math.max(1,Math.round(d[0]*k)),h=Math.max(1,Math.round(d[1]*k));e._dw=[w,h];
+  e.style.width=w+'px';e.style.height=h+'px';e.style.scale=`${d[0]/w} ${d[1]/h}`})}
+function fit(){const s=scl(),k=+s.toFixed(4);stage.style.setProperty('--s',k);
+  if(IT)snap(k);
+  if(IT&&SQ)stage.querySelectorAll('.bezel').forEach(b=>{b.firstChild.style.clipPath=`path('${squircle(b._dw[0],b._dw[1],48*k,.6)}')`});
+  // the B sheet's shape (image and live top): 16px squircle top corners at drawn size; .bk's path runs the screen's height (its 18 rows sit
+  // inside the corners, which a path its own height would clamp)
+  if(SQ){const z=IT?k:1;stage.querySelectorAll('.bs,.bk').forEach(e=>{const w=IT?e._dw[0]:375,h=e.classList.contains('bk')?812*z:IT?e._dw[1]:812;
+    e.style.clipPath=`path('${Squircle.pathR(w,h,[16*z,16*z,0,0],.6)}')`})}
+  buFit(IT?k:1);
+  if(half&&s*(devicePixelRatio||1)>1)upgrade()}
+new ResizeObserver(fit).observe(frame);fit();
+let seen=false,ready=false;
+/* host control (js/case.js, iframe[data-autoplay]): framed, it plays only on the host's word ({type:'demo-play'} / {type:'demo-pause'}, sent
+   so that one demo on the page runs at a time); a pause freezes the clock, the videos and the sync loop where they are, and play resumes
+   from there. Standalone, or with no answer to its hello within 600ms (no controller on the page), it runs on its own visibility as before */
+let host=parent===window,heard=false;
+if(!host){addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d||(d.type!=='demo-play'&&d.type!=='demo-pause'))return;heard=true;host=d.type==='demo-play';upd()});
+  try{parent.postMessage({type:'demo-hello'},location.origin)}catch(_){}setTimeout(()=>{if(!heard){host=true;upd()}},600)}
+function still(){anims.forEach(a=>{a.pause();a.currentTime=6000});vids.forEach(v=>{v.pause()});reel&&reel.pause()}   // reduced motion: hold the split screen (B) with the poster frame
+function upd(){
+  if(!ready)return;
+  if(RM.matches){still();return}
+  const go=seen&&host&&!document.hidden;
+  anims.forEach(a=>{if(go){if(a.playState!=='running')a.play()}else if(a.playState==='running')a.pause()});
+  vids.forEach(v=>{if(v===thumb||v===rv)return;if(go){if(v.paused){const p=v.play();p&&p.catch(()=>{})}}else if(!v.paused)v.pause()});
+  if(go){follow();if(!raf)raf=requestAnimationFrame(sync)}else{if(raf)cancelAnimationFrame(raf);raf=0;reel&&reel.pause();thumb&&thumb.pause();rv&&rv.pause()}
+}
+/* In-Content phone, driven by the loop clock: the reel plays only while the surface is on screen; the banner thumbnail sits paused on its
+   first frame, starts playing as it begins to grow into the split screen, pauses (holding its frame) as it shrinks back, and returns to frame 0 once it has landed;
+   the reel is rewound to 0:00 while hidden (t1e-t4), so each surface stretch (t4 -> t1e, 5.81s) shows its first 5.81s and it never wraps on screen */
+let raf=0,was=-1;
+const play=v=>{if(v.paused){const p=v.play();p&&p.catch(()=>{})}};
+/* Feed + Reels in sync: v1 (Feed, 700²) and v2 (Reels, 748×1464) are two renders of the same Outdoor Voices edit, v2 starting 12.5
+   frames (OFF, its cuts land 12-13 frames before v1's) into it and ending 0.15s before it (14.567 vs 15.133s). Feed keeps running free on
+   its own loop; Reels follows its media time, v2 = v1 - OFF, checked every display frame. Over v1's first OFF (its title shot) v2 holds
+   its frame 0, over v1's last 0.15s its last frame (it does not loop on its own), and is back on frame 0 for v1's wrap; host play/pause
+   starts and stops both in the same task. Both then run at rate 1 on the same clock and stay aligned; what is left is v2's start
+   latency, led by its measured value (lead), and drift that persists over ~1 frame (20ms), eased out with one playback-rate step
+   (±10%, ±25% over 80ms) and back to rate 1 near 0, no seeks (WebKit stalled on repeated seeks). Where a rate change itself stalls the
+   clip (WebKit/GStreamer: each one is a pipeline seek, ~30-100ms frozen) that is seen once (rst) and corrections get rarer (over 34ms,
+   at most every 2s) and aim past 0 by the stall. Over 250ms off (a stall) seeks */
+const OFF=12.5/30,fv=vids[0],rv=vids[1];rv.loop=false;let ls=-1e9,bad=0,lc=-1e9,rst=false,chg=null,ps=0,lead=0,sk=0,sl=.05;const LL=[];
+// the seek back to frame 0 is started ahead of v1's wrap by its own measured duration (sl), up to the 0.15s v2 holds its last frame
+rv.addEventListener('seeked',()=>{if(sk){sl=Math.min(.15,Math.max(.05,(performance.now()-sk)/1000));sk=0}});
+function rate(r,f){rv.playbackRate=r;chg={b:rv.currentTime,f};lc=performance.now()}
+function follow(){
+  const d=rv.duration,D=fv.duration;if(!(d>0)||!(D>0)||fv.readyState<2||rv.readyState<1)return;
+  if(fv.paused||fv.seeking){if(!rv.paused)rv.pause();ps=0;return}
+  const f=fv.currentTime,w=f-OFF,now=performance.now();
+  if(w<-lead||f>D-sl){if(!rv.paused)rv.pause();if(rv.playbackRate!==1)rv.playbackRate=1;if(rv.currentTime>0&&!rv.seeking){sk=now;rv.currentTime=0}return}   // head (and v1's last frames: pre-seek to 0)
+  if(w>=d){if(!rv.paused)rv.pause();return}   // tail: v2's last frame
+  if(rv.seeking)return;
+  if(w<0){if(rv.paused){play(rv);ps=1}return}   // started ahead of the mark by lead
+  const df=rv.currentTime-w;
+  if(Math.abs(df)>.25&&now-ls>500){ls=now;rv.currentTime=Math.min(d,w+.05);return}
+  if(rv.paused){play(rv);if(rv.currentTime<.001)ps=1;return}
+  // start latency: v2's lag once it is moving after a start from frame 0; the next start leads by the least of the last 3 (never overshoots by more than their spread)
+  if(ps&&rv.currentTime>.04){ps=0;if(rv.playbackRate===1){LL.push(Math.min(.15,Math.max(0,lead-df)));if(LL.length>3)LL.shift();lead=Math.min(...LL)}}
+  if(chg){if(rv.currentTime!==chg.b)chg=null;else if(f-chg.f>.03){rst=true;chg=null}}
+  const r=rv.playbackRate;
+  if(r!==1){if(r>1?df>(rst?.02:-.006):df<(rst?.03:.006))rate(1,f)}
+  else{bad=Math.abs(df)>(rst?.034:.02)?bad+1:0;if(bad>2&&now-lc>(rst?2000:300)){const g=Math.abs(df)>.08?.25:.1;rate(df<0?1+g:1-g,f);bad=0}}}
+function sync(){
+  raf=requestAnimationFrame(sync);follow();if(!clock||!reel)return;
+  const t=(clock.currentTime||0)%T,surf=t<t1e||t>=t4;
+  if(surf)play(reel);else{if(!reel.paused)reel.pause();if(reel.currentTime>0&&!reel.seeking)reel.currentTime=0}
+  const big=t>=t1&&t<t4;
+  if(big){if(!(scrub4&&scrub4.dragging()))play(thumb)}else{if(!thumb.paused)thumb.pause();if(t>=t4e||t<t1){if(was!==0&&thumb.currentTime>0)thumb.currentTime=0;was=0}}
+  if(big)was=1;
+}
+Promise.all(imgs.map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve())).then(()=>{ready=true;if(RM.matches)still();upd()});
+new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;upd()},{threshold:.35}).observe(frame);
+document.addEventListener('visibilitychange',upd);
+RM.addEventListener&&RM.addEventListener('change',()=>{if(!RM.matches)anims.forEach(a=>a.currentTime=0);upd()});
+})();
+/* theme follows the site live: storage (other tabs), system setting, and the parent page's data-theme when embedded */
+(function(){if(new URLSearchParams(location.search).get('theme'))return;const h=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');const sync=()=>{let t=null;try{t=localStorage.getItem('dbh-theme')}catch(_){}if(t!=='dark'&&t!=='light')t=mq.matches?'dark':'light';if(h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)};addEventListener('storage',e=>{if(e.key===null||e.key==='dbh-theme')sync()});mq.addEventListener('change',sync);try{if(parent!==window&&parent.document){const pd=parent.document.documentElement;new MutationObserver(()=>{const t=pd.getAttribute('data-theme');if((t==='dark'||t==='light')&&h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)}).observe(pd,{attributes:true,attributeFilter:['data-theme']})}}catch(_){}})();
+</script>
+</body>
+</html>

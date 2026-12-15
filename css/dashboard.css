@@ -162,6 +162,23 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
   color: var(--paper);
   border-color: var(--ink);
 }
+#radius-choices, #space-choices { padding-bottom: calc(var(--s1) + 16px); }
+#radius-choices button:first-child, #space-choices button:first-child { position: relative; }
+#radius-choices button:first-child::after, #space-choices button:first-child::after {
+  content: "LIVE" / "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: var(--s1);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  pointer-events: none;
+}
 .times { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); align-items: end; }
 .times legend { grid-column: 1 / -1; }
 .times label { display: grid; gap: var(--s2); font-size: 12px; line-height: 16px; color: var(--mute); }
@@ -180,6 +197,9 @@ legend { font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transf
   overflow: hidden;
   position: relative;
   height: 760px;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 }
 /* The iframe renders at a real device width (desktop 1440, tablet 768, mobile 390)
    and is scaled down to fit the container, so the full layout always shows. */

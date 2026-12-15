@@ -1,0 +1,195 @@
+<!-- Staging copy of the public VAC case study. Gate, analytics, and the easter-egg script are omitted. This file is not the live site. -->
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../../js/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>(function(){try{var t=localStorage.getItem("dbh-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta name="theme-color" content="#ededed"><script>if(document.documentElement.dataset.theme==="dark")document.querySelector("meta[name=theme-color]").content="#111111"</script>
+
+<link rel="canonical" href="https://designbyhang.com/projects/vac.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Ad Chaining — Design by Hang</title>
+<meta name="description" content="Paving a new path to ad discovery on Facebook.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400&family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/type.css?v=370"><link rel="stylesheet" href="../css/gate.css?v=339"><link rel="stylesheet" href="../css/case.css?v=519"><link rel="stylesheet" href="../css/arrows.css?v=347"><link rel="stylesheet" href="../css/theme.css?v=432"><link rel="stylesheet" href="../css/hang-egg.css?v=521"><link rel="stylesheet" href="../css/card.css?v=400"><link rel="stylesheet" href="../preview/shared/feed/feed.css?v=359"><link rel="stylesheet" href="../preview/shared/iab/iab.css?v=355"><link rel="stylesheet" href="../preview/shared/ufi/ufi.css?v=358"><link rel="stylesheet" href="../css/state-seq.css?v=474"><link rel="stylesheet" href="../css/proto-fs.css?v=432">
+</head>
+<body class="cs" data-prj="VAC">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="../index.html" aria-label="Design by Hang, home">DESIGN BY HANG</a>
+  <span class="bar-mid" id="bar-mid" aria-hidden="true"></span>
+  <nav class="bar-right" aria-label="Site"><a class="ax" href="../index.html" aria-label="Back to home"><span class="arr arr-back" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span><span class="t">BACK</span></a></nav>
+  <div class="prog" aria-hidden="true"><i></i></div>
+</header>
+
+<nav class="toc" aria-label="On this page"><ol>
+  <li><a href="#overview">Overview</a></li><li><a href="#problem">Problem</a></li><li><a href="#findings">Insight</a></li><li><a href="#opportunity">Opportunity</a></li><li><a href="#current-state">Current State</a></li><li><a href="#solution">Solution</a></li><li><a href="#conviction">Conviction</a></li><li><a href="#results">Results</a></li><li><a href="#beyond">Beyond Launch</a></li>
+</ol></nav>
+
+<main id="main" class="sheet">
+<div class="cs-head">
+<section id="top" class="wrap hero">
+  <p class="kicker fx">Case Study · Facebook</p>
+  <h1 class="fx">Video Ad Chaining</h1>
+  <p class="sum fx">Paving a new path to ad discovery on Facebook.</p>
+  <dl class="meta fx">
+    <div><dt>Role</dt><dd>Lead Product Designer</dd></div>
+    <div><dt>Scope</dt><dd>0 to 1, Concept to Launch</dd></div>
+    <div><dt>Timeline</dt><dd>2025–2026</dd></div>
+  </dl>
+</section>
+
+<figure class="bleed hero-media fx">
+  <div class="media cover hero-slot cover-wrap"><img src="../assets/cover-vac-hero.webp?v=400" width="2944" height="1640" alt="Video Ad Chaining project cover"><span class="cover-anim" data-cover-anim="vac" data-art="2944 1640 1088 240" aria-hidden="true"></span></div>
+</figure>
+</div>
+
+<div class="wrap">
+  <section id="overview" data-title="Overview" class="sec sec-grid">
+    <p class="sec-label">01 — Overview</p>
+    <div class="prose fx">
+      <p>I led design for VAC, an ad discovery experience on Facebook that unlocked a new supply channel for Video Monetization.</p>
+      <p>From concept to launch, I turned organizational resistance into alignment while navigating competing product priorities, leading the team to deliver 3× its original performance target. VAC launched in Q4'25 to users in the US &amp; Canada, reaching a $109M incremental revenue run rate for Meta.</p>
+      <p>In 2026, I evolved Ad Chaining from a standalone project into an established product area, with 8+ engineers across multiple workstreams focused on expanding supply activation.</p>
+    </div>
+  </section>
+  <section id="problem" data-title="Problem" class="sec sec-grid">
+    <p class="sec-label">02 — Problem</p>
+    <div class="prose fx">
+      <h2>Discovery kept flowing.<br>Ads hit a wall</h2>
+      <p class="t-body">With the introduction of Reels on Facebook, people could seamlessly move from one video to the next, exploring content based on their interests. A video click in Feed became an entry point to continuous video discovery.</p>
+      <p class="t-body"><span class="t-red">While video discovery evolved, the ad experience did not.</span> Clicking an ad still took people to a single destination, where they either converted or backed out to Feed.</p>
+    </div>
+  </section>
+  <div class="fig fx inc2">
+    <div class="inc-row" data-alternate>
+      <figure class="inc-col">
+        <div class="media mframe phone-demo pd-bare"><div class="pd-phone">
+          <video class="demo-video" muted loop playsinline preload="metadata" poster="../assets/vac/vac-problem-organic-screen-poster.webp?v=401" width="636" height="1376" aria-label="Organic video in Feed">
+            <source src="../assets/vac/vac-problem-organic-screen.mp4?v=401" type="video/mp4">
+          </video>
+        </div></div>
+        <figcaption>Organic video in Feed</figcaption>
+      </figure>
+      <figure class="inc-col">
+        <div class="media mframe phone-demo pd-bare"><div class="pd-phone">
+          <video class="demo-video" muted loop playsinline preload="metadata" poster="../assets/vac/vac-problem-ad-screen-poster.webp?v=401" width="636" height="1376" aria-label="Ad video in Feed">
+            <source src="../assets/vac/vac-problem-ad-screen.mp4?v=401" type="video/mp4">
+          </video>
+        </div></div>
+        <figcaption>Ad video in Feed</figcaption>
+      </figure>
+    </div>
+  </div>
+  <section id="findings" data-title="Insight" class="sec sec-grid">
+    <p class="sec-label">03 — Insight</p>
+    <div class="prose fx">
+      <h2 class="quote">Clicking an ad is a signal of commercial intent</h2>
+      <p class="t-body">People who click an ad in Feed show stronger interest and are more likely to convert than those who passively scroll past. This behavior is particularly pronounced among Power Users, who have clicked 6+ Feed ads in the past 28 days, indicating a willingness to explore products and businesses.</p>
+      <h2 class="quote">What if an ad click could lead to more than a conversion?</h2>
+      <h2 class="quote">What if it became the beginning of commercial discovery?</h2>
+    </div>
+  </section>
+  <section id="opportunity" data-title="Opportunity" class="sec sec-grid">
+    <p class="sec-label">04 — Opportunity</p>
+    <div class="prose fx">
+      <h2>Turn moments of commercial intent into continued ad discovery</h2>
+      <p class="t-body">Create a seamless way for people to explore products and businesses of interest, extending their ad journey beyond a single conversion.</p>
+    </div>
+  </section>
+  <section id="current-state" data-title="Current State" class="sec sec-grid">
+    <p class="sec-label">05 — Current State</p>
+    <div class="prose fx">
+      <h2>Production ad experiences can be grouped into 2 categories based on advertiser objective</h2>
+      <ol class="list">
+        <li><b>Engage audiences through Upper &amp; Mid Funnel Objectives</b>Brand Awareness, Video Views, Post Engagement, Page Likes, Link Clicks</li>
+        <li><b>Drive conversions through Lower Funnel Objectives</b>Onsite Conversions, Lead Generation, Landing Page Views, Offsite Conversions, App Installs</li>
+      </ol>
+    </div>
+  </section>
+  <div class="pd-rows inc2 pd-touch">
+    <div class="pd-row inc-row fx">
+      <div class="pd-txt"><div class="prose"><h2>Ads with Upper &amp; Mid Funnel Objectives</h2><p class="t-body">Clicking an ad video in Feed opened a fullscreen video viewer with a path to the brand's profile page.</p></div></div>
+      <figure class="pd-fig inc-col"><div class="media mframe phone-demo pd-bare"><div class="pd-phone"><video class="demo-video" data-lazy muted loop playsinline preload="none" poster="../assets/vac/vac-upper-mid-poster.webp?v=355" width="746" height="1616" aria-label="An On sponsored video ad for Cloudboom Max in Facebook Feed: tapping it opens the fullscreen video viewer, then the brand's profile page, and back to Feed"><source data-src="../assets/vac/vac-upper-mid.mp4?v=355" type="video/mp4"></video></div></div></figure>
+    </div>
+    <div class="pd-row inc-row pd-rev fx">
+      <div class="pd-txt"><div class="prose"><h2>Ads with Lower Funnel Objectives</h2><p class="t-body">Clicking an ad video in Feed opened a split screen, with the video persisting at the top and an ad destination displayed below. The destination could be a webpage, an app store page, a lead generation form, a Messenger prompt, and more.</p></div></div>
+      <figure class="pd-fig inc-col"><div class="media mframe phone-demo pd-bare"><div class="pd-phone"><video class="demo-video" data-lazy muted loop playsinline preload="none" poster="../assets/vac/vac-lower-poster.webp?v=355" width="746" height="1616" aria-label="A Porsche sponsored video ad for the Taycan in Facebook Feed: tapping it opens a split screen with the video on top and porsche.com below, and back to Feed"><source data-src="../assets/vac/vac-lower.mp4?v=355" type="video/mp4"></video></div></div></figure>
+    </div>
+  </div>
+  <div class="sec-grid sec" style="padding-top:72px">
+    <p class="sec-label" aria-hidden="true"></p>
+    <div class="prose fx no-label">
+      <h2 class="quote">A new ad discovery experience must support these objectives and maintain their destinations, attribution, and performance</h2>
+    </div>
+  </div>
+  <section id="solution" data-title="Solution" class="sec sec-grid">
+    <p class="sec-label">06 — Solution</p>
+    <div class="prose fx">
+      <h2>VAC:<br>An ad discovery experience that turns a single ad click into a continuous stream of personalized video ads</h2>
+    </div>
+  </section>
+</div>
+<figure class="bleed fig fx"><div class="media dark mframe sseq ss-sol" tabindex="0" role="group" aria-roledescription="animation" aria-label="Upper &amp; Mid Funnel Ads, without and with VAC"><div class="ss-stage" aria-hidden="true"><div class="ss-ph st r26" data-l="a6"><img src="../assets/vac/vac-sol-reels-6-runner.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st sh r28" data-l="a5"><img src="../assets/vac/vac-sol-reels-5-voices.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st sh r30" data-l="a4"><img src="../assets/vac/vac-sol-reels-4-perrier.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st" data-l="a3"><img src="../assets/vac/vac-sol-reels-3-suitcase.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st" data-l="a2n"><img src="../assets/vac/vac-sol-a2-reels-on.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st" data-l="a2"><img src="../assets/vac/vac-sol-a2-video-viewer-on.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph " data-l="a1"><img src="../assets/vac/vac-sol-a1-feed-on.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-lab" data-l="feed">Feed</div><div class="ss-mk" data-l="mk"><span data-l="mka">Video Viewer / No Vertical Swiping</span><span data-l="mkb">Reels Player / Ad Chaining via Vertical Swiping</span></div><div class="ss-note" data-l="n2"><img class="ss-arr" src="../assets/vac/vac-sol-arrow-right-400.svg?v=355" alt=""><div class="ss-t" data-l="n2a">Tapping ad video<br>enters <span class="y">Video Viewer</span></div><div class="ss-t" data-l="n2b">Tapping ad video<br>enters <span class="g">Reels Player</span></div></div><div class="ss-note" data-l="n1"><img class="ss-arr" src="../assets/vac/vac-sol-arrow-left-400.svg?v=355" alt=""><div class="ss-t" data-l="n1a">Tapping Dismiss<br>returns to Feed</div><div class="ss-t" data-l="n1b">Tapping Back<br>returns to Feed</div></div></div><script type="application/json" class="ss-cfg">{"mode":"loop","spring":[80,20,1],"dur":1664,"rm":1,"oy":-56,"layouts":[{"mq":"(max-width:640px)","oy":-104}],"bind":"#ss-hl-a","edur":{"hw":640,"hv":640},"toggle":{"tapFrame":true},"base":{"a1":{"x":80,"y":228,"w":300,"h":650},"a2":{"x":860,"y":228,"w":300,"h":650,"o":1},"a2n":{"x":860,"y":228,"w":300,"h":650,"o":0},"a3":{"x":860,"y":228,"w":300,"h":650,"o":0},"a4":{"x":870,"y":250,"w":280,"h":606,"o":0},"a5":{"x":880,"y":272,"w":260,"h":563,"o":0},"a6":{"x":890,"y":293,"w":240,"h":520,"o":0},"feed":{"x":210,"y":942,"w":40},"mk":{"x":828,"y":938,"w":364,"c":"#ffcd2a"},"mka":{"o":1},"mkb":{"o":0},"n1":{"x":420,"y":282,"w":400},"n2":{"x":420,"y":550,"w":400},"n1a":{"o":1},"n1b":{"o":0},"n2a":{"o":1},"n2b":{"o":0},"hw":{"y":0,"o":1},"hv":{"y":18,"o":0}},"states":[{"name":"Upper & Mid Funnel Ads — without VAC","short":"Before","caption":"Without VAC, tapping an ad video opens the Video Viewer: no vertical swiping","set":{}},{"name":"Upper & Mid Funnel Ads — with VAC","short":"After","caption":"With VAC, tapping an ad video opens the Reels Player, where ads chain via vertical swiping","set":{"a2":{"o":0},"a2n":{"o":1},"a3":{"x":1060,"o":1},"a4":{"x":1260,"o":1},"a5":{"x":1440,"o":1},"a6":{"x":1600,"o":1},"mk":{"x":860,"w":980,"c":"#34c759"},"mka":{"o":0},"mkb":{"o":1},"n1a":{"o":0},"n1b":{"o":1},"n2a":{"o":0},"n2b":{"o":1},"hw":{"y":-18,"o":0},"hv":{"y":0,"o":1}}}]}</script></div>
+  <figcaption id="ss-hl-a" data-static>Upper &amp; Mid Funnel Ads — <span class="ss-roll"><span data-l="hw">without VAC</span><span data-l="hv" aria-hidden="true">with VAC</span></span></figcaption></figure>
+<figure class="bleed fig fx"><div class="media dark mframe sseq ss-sol" tabindex="0" role="group" aria-roledescription="animation" aria-label="Lower Funnel Ads, without and with VAC"><div class="ss-stage" aria-hidden="true"><div class="ss-ph st r26" data-l="b6"><img src="../assets/vac/vac-sol-reels-6-runner.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st sh r28" data-l="b5"><img src="../assets/vac/vac-sol-reels-5-voices.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st sh r30" data-l="b4"><img src="../assets/vac/vac-sol-reels-4-perrier.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st" data-l="b3"><img src="../assets/vac/vac-sol-reels-3-suitcase.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph st" data-l="b2n"><img src="../assets/vac/vac-sol-b2-reels-porsche.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph " data-l="b2"><img src="../assets/vac/vac-sol-b2-split-screen-porsche.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-ph " data-l="b1"><img src="../assets/vac/vac-sol-b1-feed-porsche.webp?v=474" width="750" height="1624" alt="" loading="lazy" decoding="async"></div><div class="ss-lab" data-l="feed">Feed</div><div class="ss-mk" data-l="mk1"><span>Split Screen</span></div><div class="ss-mk" data-l="mk2"><span>Reels Player / Ad Chaining via Vertical Swiping</span></div><div class="ss-note" data-l="na2"><img class="ss-arr" src="../assets/vac/vac-sol-arrow-right-200.svg?v=355" alt=""><div class="ss-t">Swiping down<br>BtmSheet<br>enters <span class="g">Reels Player</span></div></div><div class="ss-note" data-l="na1"><img class="ss-arr" src="../assets/vac/vac-sol-arrow-left-200.svg?v=355" alt=""><div class="ss-t">Swiping down<br>BtmSheet<br>returns to Feed</div></div><div class="ss-note" data-l="n2"><img class="ss-arr" src="../assets/vac/vac-sol-arrow-right-200.svg?v=355" alt=""><div class="ss-t">Tapping ad video<br>enters <span data-l="n2k">Split Screen</span></div></div><div class="ss-note" data-l="n1"><img class="ss-arr" src="../assets/vac/vac-sol-arrow-left-200.svg?v=355" alt=""><div class="ss-t">Tapping Dismiss<br>returns to Feed</div></div></div><script type="application/json" class="ss-cfg">{"mode":"loop","spring":[80,20,1],"dur":1664,"rm":1,"oy":-56,"layouts":[{"mq":"(max-width:640px)","oy":-104}],"bind":"#ss-hl-b","edur":{"hw":640,"hv":640},"toggle":{"tapFrame":true},"base":{"b1":{"x":80,"y":228,"w":300,"h":650},"b2":{"x":660,"y":228,"w":300,"h":650},"b2n":{"x":1080,"y":228,"w":300,"h":650,"o":0},"b3":{"x":1080,"y":228,"w":300,"h":650,"o":0},"b4":{"x":1080,"y":250,"w":280,"h":606,"o":0},"b5":{"x":1080,"y":272,"w":260,"h":563,"o":0},"b6":{"x":1080,"y":293,"w":240,"h":520,"o":0},"feed":{"x":210,"y":942,"w":40},"mk1":{"x":736,"y":938,"w":148,"c":"#ffcd2a"},"mk2":{"x":1080,"y":938,"w":300,"o":0,"c":"#34c759"},"n1":{"x":420,"y":282,"w":200},"n2":{"x":420,"y":550,"w":200},"n2k":{"k":"#ffcd2a"},"na1":{"x":420,"y":746,"w":200,"o":1},"na2":{"x":880,"y":746,"w":200,"o":0},"hw":{"y":0,"o":1},"hv":{"y":18,"o":0}},"states":[{"name":"Lower Funnel Ads — without VAC","short":"Before","caption":"Without VAC, tapping an ad video opens a Split Screen; swiping down the bottom sheet returns to Feed","set":{}},{"name":"Lower Funnel Ads — with VAC","short":"After","caption":"With VAC, swiping down the bottom sheet enters the Reels Player, where ads chain via vertical swiping","set":{"b2n":{"x":1240,"o":1},"b3":{"x":1344,"o":1},"b4":{"x":1448,"o":1},"b5":{"x":1532,"o":1},"b6":{"x":1600,"o":1},"mk1":{"c":"#34c759"},"mk2":{"x":1240,"w":600,"o":1},"n2k":{"k":"#34c759"},"na1":{"x":540,"o":0},"na2":{"x":1000,"o":1},"hw":{"y":-18,"o":0},"hv":{"y":0,"o":1}}}]}</script></div>
+  <figcaption id="ss-hl-b" data-static>Lower Funnel Ads — <span class="ss-roll"><span data-l="hw">without VAC</span><span data-l="hv" aria-hidden="true">with VAC</span></span></figcaption></figure>
+<div class="wrap">
+  <div class="sub fx"><h3>Video Ad Chaining (VAC)</h3><p>Turns one ad click in Feed into a continuous stream of personalized video ads.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/vac-proto/?embed=1&amp;inline=1&amp;v=499" data-autoplay title="VAC: Feed to Split Screen to Reels, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+</div>
+<div class="wrap">
+  <section id="conviction" data-title="Conviction" class="sec sec-grid">
+    <p class="sec-label">07 — Conviction</p>
+    <div class="prose fx">
+      <h2>Design was only half the equation. The other half was building conviction to move it forward</h2>
+    </div>
+  </section>
+</div>
+<figure class="bleed fig fx" style="margin-top:clamp(48px,6vw,72px)"><div class="media dark mframe sseq ss-step ss-cards ss-tall" tabindex="0" role="group" aria-roledescription="animation" aria-label="How I build conviction: three cards, tap + to open one"><div class="ss-stage"><div class="cv-box" data-l="b1" data-go="1"><div data-l="b1t"><div class="cv-h">Challenging<br>the Status<br>Quo</div><div class="cv-b" data-l="b1b"><div><p>VAC broke a pattern that had defined Facebook ads since Feed existed: an ad click ends in conversion or a return <br class="fl">to Feed. Reworking that model raised real concerns at the Director and VP level, including from the Head of Design, about downstream effects on the Feed experience and <br class="fl">fit with the broader App Simplification strategy.</p></div><div><p>In those reviews, I anchored the conversation in the commercial intent signal that had shaped the opportunity, shifting the discussion from <em>Why touch a working model</em> <br class="fl">to <em>What was being left on the table</em>.</p><p>To move from data to buy-in, I partnered with Engineering to build the experience at near production quality, held <br class="fl">to the same bar as the original prototype's promise. Leads dogfooded it directly, and their green light moved VAC from a contested idea to a backed proposal.</p></div></div></div><p class="cv-s" data-l="b1s">VAC broke a pattern that had defined Facebook ads since Feed existed.</p><button type="button" class="mbtn cv-plus ss-pin" data-go="1" data-back="0" aria-label="Challenging the Status Quo: open or close"><svg data-l="b1x" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg></button></div><div class="cv-box" data-l="b2" data-go="2"><div data-l="b2t"><div class="cv-h">Protecting<br>Ecosystem<br>Health</div><div class="cv-b" data-l="b2b"><div><p>Ads and organic video compete for the same user attention. Growing ad engagement at the cost of organic consumption would put VAC in direct conflict with the metrics other teams were built around.</p></div><div><p>To settle whether that tradeoff was worth taking, <br class="fl">I proposed a validation approach combining sustained testing with direct user feedback, tracking VAC performance across H1 and H2 2025 alongside in-app sentiment surveys. The results, User Value Analysis and UXR reports showing positive user value with no cost <br class="fl">to organic consumption or app engagement, removed <br class="fl">the ecosystem risk as a blocker to rollout.</p></div></div></div><p class="cv-s" data-l="b2s">Ads and organic video compete for the same user attention.</p><button type="button" class="mbtn cv-plus ss-pin" data-go="2" data-back="0" aria-label="Protecting Ecosystem Health: open or close"><svg data-l="b2x" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg></button></div><div class="cv-box" data-l="b3" data-go="3"><div data-l="b3t"><div class="cv-h">Mitigating<br>Revenue<br>Cannibalization</div><div class="cv-b" data-l="b3b"><div><p>Feed is Facebook's most monetization-efficient surface, <br class="fl">far exceeding immersive formats like Reels and Stories.</p><p>VAC uses the Reels Player to chain ads. While this increases ad density, shifting traffic from Feed to Reels could create a risk of app-level revenue loss.</p></div><div><p>I worked with PM and DS to establish the guardrails <br class="fl">and exit criteria, then aligned with Feed's ad partners on <br class="fl">the experiment plan.</p><p>We tested different ad loads, scroll depths, and user cohorts, identifying a candidate that delivered app-level revenue gains while keeping Feed revenue cannibalization within an acceptable threshold.</p></div></div></div><p class="cv-s" data-l="b3s">Feed is Facebook's most monetization-efficient surface, far exceeding immersive formats like Reels and Stories.</p><button type="button" class="mbtn cv-plus ss-pin" data-go="3" data-back="0" aria-label="Mitigating Revenue Cannibalization: open or close"><svg data-l="b3x" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg></button></div></div><script type="application/json" class="ss-cfg">{"mode":"step","fh":true,"autoplay":false,"controls":false,"edur":{"b1s":320,"b2s":320,"b3s":320},"wrap":false,"tapAdvance":false,"oy":0,"spring":[80,20,1],"dur":1248,"tr":{"0>1":832},"rm":0,"base":{"b1":{"x":0,"y":80,"w":613.333,"hm":160,"o":1},"b2":{"x":653.333,"y":80,"w":613.333,"hm":160,"o":1},"b3":{"x":1306.667,"y":80,"w":613.333,"hm":160,"o":1},"b1s":{"x":80,"y":352,"w":453.333,"o":1},"b2s":{"x":80,"y":352,"w":453.333,"o":1},"b3s":{"x":80,"y":352,"w":453.333,"o":1},"b1t":{"x":80,"y":80,"s":1,"o":1},"b2t":{"x":80,"y":80,"s":1,"o":1},"b3t":{"x":80,"y":80,"s":1,"o":1},"b1b":{"o":0},"b2b":{"o":0},"b3b":{"o":0},"b1x":{"a":0},"b2x":{"a":0},"b3x":{"a":0}},"states":[{"name":"How I build conviction","set":{}},{"name":"Challenging the Status Quo","set":{"b1":{"y":80,"w":1920,"hm":160,"x":0,"o":1},"b1s":{"o":0},"b1t":{"x":80,"y":80,"o":1},"b1b":{"o":1},"b1x":{"a":45},"b2":{"y":80,"w":1920,"hm":160,"x":1960,"o":0},"b2s":{"o":0},"b2t":{"x":80,"y":80,"o":0},"b2b":{"o":1},"b2x":{"a":0},"b3":{"y":80,"w":1920,"hm":160,"x":3920,"o":0},"b3s":{"o":0},"b3t":{"x":80,"y":80,"o":0},"b3b":{"o":1},"b3x":{"a":0}}},{"name":"Protecting Ecosystem Health","set":{"b1":{"y":80,"w":1920,"hm":160,"x":-1960,"o":0},"b1s":{"o":0},"b1t":{"x":80,"y":80,"o":0},"b1b":{"o":1},"b1x":{"a":0},"b2":{"y":80,"w":1920,"hm":160,"x":0,"o":1},"b2s":{"o":0},"b2t":{"x":80,"y":80,"o":1},"b2b":{"o":1},"b2x":{"a":45},"b3":{"y":80,"w":1920,"hm":160,"x":1960,"o":0},"b3s":{"o":0},"b3t":{"x":80,"y":80,"o":0},"b3b":{"o":1},"b3x":{"a":0}}},{"name":"Mitigating Revenue Cannibalization","set":{"b1":{"y":80,"w":1920,"hm":160,"x":-3920,"o":0},"b1s":{"o":0},"b1t":{"x":80,"y":80,"o":0},"b1b":{"o":1},"b1x":{"a":0},"b2":{"y":80,"w":1920,"hm":160,"x":-1960,"o":0},"b2s":{"o":0},"b2t":{"x":80,"y":80,"o":0},"b2b":{"o":1},"b2x":{"a":0},"b3":{"y":80,"w":1920,"hm":160,"x":0,"o":1},"b3s":{"o":0},"b3t":{"x":80,"y":80,"o":1},"b3b":{"o":1},"b3x":{"a":45}}}],"enter":{"dur":1248,"set":{"b1":{"y":428,"o":0},"b2":{"y":668,"o":0},"b3":{"y":908,"o":0}}},"layouts":[{"mq":"(max-width:640px)","w":900,"h":1720,"fh":false,"oy":0,"base":{"b1":{"x":0,"y":40,"w":900,"h":528,"pc":0},"b2":{"x":0,"y":596,"w":900,"h":528,"pc":0},"b3":{"x":0,"y":1152,"w":900,"h":528,"pc":0},"b1t":{"x":56,"y":48,"s":1,"lh":56},"b2t":{"x":56,"y":48,"s":1,"lh":56},"b3t":{"x":56,"y":48,"s":1,"lh":56},"b1s":{"x":56,"y":256,"w":680},"b2s":{"x":56,"y":256,"w":680},"b3s":{"x":56,"y":256,"w":680}},"states":[{"set":{}},{"set":{"b1":{"x":0,"y":40,"w":900,"h":1376,"o":1},"b1t":{"x":56,"y":56,"s":1,"o":1},"b1b":{"o":1},"b2":{"x":0,"y":1440,"w":438,"h":240,"o":1,"pc":1},"b2t":{"x":32,"o":1,"lh":72,"sf":[366,57,364.2,0.6666666666666666],"yc":[240,216]},"b2b":{"o":0},"b3":{"x":462,"y":1440,"w":438,"h":240,"o":1,"pc":1},"b3t":{"x":32,"o":1,"lh":72,"sf":[366,57,364.2,0.6666666666666666],"yc":[240,216]},"b3b":{"o":0}}},{"set":{"b1":{"x":0,"y":1440,"w":438,"h":240,"o":1,"pc":1},"b1t":{"x":32,"o":1,"lh":72,"sf":[366,57,364.2,0.6666666666666666],"yc":[240,216]},"b1b":{"o":0},"b2":{"x":0,"y":40,"w":900,"h":1376,"o":1},"b2t":{"x":56,"y":56,"s":1,"o":1},"b2b":{"o":1},"b3":{"x":462,"y":1440,"w":438,"h":240,"o":1,"pc":1},"b3t":{"x":32,"o":1,"lh":72,"sf":[366,57,364.2,0.6666666666666666],"yc":[240,216]},"b3b":{"o":0}}},{"set":{"b1":{"x":0,"y":1440,"w":438,"h":240,"o":1,"pc":1},"b1t":{"x":32,"o":1,"lh":72,"sf":[366,57,364.2,0.6666666666666666],"yc":[240,216]},"b1b":{"o":0},"b2":{"x":462,"y":1440,"w":438,"h":240,"o":1,"pc":1},"b2t":{"x":32,"o":1,"lh":72,"sf":[366,57,364.2,0.6666666666666666],"yc":[240,216]},"b2b":{"o":0},"b3":{"x":0,"y":40,"w":900,"h":1376,"o":1},"b3t":{"x":56,"y":56,"s":1,"o":1},"b3b":{"o":1}}}],"enter":{"dur":1248,"set":{"b1":{"y":280,"o":0},"b2":{"y":836,"o":0},"b3":{"y":1392,"o":0}}}}]}</script></div></figure>
+<div class="wrap">
+  <section id="results" data-title="Results" class="sec sec-grid">
+    <p class="sec-label">08 — Results</p>
+  </section>
+  <dl class="meta results fx">
+    <div><dd><b class="rv">3× Target</b><p>Delivered 3 times the product team's original ad performance target.</p></dd></div>
+    <div><dd><b class="rv">$109M iRev</b><p>Reached a $109M incremental revenue run rate for Meta in 2025.</p></dd></div>
+  </dl>
+  <section id="beyond" data-title="Beyond Launch" class="sec sec-grid">
+    <p class="sec-label">09 — Beyond Launch</p>
+    <div class="prose fx">
+      <h2>Growing Ad Chaining into a product area</h2>
+      <p>VAC's results proved the opportunity was bigger than the original scope. I drove that expansion, proposing new directions for ad discovery that grew Ad Chaining from a standalone project into a fully staffed product area in 2026, focused on expanding supply activation across new surfaces and formats.</p>
+    </div>
+  </section>
+  <div class="sub fx"><h3>Multi-Ad Chaining (MAC)</h3><p>Lets people pick from a grid of ads, each opening its own chain in Reels.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/mac-proto/?embed=1&amp;inline=1&amp;v=499" data-autoplay title="Multi-Ad Chaining (MAC): a grid of ads, each seeding a Reels ad chain, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+
+  <div class="sub fx"><h3>Similar Ad Pivot (SAP)</h3><p>Lets people pivot from a Reels ad to similar ads in a single tap.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/sap-proto/?embed=1&amp;inline=1&amp;v=499" data-autoplay title="Similar Ad Pivot (SAP): Explore more like this on a Reels ad pivots to similar ads, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+
+  <div class="sub fx"><h3>Commerce Chaining (CC)</h3><p>Blends personalized ads with content people love, turning shopping into joyful discovery.</p></div>
+  <figure class="fig fx proto-fig"><div class="media proto"><iframe data-src="../preview/cc-proto/?embed=1&amp;inline=1&amp;v=499" data-autoplay title="Commerce Chaining (CC): Explore more like this on a Reels ad opens a row of categories, each a chain of ads and creator posts, interactive prototype"></iframe></div>
+    <figcaption>Tap to open the prototype.</figcaption></figure>
+  <aside class="next fx" aria-label="Next project">
+    <a class="next-hit proj" href="citi.html" aria-label="Next project: Citi Mobile"><p class="k ax" aria-hidden="true"><span class="t">NEXT <span class="t2">CASE STUDY</span></span><span class="arr" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span></p><span class="next-card"><span class="media-wrap"><img src="../assets/cover-citi-home.webp?v=355" width="2880" height="1640" loading="lazy" alt="" draggable="false"></span></span></a>
+  </aside>
+</div>
+</main>
+<footer class="foot"><a class="ax" href="#top"><span class="t">BACK TO TOP</span><span class="arr arr-up" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span></a></footer>
+<footer class="bot"><span><span class="c-sr">© </span><span class="c-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.333"/><circle class="c-arc" cx="8" cy="8" r="3.4"/><circle class="c-eye" cx="5.87" cy="5.87" r="1"/><circle class="c-eye c-eye-r" cx="10.13" cy="5.87" r="1"/></svg></span><span class="t">2026 DESIGNBYHANG</span></span></footer>
+<script src="../js/demos.js?v=355"></script><script src="../js/squircle.js?v=375"></script><script src="../js/sfx.js?v=491"></script><script src="../js/theme.js?v=482"></script><script src="../js/fs-motion.js?v=355"></script><script src="../js/case.js?v=519"></script><script src="../js/state-seq.js?v=422"></script><script src="../js/video-scrubber.js?v=424" defer></script><script src="../preview/shared/iab/header.js?v=137" defer></script><script src="../preview/shared/iab/iab.js?v=479" defer></script><script src="../js/device-cover.js?v=355" defer></script><script src="../js/vac-caption.js?v=457" defer></script><script src="../preview/shared/ufi/ufi.js?v=356" defer></script><script src="../js/vac-chain.js?v=418" defer></script><script src="../js/proto-fs.js?v=326"></script>
+<script src="../js/tokens-bridge.js"></script>
+</body></html>

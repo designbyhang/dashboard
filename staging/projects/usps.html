@@ -1,0 +1,173 @@
+<!-- Staging copy of the public USPS case study. Gate, analytics, and the easter-egg script are omitted. This file is not the live site. -->
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../../js/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>(function(){try{var t=localStorage.getItem("dbh-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta name="theme-color" content="#ededed"><script>if(document.documentElement.dataset.theme==="dark")document.querySelector("meta[name=theme-color]").content="#111111"</script>
+
+<link rel="canonical" href="https://designbyhang.com/projects/usps.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USPS Innovations — Design by Hang</title>
+<meta name="description" content="Turning postal innovations into a playful experience worth exploring.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/type.css?v=370"><link rel="stylesheet" href="../css/gate.css?v=339"><link rel="stylesheet" href="../css/case.css?v=519"><link rel="stylesheet" href="../css/arrows.css?v=347"><link rel="stylesheet" href="../css/theme.css?v=432"><link rel="stylesheet" href="../css/hang-egg.css?v=521"><link rel="stylesheet" href="../css/card.css?v=400">
+<style id="usps-intro-css">
+/* USPS hero intro (usps-intro.js): 1920x1080 SVG composition centred in the 2800/1560 hero slot on the USPS blue; the slot's
+   extra width is the same blue, so no visible edge. Play/pause is the shared .vid-btn (css/case.css, js/case.js) */
+@font-face{font-family:'UspsMontserrat';font-style:normal;font-weight:100 900;font-display:block;src:url(../assets/usps-intro/montserrat-latin.woff2) format('woff2')}
+.ui-hero .ui-stage{position:absolute;inset:0;background:#090C94;overflow:hidden}
+/* loop (usps-intro.js): .ui-zoom is the 2880x1620 Studio Display art space (same art and screen rect as .sd-stage/.sd-screen below), centred on the
+   frame and scaled by JS about its centre = the screen centre; .ui-screen is the screen rect (3px radius) holding the intro at a fixed design size
+   (2100.5 wide, 16:9, centred on the 1200.5 tall screen; the 9.5px above/below is the same blue) */
+.ui-hero .ui-zoom{position:absolute;left:50%;top:50%;width:2880px;height:1620px;margin:-810px 0 0 -1440px;transform-origin:50% 50%;transform:scale(.5);pointer-events:none}
+body.cs .media.mframe.ui-hero .ui-frame{position:absolute;left:0;top:0;width:2880px;height:1620px;max-width:none;display:block;visibility:hidden;transform:none;transition:none;object-fit:fill}
+.ui-hero .ui-screen{position:absolute;left:389.75px;top:209.75px;width:2100.5px;height:1200.5px;border-radius:3px;overflow:hidden;background:#090C94}
+.ui-hero .ui-svg{position:absolute;left:0;top:9.484px;width:2100.5px;height:1181.531px;display:block;visibility:hidden}
+.ui-hero.is-ready .ui-svg{visibility:visible}
+.ui-hero text{font-family:'UspsMontserrat',Montserrat,Arial,sans-serif}
+.ui-hero .hair{stroke:#A3A6F2;stroke-width:1.25;fill:none;stroke-linecap:butt}
+.ui-hero .guide{stroke:#F4F4FF;stroke-width:1.8;fill:none;stroke-linecap:butt}
+.ui-hero .bline{stroke:#F4F4FF;stroke-width:1.8;fill:none;stroke-linecap:square}
+body.cs .media.mframe.ph{background:#f1f1f1} /* empty demo placeholder (sections 05–06) */
+/* More Fun: 3x3 module grid for nine GIFs, same bordered boxes and 12px gap as the FMSS feature boxes; one column on phone portrait.
+   cells match the 600x480 GIFs; order follows Hang's reference (row by row) */
+.gif-grid{list-style:none;margin:0;padding:40px;background:var(--frame);border:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.gif-cell{aspect-ratio:600/480;overflow:hidden}
+.gif-cell img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:640px){.gif-grid{padding:16px;gap:16px}}
+@media (max-width:640px) and (orientation:portrait){.gif-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;gap:8px}}
+/* phones: the gap from a section label to its media, and between media containers, equals the side margin (body.cs .bleed, clamp(20px,5vw,72px)); the label line box adds 14px below its text */
+@media (max-width:640px){body.cs .wrap+.fig{margin-top:calc(clamp(20px,5vw,72px) - 14px)}body.cs .fig+.fig{margin-top:clamp(20px,5vw,72px)!important}}
+</style>
+<style id="usps-studio-css">
+/* hero: placeholder until new hero assets arrive; solid intro blue, same 2800/1560 slot */
+body .media.cover.hero-slot.hero-gif{background:#1A237E!important;display:flex;align-items:center;justify-content:center}
+body.cs .hero-slot.hero-gif img{width:auto;height:88.889%;aspect-ratio:600/480;object-fit:contain;border-radius:0}
+/* intro animation in the shared media frame: slice so the 1920x1080 composition fills the frame width, same framing as the old static usps-02 */
+body.cs .media.mframe.ui-hero{background:#090C94}
+/* studio display video: .sd-stage is the 16:9 display art laid out exactly like the old carousel slide (cover, width-fit, scale 1.006);
+   .sd-screen is the display's screen rect measured on the 2880x1620 art (x 389.75, y 209.75, 2100.5 x 1200.5, ~3px corner radius); the frame art is usps-04 with the screen filled bezel-dark, so sub-pixel seams never show old slide content */
+.sd-video .sd-stage{position:absolute;left:0;top:50%;width:100%;aspect-ratio:2880/1620;transform:translateY(-50%) scale(1.006)}
+body.cs .media.mframe.sd-video .sd-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;transition:none;pointer-events:none}
+.sd-video .sd-screen{position:absolute;left:13.5330%;top:12.9475%;width:72.9340%;height:74.1049%;overflow:hidden;border-radius:.143%/.25%;background:#000}
+body.cs .media.mframe.sd-video video{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover;object-position:50% 50%;background:#000;border-radius:inherit}
+</style>
+</head>
+<body class="cs" data-prj="USPS Innovations" data-always-play>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="../index.html" aria-label="Design by Hang, home">DESIGN BY HANG</a>
+  <span class="bar-mid" id="bar-mid" aria-hidden="true"></span>
+  <nav class="bar-right" aria-label="Site"><a class="ax" href="../index.html" aria-label="Back to home"><span class="arr arr-back" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span><span class="t">BACK</span></a></nav>
+  <div class="prog" aria-hidden="true"><i></i></div>
+</header>
+
+<nav class="toc" aria-label="On this page"><ol>
+  <li><a href="#overview">Overview</a></li><li><a href="#homepage-landing">Homepage Landing</a></li><li><a href="#desktop-navigation">Desktop Navigation</a></li><li><a href="#product-page">Product Page</a></li><li><a href="#mobile-navigation">Playful Interactions</a></li><li><a href="#fun">Expressive Motion</a></li>
+</ol></nav>
+
+<main id="main" class="sheet">
+<div class="cs-head">
+<section id="top" class="wrap hero">
+  <p class="kicker fx">Case Study · USPS</p>
+  <h1 class="fx">USPS Innovations</h1>
+  <p class="sum fx">Turning postal innovations into a playful experience worth exploring.</p>
+  <dl class="meta fx">
+    <div><dt>Role</dt><dd>Creative Director</dd></div>
+    <div><dt>Scope</dt><dd>UX/UI + Illustration + Animation</dd></div>
+    <div><dt>Timeline</dt><dd>2016</dd></div>
+  </dl>
+</section>
+
+<figure class="bleed hero-media fx">
+  <div class="media cover hero-slot hero-gif"><img src="../assets/usps/usps-hero-poster.webp?v=355" data-loop="../assets/usps/usps-hero.gif?v=355" width="600" height="480" fetchpriority="high" alt="An envelope animation on USPS blue"></div>
+</figure>
+</div>
+
+<div class="wrap">
+  <section id="overview" data-title="Overview" class="sec sec-grid">
+    <p class="sec-label">01 — Overview</p>
+    <div class="prose fx">
+      <p>USPS was ready to unveil its latest innovations to America. What it didn't need was another dense, overly educational product demo. With full creative control, I saw an opportunity to experiment, building a bold, colorful visual language through illustration and animation that turned dry product information into an experience that felt approachable, memorable, and fun to explore.</p>
+    </div>
+  </section>
+</div>
+<div class="wrap">
+  <section id="homepage-landing" data-title="Homepage Landing" class="sec sec-grid">
+    <p class="sec-label">02 — Homepage Landing</p>
+  </section>
+</div>
+<figure class="bleed fig fx"><div class="media mframe ui-hero" data-usps-intro>
+  <div class="ui-stage" role="img" aria-label="USPS Innovations intro animation, looping: the USPS eagle logo, the headline Innovations That Deliver, supporting copy and a Start button, then a zoom out to the screen of a Studio Display and back in"></div>
+</div>
+  <figcaption>The opening sequence</figcaption></figure>
+<div class="wrap">
+  <section id="desktop-navigation" data-title="Desktop Navigation" class="sec sec-grid">
+    <p class="sec-label">03 — Desktop Navigation</p>
+  </section>
+</div>
+<figure class="bleed fig fx"><div class="media mframe sd-video" data-usps-studio>
+  <div class="sd-stage">
+    <img class="sd-frame" src="../assets/usps/usps-studio-display-frame.webp?v=355" width="2880" height="1620" loading="lazy" alt="">
+    <div class="sd-screen"><video class="demo-video" muted loop playsinline autoplay preload="auto" poster="../assets/usps/usps-menu-preview-poster.webp?v=355" width="1920" height="1080" aria-label="USPS Innovations split home, Innovations for Business and Innovations for Everyone, menu interaction on a desktop display"><source src="../assets/usps/usps-menu-preview.mp4?v=355" type="video/mp4"></video></div>
+  </div>
+</div>
+  <figcaption>Choose your path</figcaption></figure>
+<div class="wrap">
+  <section id="product-page" data-title="Product Page" class="sec sec-grid">
+    <p class="sec-label">04 — Product Page</p>
+  </section>
+</div>
+<figure class="bleed fig fx"><div class="media mframe sd-video" data-usps-studio>
+  <div class="sd-stage">
+    <img class="sd-frame" src="../assets/usps/usps-studio-display-frame.webp?v=355" width="2880" height="1620" loading="lazy" alt="">
+    <div class="sd-screen"><video class="demo-video" muted loop playsinline autoplay preload="auto" poster="../assets/usps/usps-product-demo-poster.webp?v=355" width="1920" height="1080" aria-label="USPS Innovations Informed Delivery product page: opening it from the Everyone menu, dragging through its sections, jumping with the section nav and returning to the menu, on a desktop display"><source src="../assets/usps/usps-product-demo.mp4?v=355" type="video/mp4"></video></div>
+  </div>
+</div>
+  <figcaption>Scroll into the details</figcaption></figure>
+<div class="wrap">
+  <section id="mobile-navigation" data-title="Playful Interactions" class="sec sec-grid">
+    <p class="sec-label">05 — Playful Interactions</p>
+  </section>
+</div>
+<figure class="bleed fig fx"><div class="media mframe video"><video class="demo-video" muted loop playsinline autoplay preload="auto" poster="../assets/usps/usps-mobile-split-poster.webp?v=355" width="1920" height="1080" aria-label="USPS Innovations on a phone: the split home menu, Innovations for Business and Innovations for Everyone, in motion"><source src="../assets/usps/usps-mobile-split.mp4?v=355" type="video/mp4"></video></div></figure>
+<figure class="bleed fig fx" style="margin-top:72px"><div class="media mframe video"><video class="demo-video" data-lazy muted loop playsinline preload="none" poster="../assets/usps/usps-plane-poster.webp?v=355" width="1920" height="1080" aria-label="USPS paper airplane scene"><source data-src="../assets/usps/usps-plane.mp4?v=355" type="video/mp4"></video></div></figure>
+<figure class="bleed fig fx" style="margin-top:72px"><div class="media mframe video"><video class="demo-video" muted loop playsinline autoplay preload="auto" poster="../assets/usps/usps-octopus-poster.webp?v=355" width="1920" height="1080" aria-label="USPS octopus animation"><source src="../assets/usps/usps-octopus.mp4?v=355" type="video/mp4"></video></div></figure>
+<div class="wrap">
+  <section id="fun" data-title="Expressive Motion" class="sec sec-grid">
+    <p class="sec-label">06 — Expressive Motion</p>
+  </section>
+</div>
+<figure class="bleed fig fx"><ul class="gif-grid" aria-label="Nine USPS animations">
+    <li class="gif-cell" data-slot="01"><img src="../assets/usps/fun/usps-fun-01.gif?v=355" width="600" height="480" loading="lazy" alt="A red tube turning to show its open end"></li>
+    <li class="gif-cell" data-slot="02"><img src="../assets/usps/fun/usps-fun-02.gif?v=355" width="600" height="480" loading="lazy" alt="A front door opening"></li>
+    <li class="gif-cell" data-slot="03"><img src="../assets/usps/fun/usps-fun-03.gif?v=355" width="600" height="480" loading="lazy" alt="Envelopes flying across a blue background"></li>
+    <li class="gif-cell" data-slot="04"><img src="../assets/usps/fun/usps-fun-04.gif?v=355" width="600" height="480" loading="lazy" alt="A packed car heading off on a road trip"></li>
+    <li class="gif-cell" data-slot="05"><img src="../assets/usps/fun/usps-fun-05.gif?v=355" width="600" height="480" loading="lazy" alt="A red envelope with a sound wave"></li>
+    <li class="gif-cell" data-slot="06"><img src="../assets/usps/fun/usps-fun-06.gif?v=355" width="600" height="480" loading="lazy" alt="A parcel travelling between landmarks, from a bridge to the Statue of Liberty"></li>
+    <li class="gif-cell" data-slot="07"><img src="../assets/usps/fun/usps-fun-07.gif?v=355" width="600" height="480" loading="lazy" alt="A letter orbiting like an atom"></li>
+    <li class="gif-cell" data-slot="08"><img src="../assets/usps/fun/usps-fun-08.gif?v=355" width="600" height="480" loading="lazy" alt="Letters hitting a target"></li>
+    <li class="gif-cell" data-slot="09"><img src="../assets/usps/fun/usps-fun-09.gif?v=355" width="600" height="480" loading="lazy" alt="A handshake"></li>
+  </ul></figure>
+<figure class="bleed fig fx" style="margin-top:72px"><div class="media mframe" data-usps-mailbox><div class="um-stage" role="img" aria-label="USPS mailbox animation, looping: the wind blows an envelope in, it loops and floats down onto a mailbox, an octopus arm opens the door from inside, feels for the envelope, hooks it and posts it, the door shuts and the seam glows"></div></div></figure>
+<div class="wrap">
+  <aside class="next fx" aria-label="Next project">
+    <a class="next-hit proj" href="fmss.html" aria-label="Next project: Facebook Monetization Split Screen"><p class="k ax" aria-hidden="true"><span class="t">NEXT <span class="t2">CASE STUDY</span></span><span class="arr" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span></p><span class="next-card"><span class="media-wrap"><img src="../assets/cover-fmss-home.webp?v=355" width="2880" height="1640" loading="lazy" alt="" draggable="false"></span></span></a>
+  </aside>
+</div>
+</main>
+<footer class="foot"><a class="ax" href="#top"><span class="t">BACK TO TOP</span><span class="arr arr-up" aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="M0 8H19M11 0L19 8l-8 8"/></svg></span></a></footer>
+<footer class="bot"><span><span class="c-sr">© </span><span class="c-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.333"/><circle class="c-arc" cx="8" cy="8" r="3.4"/><circle class="c-eye" cx="5.87" cy="5.87" r="1"/><circle class="c-eye c-eye-r" cx="10.13" cy="5.87" r="1"/></svg></span><span class="t">2026 DESIGNBYHANG</span></span></footer>
+<script src="../js/demos.js?v=355"></script><script src="../js/squircle.js?v=375"></script><script src="../js/sfx.js?v=491"></script><script src="../js/theme.js?v=482"></script><script src="../js/fs-motion.js?v=355"></script><script src="../js/case.js?v=519"></script><script src="../assets/usps-intro/gsap.min.js?v=355" defer></script><script src="usps-intro.js?v=522" defer></script><script src="usps-mailbox.js?v=355" defer></script>
+<script src="../js/tokens-bridge.js"></script>
+</body></html>

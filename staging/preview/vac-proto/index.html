@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VAC · Feed → Split Screen → Reels — interactive prototype</title>
+<script src="../shared/demo/demo-clock.js?v=355"></script>   <!-- first: the shared pausable clock (one demo plays at a time, js/case.js) -->
+<script>
+/* theme: same contract as the portfolio (html[data-theme], localStorage 'dbh-theme'); ?theme=dark|light overrides for testing */
+(function(){var q=new URLSearchParams(location.search).get('theme');var t=q;if(!t){try{t=localStorage.getItem('dbh-theme')}catch(_){}}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();
+/* ?embed=1: framed inside a case-study page; only the device stage shows, the parent page supplies the container. 'proto-doc' on the iframe
+   tells the host this document exists, so a full-screen host (js/proto-fs.js, js/case.js) sets its state before the first paint */
+if(/[?&]embed=1(&|$)/.test(location.search)){document.documentElement.classList.add('embed');['selectstart','dragstart'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},true)});try{var pt=parent.document.documentElement.getAttribute('data-theme');if(pt==='dark'||pt==='light')document.documentElement.setAttribute('data-theme',pt)}catch(_){}try{frameElement&&frameElement.dispatchEvent(new Event('proto-doc'))}catch(_){}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/type.css?v=370"><link rel="stylesheet" href="../../css/theme.css?v=432">
+<!-- shared FMSS foundation: the IAB sheet (header + sheet), the live player controls (js/video-scrubber.js, as in FMSS Solution 1) -->
+<link rel="stylesheet" href="../shared/ufi/ufi.css?v=358"><script src="../shared/ufi/ufi.js?v=356"></script><link rel="stylesheet" href="../shared/iab/iab.css?v=229"><script src="../../js/squircle.js?v=375"></script><script src="../shared/iab/header.js?v=137"></script><script src="../shared/iab/iab.js?v=479"></script><script src="../shared/edge-back/edge-back.js?v=229"></script><script src="../shared/pause/pause.js?v=423"></script>
+<script src="../../js/video-scrubber.js?v=424"></script>
+<script src="../../js/vac-caption.js?v=457"></script>   <!-- the Reels caption + "… more ⌄", shared with the hero -->
+<!-- preview-only page: no gate.js / passcode -->
+<link rel="stylesheet" href="../shared/device/device.css?v=499"><link rel="stylesheet" href="../shared/feed/feed.css?v=359">
+<style>
+:root{--sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--page:#ededed;--frame:#f4f4f4;--line:#e6e6e6;--ink:#171717;--mute:#6b6b6b;--ease:cubic-bezier(.2,.7,.2,1)}
+html[data-theme=dark]{--page:#111;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a6a6a6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:400 16px/24px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:background-color .4s var(--ease),color .4s var(--ease)}
+.wrap{max-width:1440px;margin:0 auto;padding:48px 48px 96px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px}
+header.top h1{font-size:20px;line-height:24px;font-weight:600;margin:0;letter-spacing:-.01em}
+header.top p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:20px}
+.theme{appearance:none;border:1px solid var(--line);background:var(--frame);color:var(--ink);font:inherit;font-size:14px;line-height:16px;padding:8px 16px;border-radius:999px;cursor:pointer}
+.mframe{position:relative;width:100%;aspect-ratio:3840/2052;background:var(--frame);border:1px solid var(--line);overflow:hidden;contain:layout paint;transition:background-color .4s var(--ease),border-color .4s var(--ease);-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){.wrap{padding:24px 16px 64px}header.top{margin-bottom:24px}.mframe{aspect-ratio:4/5}}
+.stage{position:absolute;left:50%;top:50%;width:375px;height:812px;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--s,.8))}
+.below{max-width:640px;color:var(--mute);font-size:14px;line-height:24px;margin-top:32px}
+
+/* ---------- phone: 375×812 screen + 8px theme-aware bezel (FMSS Evolution prototypes) ---------- */
+.phone{position:absolute;inset:0;border-radius:40px;overflow:hidden;background:#000;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+.bezel{position:absolute;inset:-8px;filter:drop-shadow(40px 0 20px rgba(0,0,0,.2));pointer-events:none}
+.bezel-fill{position:absolute;inset:0;background:var(--bezel);border-radius:48px;transition:background-color .4s var(--ease)}
+.phone img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.L{position:absolute;left:0;top:0;display:block;margin:0}
+.btn{appearance:none;border:0;padding:0;margin:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit}
+.btn:focus,.btn:focus-visible{outline:none}
+/* layers, bottom → top (the cover's VAC chain, js/vac-chain.js, as one interactive screen) */
+.feed{width:375px;height:812px;z-index:1;will-change:transform}
+.fic{z-index:1;will-change:transform}
+/* the Split backdrop: the video itself, live, as the cover's (js/vac-chain.js .vc-amb): its current frame drawn small (ambient() below),
+   blurred, under a 24% dim; 432 tall so the half sheet's rounded corners show the backdrop, not the feed */
+.bu{width:375px;height:432px;z-index:3;opacity:0;pointer-events:none;overflow:hidden;background:#000}
+.bu canvas{position:absolute;left:-24px;top:-24px;width:423px;height:480px;filter:blur(24px)}
+.bu::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.24)}
+/* the seed's Reels UI over the full-bleed video, in two layers split from Hang's reel-porsche.webp: the bottom scrim (reel-scrim.webp,
+   data-media: it belongs to the media and never moves) and the baked avatar + Learn more (reel-porsche-ui.webp, .rui: live UI, it rises
+   with the caption when the video controls come up); caption, name and comment/share are live elements */
+.pp{width:375px;height:734px;z-index:6;opacity:0;pointer-events:none}
+.mv{z-index:5;overflow:hidden;background:#000;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:left,top,width,height}
+/* the portrait (670x1060) seed, cover-cropped and centred (object-position 50% 50%): Feed/Split keep the middle of its height, Reels
+   (375x734) the middle of its width. Same as the hero's (css/card.css .cv-scr.vac .vc-mv video.vc-v) */
+.mv video,.pgv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;pointer-events:none}
+/* the seed's UFI: the shared Reels UFI (preview/shared/ufi, FMSS's rail with the save item) in a page-sized holder riding the seed's page,
+   over the growing media, in over the second half of Split → Reels */
+.ufi{left:0;top:0;width:375px;height:734px;z-index:6;opacity:0;pointer-events:none}
+/* tap the reel to pause (full screen only): the shared FMSS play glyph (../shared/pause, as Caption & Browse), centred on the Reels
+   video (375x734); its holder rides the paused reel's page by transform, over the chained pages (z 30) */
+.pzw{z-index:31}
+#pz{left:155.5px;top:335px}
+/* each reel's caption + "… more ⌄", live (the shared VAC caption, js/vac-caption.js, as the hero draws it): the line top 654, left 12, over
+   reels whose baked caption line is cleared (assets/reel-*.webp: assets/vac-anim/{porsche,on,away,perrier}.webp with that band filled
+   from the rows above and below); it rides its reel (render()) */
+.cap{left:12px;top:654px;z-index:6;opacity:0;pointer-events:none}
+.cap.cj{z-index:31}
+/* each reel's author (name, FMSS's verified badge and globe 4 apart, "Sponsored"), live as the hero's (css/card.css .vc-nm / .vc-sp, the
+   shared Reels type roles --t-r-name / --t-r-sp): the name 56,605, Sponsored 56,626, over reels whose baked author text is cleared
+   (assets/reel-*.webp, the avatar kept); it rides its reel with the caption (render()) */
+.who{left:56px;top:605px;z-index:6;opacity:0;pointer-events:none}
+.who.cj{z-index:31}
+.who p{position:absolute;left:0;margin:0;white-space:nowrap;font-feature-settings:var(--t-sf-ft);text-shadow:0 0 1px rgba(0,0,0,.62)}
+.who .wn{top:0;display:flex;align-items:center;gap:4px;font:var(--t-r-name);letter-spacing:var(--t-r-name-ls);font-feature-settings:var(--t-sf-ft);color:#fff}
+.who .wn img{display:block;width:12px;height:12px;filter:drop-shadow(0 0 1px rgba(0,0,0,.62))}
+.who .ws{top:21px;font:var(--t-r-sp);letter-spacing:var(--t-r-sp-ls);font-feature-settings:var(--t-sf-ft);color:var(--t-r-sp-c)}
+/* FMSS overlay bo1 (Solution 1's split screen): its close X (its status band is the screen's one status bar, .sb) */
+.bo{width:375px;height:406px;z-index:7;opacity:0}
+.box{clip-path:inset(44px 0 0 0)}
+.ctlw{z-index:8;pointer-events:none}
+/* the live player controls (the shared VideoScrubber, js/video-scrubber.js, laid out in the 375-wide screen's px from its 0-tall root) sit
+   inside .ctlw, a box with the video container's shape (render(): the split video's rect, then the container itself as it grows into
+   Reels), centred on it and bottom-anchored: the root sits the split video's bottom (394, --ctl-b) above the box's bottom, so at rest
+   everything is exactly where the scrubber draws it, and as the container grows the controls keep their inset from its bottom edge */
+.ctlw>.ctl{left:50%;top:auto;bottom:var(--ctl-b);margin-left:-187.5px}
+.splx{left:325px;top:46px;width:44px;height:44px;z-index:9;border-radius:22px;display:none}
+.splx.on{display:block}
+/* the ad's CTAs (Feed: the porsche.com footer under the video, Learn more included; Reels: Learn more): each opens the full IAB.
+   Feed's is a real button; Reels' sits over the pager, so a tap on it is read by the pager (a swipe that starts there still swipes) */
+.cta{z-index:6;display:none}
+.cta.on{display:block}
+.ctar{z-index:34;pointer-events:none}
+/* the shared IAB, in its own 375×812 host, over every surface in every sheet state (Split Screen's half sheet, its collapse into Reels, a
+   CTA's full sheet), with the FMSS dim under it: the Reels layer (pages, chrome, the comment bar, the video controls: z 30–34) is always
+   under the sheet, never over it (the comment bar used to float over the collapsing half sheet); only the status bar and home bar sit above */
+.iab{width:375px;height:812px;z-index:37;pointer-events:none}
+.dim{width:375px;height:812px;z-index:36;background:rgba(0,0,0,.4);opacity:0;pointer-events:none}
+.iab .web{height:1002px;background:#fff}
+.iab .web>img{position:absolute;left:0;top:0;width:375px;height:1002px}
+/* Reels: chained pages (one 734px pitch), its chrome and comment bar */
+.pg{width:375px;height:734px;z-index:30;opacity:0;will-change:transform}
+/* a chained reel that is a video (On: Hang's On Cloudboom Max ad, assets/vac-anim/v4/on.mp4 + on.webp; Away: the tall clip of FMSS Solution 2's Away ad,
+   preview/fmss-sol2/assets/v3.mp4 + its poster p3.webp; Perrier: Hang's Maison Perrier Ultimate ad, assets/vac-anim/v4/perrier.mp4 + perrier.webp,
+   letterboxed onto its own green, 293×475 inside the 375×734 page and 12px higher than the 12%-smaller pass, and cover shows it whole):
+   full bleed, cover-cropped as the seed's (.mv video), under its Reels UI overlay (the shared scrim assets/reel-scrim.webp, data-media, never moves;
+   + reel-on-ui.webp / reel-away-ui.webp / reel-perrier-ui.webp, the baked avatar + CTA, live UI that rises with the video controls; all split from
+   Hang's reel-*.webp, as the seed's) */
+.pgv{background:#000;overflow:hidden;pointer-events:none}
+.pgv>img,.pgi>img,.pp>img{position:absolute;left:0;top:0;width:100%;height:100%}
+.pager{width:375px;height:734px;z-index:32;display:none;touch-action:none;cursor:grab}
+.pager.on{display:block}
+.pager.drag{cursor:grabbing}
+.chrome{width:375px;height:180px;z-index:33;opacity:0}
+.bar{top:734px;width:375px;height:78px;z-index:33;opacity:0}
+.back{left:0;top:46px;width:48px;height:48px;z-index:34;display:none}
+.back.on{display:block}
+.sb{width:375px;height:44px;z-index:39;pointer-events:none;background:#000;-webkit-mask:url(../fmss-sol1/assets/bo1.webp?v=5) 0 0/375px 406px no-repeat;mask:url(../fmss-sol1/assets/bo1.webp?v=5) 0 0/375px 406px no-repeat}
+/* the device status bar: one, owned by the screen, above every surface (the IAB included) and outside their transforms: it never
+   moves; only its colour follows the surface, on that surface's own spring (render(): sbL) */
+.home{left:120.5px;top:799px;width:134px;height:5px;border-radius:3px;background:#000;z-index:40;pointer-events:none;opacity:0}
+.finger,.ufinger{left:0;top:0;width:47px;height:47px;margin:-23.5px 0 0 -23.5px;border-radius:50%;z-index:60;pointer-events:none;opacity:0;background:rgba(140,140,140,.35);box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 10px rgba(0,0,0,.35);transition:opacity .248s var(--ease),scale .176s var(--ease)}
+.finger.on,.ufinger.on{opacity:.9}
+.finger.down,.ufinger.down{scale:.85}
+.ufinger{z-index:61;transition:opacity .152s var(--ease),scale .12s var(--ease)}
+.phone.u-on .finger{opacity:0!important}
+.xf{left:0;top:0;width:100%;height:100%;z-index:95;pointer-events:none;opacity:0;background:#000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.finger{display:none}*{transition-duration:0s!important}.ufinger.down{scale:1}}
+html.embed,html.embed body{height:100%;overflow:hidden;background:var(--frame)}
+html.embed{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.embed .wrap{max-width:none;padding:0}
+html.embed header.top,html.embed .below,html.embed .spacer{display:none}
+html.embed .mframe{aspect-ratio:auto;height:100vh;border:0}
+html.embed-full,html.embed-full body,html.embed-full .mframe{background:transparent;touch-action:none;overscroll-behavior:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>VAC · Feed → Split Screen → Reels</h1><p>Interactive prototype · the FMSS player controls and IAB sheet, shared</p></div>
+    <button class="theme" id="theme" type="button">Theme</button>
+  </header>
+  <div class="mframe" id="frame">
+    <div class="stage" id="stage">
+      <div class="bezel" aria-hidden="true"><div class="bezel-fill" id="bezelFill"></div></div>
+      <div class="phone" id="phone">
+        <img class="L feed" id="feed" alt="" src="assets/feed.webp?v=355"><i class="fd-ic fd-bd fic" style="left:122px;top:122px"></i><i class="fd-ic fd-gl fic" style="left:137px;top:141px"></i>   <!-- the Feed header icons, ../shared/feed (Figma 3x): the verified badge after "Porsche" (as H-Scroll's Artifox header: 6px after the name's ink, on its baseline + 1), the globe over the baked one; they ride with #feed -->
+        <div class="L bu" id="bu"><canvas width="30" height="34"></canvas></div>
+        <div class="L pp" id="pp"><img data-media alt="" src="assets/reel-scrim.webp?v=365"><img class="rui" data-ui-bottom="722" alt="" src="assets/reel-porsche-ui.webp?v=365"></div>
+        <div class="L mv" id="mv" role="button" aria-label="Porsche video ad"><video id="vid" muted playsinline loop preload="auto" disableremoteplayback poster="../../assets/vac-anim/v4/porsche.webp?v=229" src="../../assets/vac-anim/v4/porsche.mp4?v=229"></video></div>
+        <div class="L ufi" id="ufi"><i class="ufi" data-n="3.1K|1.7K|563|241"></i></div>
+        <div class="L pzw" id="pzw"><div id="pz" aria-hidden="true"></div></div>
+        <img class="L bo box" id="box" alt="" src="../fmss-sol1/assets/bo1.webp?v=5">
+        <div class="L ctlw" id="ctlw"><i id="ctlAt"></i></div>
+        <button class="L btn splx" id="splx" type="button" aria-label="Close split screen"></button>
+        <button class="L btn cta" id="ctaFeed" type="button" style="left:0;top:591px;width:375px;height:54px" aria-label="porsche.com, The Porsche Taycan, Learn more: open porsche.com in the in-app browser (IAB) full screen"></button>
+        <i class="L dim" id="dim" aria-hidden="true"></i>
+        <div class="L iab" id="iab"></div>
+        <div class="L pg pgv" id="p1"><video muted playsinline loop preload="auto" disableremoteplayback poster="../../assets/vac-anim/v4/on.webp?v=355" src="../../assets/vac-anim/v4/on.mp4?v=355"></video><img data-media alt="" src="assets/reel-scrim.webp?v=365"><img class="rui" data-ui-bottom="722" alt="" src="assets/reel-on-ui.webp?v=365"><i class="ufi" data-n="4.2K|1.2K|113|286"></i></div>
+        <div class="L pg pgv" id="p2"><video muted playsinline loop preload="auto" disableremoteplayback poster="../fmss-sol2/assets/p3.webp?v=355" src="../fmss-sol2/assets/v3.mp4?v=355"></video><img data-media alt="" src="assets/reel-scrim.webp?v=365"><img class="rui" data-ui-bottom="722" alt="" src="assets/reel-away-ui.webp?v=365"><i class="ufi" data-n="1.4K|1.3K|53|94"></i></div>
+        <div class="L pg pgv" id="p3"><video muted playsinline loop preload="auto" disableremoteplayback poster="../../assets/vac-anim/v4/perrier.webp?v=475" src="../../assets/vac-anim/v4/perrier.mp4?v=475"></video><img data-media alt="" src="assets/reel-scrim.webp?v=365"><img class="rui" data-ui-bottom="722" alt="" src="assets/reel-perrier-ui.webp?v=469"><i class="ufi" data-n="259|158|37|18"></i></div>
+        <div class="L pager" id="pager" aria-label="Reels: swipe up for the next reel"></div>
+        <i class="L" id="rc" style="z-index:33"></i>   <!-- the Reels video controls (../shared/pause: the split screen's scrubber, above the comment bar), over the pager so the track takes its own presses -->
+        <img class="L chrome" id="chrome" alt="" src="assets/chrome.webp?v=229">
+        <img class="L bar" id="bar" alt="" src="assets/bar.webp?v=229">
+        <button class="L btn cta ctar" id="ctaReels" type="button" style="left:12px;top:686px;width:303px;height:36px" aria-label="Learn more: open porsche.com in the in-app browser (IAB) full screen"></button>
+        <button class="L btn back" id="back" type="button" aria-label="Back to Feed"></button>
+        <i class="L sb" id="sb" aria-hidden="true"></i>
+        <i class="L home" id="home" aria-hidden="true"></i>
+        <div class="L finger" id="finger" aria-hidden="true"></div>
+        <div class="L ufinger" id="ufinger" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+  <p class="below">Tap the ad video in Feed to open Split Screen: the video plays on top with its live controls (timestamp and scrubber, from FMSS) and porsche.com loads in the in-app browser (IAB) sheet below. The controls fade out, leaving only ×; drag the scrubber to seek while they show. Tap the video, or swipe the sheet or the video down, to go into Reels, then swipe up through the chain. Back (or × in Split Screen or on the full-screen destination) returns to Feed. The ad's call to action (the porsche.com footer in Feed, Learn more in Reels) opens porsche.com in the in-app browser full screen; the Feed CTA's × closes to Feed, the Reels CTA's × closes back to Reels. Escape and swipe keep their own handlers.</p>
+  <div class="spacer" style="height:120vh" aria-hidden="true"></div>
+</div>
+<script>
+/* the UFI: the shared Reels UFI (preview/shared/ufi) on every reel (the reel overlays assets/reel-*.webp carry no UFI), each with its counts
+   (like|comment|share|save) on its placeholder */
+document.querySelectorAll('i.ufi[data-n]').forEach(e=>{e.outerHTML=ReelsUFI.html(e.dataset.n.split('|'))});
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const frame=$('frame'),stage=$('stage'),phone=$('phone'),vid=$('vid'),mv=$('mv'),pager=$('pager');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const SP=FMSSIAB.makeSpring;
+
+/* ---------- fit phone to container (same as the FMSS Evolution prototypes) ---------- */
+function fit(){
+  const r=frame.getBoundingClientRect();
+  const pad=r.width<=640?24:40,fs=document.documentElement.classList.contains('embed-full');
+  const s=fs?Math.min(r.height/(812+16),r.width/531):Math.min((r.height-pad*2)/(812+16),(r.width-pad*2)/(375+16+40));
+  stage.style.setProperty('--s',s.toFixed(4));
+}
+new ResizeObserver(fit).observe(frame);fit();
+
+/* ---------- Figma corner smoothing (same squircle as fmss-cb / fmss-profile) ---------- */
+function squircle(w,h,R,sm){
+  const rad=x=>x*Math.PI/180,budget=Math.min(w,h)/2;R=Math.min(R,budget);
+  let p=(1+sm)*R;const arcM=90*(1-sm),arc=Math.sin(rad(arcM/2))*R*Math.SQRT2,al=(90-arcM)/2,p34=R*Math.tan(rad(al/2)),be=45*sm;
+  const c=p34*Math.cos(rad(be)),d=c*Math.tan(rad(be));let b=(p-arc-c-d)/3,a=2*b;
+  if(p>budget){const m=budget-d-arc-c,minA=m/6;b=Math.min(b,m-minA);a=m-b;p=budget}
+  const f=n=>+n.toFixed(3),A=f(a),AB=f(a+b),ABC=f(a+b+c),BC=f(b+c),C=f(c),D=f(d),S=f(arc),r=f(R);
+  return `M${f(w-p)} 0c${A} 0 ${AB} 0 ${ABC} ${D}a${r} ${r} 0 0 1 ${S} ${S}c${D} ${C} ${D} ${BC} ${D} ${ABC}`+
+    `L${w} ${f(h-p)}c0 ${A} 0 ${AB} ${-D} ${ABC}a${r} ${r} 0 0 1 ${-S} ${S}c${-C} ${D} ${-BC} ${D} ${-ABC} ${D}`+
+    `L${f(p)} ${h}c${-A} 0 ${-AB} 0 ${-ABC} ${-D}a${r} ${r} 0 0 1 ${-S} ${-S}c${-D} ${-C} ${-D} ${-BC} ${-D} ${-ABC}`+
+    `L0 ${f(p)}c0 ${-A} 0 ${-AB} ${D} ${-ABC}a${r} ${r} 0 0 1 ${S} ${-S}c${C} ${-D} ${BC} ${-D} ${ABC} ${-D}Z`;
+}
+const CLIP=CSS.supports('clip-path','path("M0 0H1V1Z")');
+if(CLIP){phone.style.clipPath=`path('${squircle(375,812,40,.6)}')`;$('bezelFill').style.clipPath=`path('${squircle(391,828,48,.6)}')`}
+
+/* ---------- the screen: one set of values, everything rendered from them (the cover's VAC chain, live) ----------
+   a  Feed → Split Screen (0 → 1)          c  Split Screen → Reels (0 → 1; = 1 − the IAB sheet's t while the sheet is swiped down)
+   k  the Reels chain (0 Porsche · 1 On · 2 Away · 3 Perrier)   b  Back: the pop to Feed (0 → 1)
+   Springs: the shared FMSS spring (FMSSIAB.makeSpring, critically damped), ω16 as the cover's chain; the sheet is the shared IAB's. */
+const R={feed:[0,216,375,375],split:[12,44,351,350],reels:[0,0,375,734]};   // reels: full bleed, the portrait clip cropped by cover (.mv video)
+const SH=406,PG=734,N=3;
+let a=0,c=0,k=0,b=0,mode='feed';   // feed · enter · split · toReels · reels · pop · toFeed
+const aS=SP(()=>a,v=>{a=v;render()}),kS=SP(()=>k,v=>{k=v;render()}),bS=SP(()=>b,v=>{b=v;render()});
+const pageY=j=>PG*clamp(j-k,-1,1);
+const L3=(A,B,e)=>A.map((v,i)=>lerp(v,B[i],e));
+const tr=(x,y)=>`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
+/* the captions: the seed's copy (the hero's ADS[0]); the chain reels' copy is the crop their art carried (data-cut: always "…") */
+{const CH='../shared/caption/chevron-down.svg?v=455',V=window.VACCaption,CAPS=[
+  {cap:'Exhilaration is a renewable resource. The all-electric Taycan. Starting at $90,900.'},
+  {cap:'Meet Cloudboom Max. Your marath',cut:1},{cap:'Find your perfect suitcase in our Fle',cut:1},{cap:'Explore the invigorating flavors of M',cut:1}];
+  if(V)CAPS.forEach((c,j)=>{const t=document.createElement('template');t.innerHTML=V.html({cap:c.cap,cut:c.cut,chev:CH,cls:'L cap'+(j?' cj':'')});
+    const el=t.content.firstChild;el.id='cap'+j;el.setAttribute('aria-hidden','true');(j?$('p3'):$('pp')).after(el)});
+  const BD=f=>`<img alt="" src="../shared/reel/${f}?v=359" width="12" height="12" draggable="false">`;
+  ['Porsche','On','Away','Maison Perrier USA'].forEach((n,j)=>{const w=document.createElement('div');w.className='L who'+(j?' cj':'');w.id='who'+j;
+    w.setAttribute('aria-hidden','true');w.innerHTML=`<p class="wn"><span>${n}</span>${BD('verified.png')}${BD('globe.png')}</p><p class="ws">Sponsored</p>`;
+    const c=$('cap'+j);if(c)c.before(w);else (j?$('p3'):$('pp')).after(w)});
+  if(V)V.watch(phone)}
+const els={dim:$('dim'),feed:$('feed'),fic:[...phone.querySelectorAll('.fic')],bu:$('bu'),pp:$('pp'),ufi:$('ufi'),box:$('box'),sb:$('sb'),chrome:$('chrome'),bar:$('bar'),home:$('home'),pzw:$('pzw'),pz:FMSSPause.mount($('pz'),{video:()=>vAt(Math.round(k)),at:$('rc'),bar:734,lift:()=>{const j=Math.round(k),pg=j?$('p'+j):$('pp');return [pg.querySelector('.rui'),j?pg.querySelector('.r-ufi,.ufi'):$('ufi'),$('cap'+j),$('who'+j),j?null:$('ctaReels')]}}),cap:[0,1,2,3].map(j=>$('cap'+j)),who:[0,1,2,3].map(j=>$('who'+j)),p:[null,$('p1'),$('p2'),$('p3')]};
+let pzJ=0;   // the reel whose page carries the pause glyph
+let sheetT=0,sheetP=0,sd=0,lastR='',lastSb='';
+/* the Split backdrop painter (the cover's recipe): while the backdrop shows, the video's current frame drawn 30x34 (cover fit) every frame;
+   the poster until the video has a frame. The video (assets/vac-anim/v4/porsche.mp4 + its poster) is the cover's seed, the same file */
+const amb=els.bu.querySelector('canvas'),ambX=amb.getContext('2d');let ambOn=false;
+function ambDraw(src){const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight;if(!w||!h)return;
+  const s=Math.max(30/w,34/h);try{ambX.drawImage(src,(30-w*s)/2,(34-h*s)/2,w*s,h*s)}catch(_){}}
+{const im=new Image();im.src=vid.poster;im.decode&&im.decode().then(()=>{if(vid.readyState<2)ambDraw(im)}).catch(()=>{})}
+function ambTick(){if(!ambOn)return;if(vid.readyState>=2)ambDraw(vid);requestAnimationFrame(ambTick)}
+function ambient(on){if(on===ambOn)return;ambOn=on;if(on)requestAnimationFrame(ambTick)}
+const op=(el,v)=>{const s=v<=0?'0':v>=1?'1':v.toFixed(3);if(el.style.opacity!==s)el.style.opacity=s};
+function render(){
+  const pop=mode==='pop',rx=pop?375*b:0,fx=pop?-120*(1-b):0;
+  let x,y,w,h;
+  if(pop){[x,y,w,h]=R.feed;x+=fx}else if(c>0){[x,y,w,h]=L3(R.split,R.reels,c);y+=pageY(0)}else [x,y,w,h]=L3(R.feed,R.split,a);
+  x+=pop?0:rx;
+  mv.style.left=x.toFixed(2)+'px';mv.style.top=y.toFixed(2)+'px';mv.style.width=w.toFixed(2)+'px';mv.style.height=h.toFixed(2)+'px';
+  mv.style.zIndex=pop?'2':'';
+  const r=pop?0:16*a*(1-c),key=`${w.toFixed(1)},${h.toFixed(1)},${r.toFixed(2)}`;
+  if(key!==lastR){lastR=key;if(CLIP&&r>.05)mv.style.clipPath=`path('${squircle(w,h,r,.6)}')`;else{mv.style.clipPath='';mv.style.borderRadius=r>.05?r+'px':''}}
+  els.feed.style.visibility=a<1||pop?'visible':'hidden';els.feed.style.transform=pop?tr(fx,0):'';els.fic.forEach(e=>{e.style.visibility=els.feed.style.visibility;e.style.transform=els.feed.style.transform});
+  op(els.bu,pop?0:a*(1-c));ambient(!pop&&a*(1-c)>0);
+  op(els.pp,k<1?c:0);els.pp.style.transform=tr(rx,pageY(0));
+  op(els.ufi,k<1?clamp((c-.5)/.5):0);els.ufi.style.transform=tr(rx,pageY(0));
+  els.pzw.style.transform=tr(rx,pageY(pzJ));
+  if(els.cap[0]){op(els.cap[0],k<1?c:0);els.cap[0].style.transform=tr(rx,pageY(0))}
+  op(els.who[0],k<1?c:0);els.who[0].style.transform=tr(rx,pageY(0));
+  const xo=pop?0:a*clamp(1-2*c);op(els.box,xo);   // the close X fades in and out in place, never moves (as the hero's .vc-box)
+  // the controls: up from 185px below with Feed → Split (a transform, in the split video's box); into Reels (the sheet dragged or
+  // swiped down, c) their box is the video container itself (x, y, w, h above), so they ride its bottom edge 1:1 as it grows, fading out,
+  // and come back up with it when a released sheet snaps back to Split (layout, .ctlw: no translate of their own)
+  if(ctl){const cb=c>0&&!pop?[x,y,w,h]:R.split;ctlw.style.left=cb[0].toFixed(2)+'px';ctlw.style.top=cb[1].toFixed(2)+'px';
+    ctlw.style.width=cb[2].toFixed(2)+'px';ctlw.style.height=cb[3].toFixed(2)+'px';
+    ctl.style.transform=c>0?'':tr(0,185*(1-a));op(ctl,xo);const hv=xo>.01?'':'hidden';if(ctl.style.visibility!==hv)ctl.style.visibility=hv}
+  for(let j=1;j<=N;j++){const e=els.p[j],o=c>=1||pop?(Math.abs(j-k)<1?1:0):0;op(e,o);e.style.transform=tr(rx,pageY(j));
+    const cp=els.cap[j];if(cp){op(cp,o);cp.style.transform=tr(rx,pageY(j))}
+    op(els.who[j],o);els.who[j].style.transform=tr(rx,pageY(j))}
+  op(els.chrome,c);els.chrome.style.transform=tr(rx,0);
+  op(els.bar,c);els.bar.style.transform=tr(rx,0);
+  op(els.home,cta?sheetP:mode==='feed'?0:sheetT*(1-c));
+  op(els.dim,cta?sheetP:0);
+  CTA.feed.el.classList.toggle('on',mode==='feed'&&!cta);
+  CTA.reels.el.classList.toggle('on',mode==='reels'&&!cta&&Math.round(k)===0);
+  /* the status bar: light glyphs on Split Screen and Reels, dark on Feed and on the docked IAB's white band; each surface's own value
+     (a Feed ⇄ Split, c → Reels, b the pop back, sd the sheet docking) carries the colour, so it changes in step and never moves */
+  const sbL=(pop?1-b:c>0?1:a)*(1-sd),g=Math.round(255*clamp(sbL)),sbc=`rgb(${g},${g},${g})`;
+  if(sbc!==lastSb){lastSb=sbc;els.sb.style.backgroundColor=sbc}
+  vidSync();
+}
+
+/* ---------- the live player controls: the shared FMSS VideoScrubber (timestamp + 16px pill track, drag to seek). Its tap to pause is off
+   here: a tap on the video in Split Screen opens Reels (below); the pause and speaker glyphs are its own buttons instead (pause / play,
+   mute / unmute), over the video, so their taps stop there ---------- */
+const VS=window.VideoScrubber;let vs=null,ctl=null;
+const ctlw=$('ctlw');ctlw.style.setProperty('--ctl-b',(R.split[1]+R.split[3])+'px');
+/* the icon row: three 44×44 cells (expand · pause · mute) side by side; left defaults to 4px inset from the video's right (227..359 on
+   the 12+351 track, video right 363); timestamp at 24 (+12 from the track inset) */
+if(VS){vs=VS.create({video:vid,icons:'../fmss-sol1/assets/ci1.webp?v=5',trackY:SH-14,className:'L ctl',onExpand:()=>toReels(),pauseButton:true,muteButton:true,iconBox:{size:44},timeX:24,hold:4000});ctl=vs.el;$('ctlAt').replaceWith(ctl)}
+else ctlw.remove();
+
+/* ---------- the IAB: the shared FMSS sheet. Two ways in, one sheet (porsche.com, the Taycan page):
+   · Split Screen: the half sheet under the video, full screen on tap or swipe up; × (split or full) closes to Feed; swiped down into Reels
+   · a CTA (cta = the surface it was tapped on, 'feed' | 'reels'): closed ↔ full only, as FMSS H-Scroll's Learn more
+     (openCta(): go(3) ω16, entry 'cta': no drag, the full header held, the surface dimmed under it); Feed CTA × closes to Feed,
+     Reels CTA × closes back to Reels (reel resumes); Escape / swipe stay on their own handlers ---------- */
+let cta=null;
+const iab=FMSSIAB.create({host:$('iab'),y2:SH,label:'In-app browser (IAB): porsche.com',url:'porsche.com',
+  headers:{full:'assets/iab-header-full.svg?v=163'},handle:true,shift:'p',
+  web:'<div class="web"><img alt="porsche.com: Taycan 4 Cross Turismo, Build &amp; Price" src="assets/page.webp?v=229"></div>',webH:1002,
+  fullness:y=>cta?clamp((iab.Y1-y)/(iab.Y1-iab.Y3)):clamp((iab.Y2-y)/(iab.Y2-iab.Y3)),
+  hold:(f,t)=>cta?true:(f===1&&t===3)||(f===3&&t===1),
+  onRender:o=>{sheetT=o.t;sheetP=o.p;sd=o.sd;if(mode==='split'||mode==='toReels')c=1-o.t;render()},
+  onState:s=>{$('splx').classList.toggle('on',s===2&&mode==='split');if(cta)say(s===1?(cta==='reels'?'Reels':'Feed'):'porsche.com open full screen')},
+  onClose:()=>{if(cta||mode!=='split')return;mode='toReels';vs&&vs.leaveSplit();$('splx').classList.remove('on');say('Reels')},
+  onClosed:()=>{if(cta){const f=cta;cta=null;phone.classList.remove('cta-open');render();if(f==='feed'&&mode==='feed')homeTell(true);return}
+    if(mode==='toReels'){mode='reels';c=1;setReels(true);render()}},
+  onX:()=>{   // ×: split / Feed-CTA / destinations → Feed; Reels CTA → back to Reels only
+    if(cta==='reels')iab.go(1);   // close IAB, stay on Reels (onClosed clears cta; reel keeps playing)
+    else if(cta)iab.go(1);   // Feed CTA: sheet close already lands on Feed
+    else closeSplit()},   // full sheet from split → Feed (same path as the split ×)
+
+  wheelTo:(e,d,apply)=>{if(apply(d)&&e.cancelable)e.preventDefault()}});
+
+/* ---------- the CTAs → the full IAB: one path for every surface (each says where it sits and when it is live) ---------- */
+const CTA={
+  feed:{el:$('ctaFeed'),r:[0,591,375,54],on:()=>mode==='feed'&&!aS.busy&&!bS.busy},
+  reels:{el:$('ctaReels'),r:[12,686,303,36],on:()=>mode==='reels'&&!pd&&!kS.busy&&Math.abs(k)<.01}};
+const ctaAt=(from,x,y)=>{const r=CTA[from].r;return x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]};
+function openCta(from){
+  if(cta||!CTA[from].on()||iab.state!==1||iab.busy)return false;
+  cta=from;phone.classList.add('cta-open');homeTell(false);
+  iab.go(3,{w:16,why:'learn-more',entry:'cta'});return true;   // a CTA open: no drag on the full screen sheet
+}
+CTA.feed.el.addEventListener('click',()=>openCta('feed'));
+CTA.reels.el.addEventListener('click',()=>openCta('reels'));   // keyboard; a pointer tap comes through the pager (pagerUp)
+
+/* ---------- Feed → Split Screen ---------- */
+function openSplit(){
+  if(mode!=='feed'||aS.busy||bS.busy)return;
+  mode='enter';homeTell(false);c=0;
+  vid.currentTime=0;
+  iab.go(2,{w:16});
+  aS.to(1,{w:16,onDone:()=>{if(mode!=='enter')return;mode='split';vs&&vs.enterSplit();$('splx').classList.toggle('on',iab.state===2);say('Split Screen')}});
+}
+function closeSplit(){   // × (or Escape): back to Feed
+  if(mode!=='split'||iab.busy)return;
+  mode='toFeed';vs&&vs.leaveSplit();$('splx').classList.remove('on');
+  iab.go(1,{w:16});
+  aS.to(0,{w:16,onDone:()=>{if(mode!=='toFeed')return;mode='feed';render();homeTell(true);say('Feed')}});
+}
+$('splx').addEventListener('click',e=>{e.stopPropagation();closeSplit()});
+/* Split Screen → Reels: the sheet closes and its close carries the screen into Reels (onClose / onClosed): the same iab.go(1) a swipe
+   down on the sheet or the video ends in (the IAB's snap, ω16). The controls' expand button and a tap on the video ask for it here */
+function toReels(){if(mode!=='split'||iab.state!==2||iab.busy||cta)return;iab.go(1)}
+
+/* the video: a tap in Feed opens Split Screen; in Split Screen a tap opens Reels (toReels: the same sheet close as the swipe) and a
+   swipe down drags the sheet with it; a press that moves (a swipe, a drag, the edge swipe back) is not a tap */
+let mp=null;
+mv.addEventListener('pointerdown',e=>{if(e.button>0)return;
+  mp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,sheet:false};
+  try{mv.setPointerCapture(e.pointerId)}catch(_){}});
+mv.addEventListener('pointermove',e=>{if(!mp||e.pointerId!==mp.id)return;
+  const dx=e.clientX-mp.x,dy=e.clientY-mp.y;if(Math.hypot(dx,dy)>10)mp.moved=true;
+  if(!mp.sheet&&mode==='split'&&iab.state===2&&!iab.busy&&dy>8&&dy>Math.abs(dx)){mp.sheet=true;iab.dragStart(mp.y,mp.id)}
+  if(mp.sheet)iab.dragMove(e.clientY)});
+function mvUp(e){if(!mp||e.pointerId!==mp.id)return;const p=mp;mp=null;
+  if(p.sheet){if(e.type==='pointercancel'){iab.dragMove(p.y)}iab.dragEnd();return}
+  if(e.type!=='pointerup'||p.moved)return;if(mode==='feed')openSplit();else if(mode==='split')toReels()}
+mv.addEventListener('pointerup',mvUp);mv.addEventListener('pointercancel',mvUp);
+mv.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(mode==='feed'){e.preventDefault();openSplit()}else if(mode==='split'){e.preventDefault();toReels()}});
+mv.tabIndex=0;
+
+/* ---------- Reels: the vertical chain Porsche → On → Away → Perrier (1:1 drag, projected snap, a flick moves one) ---------- */
+function setReels(on){pager.classList.toggle('on',on);$('back').classList.toggle('on',on)}
+let pd=null;
+pager.addEventListener('pointerdown',e=>{if(e.button>0||mode!=='reels')return;kS.stop();
+  pd={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,k0:k,s:[[performance.now(),k]],sc:phone.getBoundingClientRect().height/812};
+  try{pager.setPointerCapture(e.pointerId)}catch(_){}pager.classList.add('drag')});
+pager.addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id)return;
+  if(Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>10)pd.moved=true;
+  let n=FMSSIAB.rbRange(pd.k0-(e.clientY-pd.y)/pd.sc/PG,0,N,1);k=n;render();
+  const now=performance.now();pd.s.push([now,k]);while(pd.s.length>2&&now-pd.s[0][0]>100)pd.s.shift()});
+function pagerUp(e){if(!pd||e.pointerId!==pd.id)return;const d=pd;pd=null;pager.classList.remove('drag');
+  if(e.type==='pointerup'&&!d.moved){k=d.k0;render();const [px,py]=ptOf(e);const ly=els.pz.lift;if(ctaAt('reels',px,py-pageY(0)+ly)&&openCta('reels'))return   // a tap on Learn more (raised ly while the video controls show)
+    if(reelTap(px,py+ly))setPaused(!userPaused,true)}   // a tap on a video reel: pause / play
+  const A=d.s[0],B=d.s[d.s.length-1],v=B[0]-A[0]>0&&performance.now()-B[0]<80?(B[1]-A[1])/((B[0]-A[0])/1000):0;   // pages/s (+ = up, to the next reel)
+  let t=Math.round(k+v*.18);const from=Math.round(d.k0);
+  if(Math.abs(v*PG)>320)t=from+(v>0?1:-1);t=clamp(clamp(t,from-1,from+1),0,N);   // a flick (320px/s) always moves one reel its way
+  step(t,v)}
+pager.addEventListener('pointerup',pagerUp);pager.addEventListener('pointercancel',pagerUp);
+function step(t,v=0){if(userPaused&&vAt(t)!==els.pz.paused)setPaused(false);kS.to(t,{v,w:16,onDone:()=>say(['Porsche','On','Away','Perrier'][t]+' reel')})}
+let wAcc=0,wT=0;
+pager.addEventListener('wheel',e=>{if(mode!=='reels')return;if(e.cancelable)e.preventDefault();
+  const now=performance.now();if(now-wT<480){return}wAcc+=e.deltaY;
+  if(Math.abs(wAcc)>40){const t=clamp(Math.round(k)+(wAcc>0?1:-1),0,N);wAcc=0;wT=now;if(t!==Math.round(k))step(t)}},{passive:false});
+
+/* tap the reel to pause / play (FMSS Caption & Browse's tap to pause): full screen only (inline the demo takes no input), on any video
+   reel at rest (the seed, On, Away, Perrier), anywhere on its video that is not the chrome / back (y < 96), the author + caption +
+   Learn more block (y >= 596) or the action rail (x >= 326 below 486). Leaving the reel (another reel, Feed) plays it again */
+let userPaused=false;
+const vAt=j=>j===0?vid:(els.p[j]&&els.p[j].querySelector('video'))||null;
+const reelTap=(x,y)=>!INL()&&mode==='reels'&&Math.abs(k-Math.round(k))<.01&&!!vAt(Math.round(k))&&y>=96&&y<596&&(x<326||y<486);
+function setPaused(on,tap){if(userPaused===on)return;const v=on?vAt(Math.round(k)):els.pz.paused;if(on){pzJ=Math.round(k);render()}userPaused=on;els.pz.set(on,tap);if(on&&v)v.pause();vidSync();say(on?'Reel paused':'Reel playing')}
+
+/* Back: the pop (Reels slides off right, Feed in from the left at −120), then the clean Feed */
+function back(){
+  if(mode!=='reels')return;kS.stop();k=Math.round(k);mode='pop';setReels(false);b=0;render();
+  bS.to(1,{w:16,onDone:()=>{toFeed();homeTell(true);say('Feed')}});
+}
+$('back').addEventListener('click',back);
+/* the edge swipe back: the shared FMSS gesture (../shared/edge-back, as Profile & Browse), the same back as the arrow / ×.
+   Reels: the finger drives the pop (b). Split Screen (a press above the sheet): it drives the close to Feed (a, the sheet's y).
+   Read in the capture phase so it can take the press from the pager / video once it is a horizontal drag off the left edge */
+let eg=null,edgeFrom=null;
+const EB=FMSSEdgeBack.create({width:375,
+  onMove:p=>{if(edgeFrom==='reels'){bS.stop();b=p;render()}else{aS.stop();a=1-p;iab.setY(lerp(iab.Y2,iab.Y1,p))}},
+  onEnd:done=>{const f=edgeFrom;edgeFrom=null;
+    if(f==='reels'){if(done){toFeed();homeTell(true);say('Feed')}else{b=0;mode='reels';setReels(true);render()}}
+    else if(done){iab.reset();mode='feed';a=c=0;render();homeTell(true);say('Feed')}
+    else{mode='split';vs&&vs.enterSplit();$('splx').classList.toggle('on',iab.state===2);render()}}});
+phone.addEventListener('pointerdown',e=>{eg=null;if(e.button>0||cta||edgeFrom||EB.settling||INL())return;   // full screen only
+  const [x,y]=ptOf(e);if(!EB.zone(x))return;
+  const from=mode==='reels'?'reels':mode==='split'&&iab.state===2&&!iab.busy&&!iab.drag&&y<iab.Y2?'split':null;
+  if(from)eg={id:e.pointerId,x0:e.clientX,y0:e.clientY,s:phone.getBoundingClientRect().width/375,t0:performance.now(),from,on:false}},true);
+phone.addEventListener('pointermove',e=>{if(!eg||e.pointerId!==eg.id)return;
+  const dx=(e.clientX-eg.x0)/eg.s,dy=(e.clientY-eg.y0)/eg.s;
+  if(!eg.on){
+    if(!EB.claims(dx,dy)){if(Math.abs(dy)>6)eg=null;return}   // a vertical drag is the pager's / the video's
+    eg.on=true;edgeFrom=eg.from;
+    if(pd){k=pd.k0;pd=null;pager.classList.remove('drag')}mp=null;
+    try{phone.setPointerCapture(e.pointerId)}catch(_){}
+    if(edgeFrom==='reels'){kS.stop();k=Math.round(k);mode='pop';setReels(false);b=0}
+    else{mode='edgeSplit';vs&&vs.leaveSplit();$('splx').classList.remove('on')}
+    EB.begin(eg.t0)}
+  e.stopPropagation();EB.move(dx)},true);
+function edgeUp(e){if(!eg||e.pointerId!==eg.id)return;const d=eg;eg=null;if(!d.on)return;e.stopPropagation();EB.end((e.clientX-d.x0)/d.s)}
+phone.addEventListener('pointerup',edgeUp,true);phone.addEventListener('pointercancel',edgeUp,true);
+function toFeed(){setPaused(false);aS.stop();kS.stop();bS.stop();mode='feed';a=c=k=b=0;cta=null;phone.classList.remove('cta-open');iab.reset();vs&&vs.leaveSplit();setReels(false);$('splx').classList.remove('on');
+  sheetT=0;sd=0;vid.currentTime=0;render()}
+document.addEventListener('keydown',e=>{if(INL())return;
+  if(e.key==='Escape'){userActed();if(cta){if(iab.state!==1)iab.go(1)}else if(iab.state===3)iab.go(2);else if(mode==='split')closeSplit();else if(mode==='reels')back()}
+  else if(mode==='reels'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();step(clamp(Math.round(k)+(e.key==='ArrowDown'?1:-1),0,N))}});
+
+/* ---------- the video: plays while it is on screen (paused only by the scrubber's drag) ----------
+   the chained reels that are videos (.pgv) play only while their page shows in Reels (|k - j| < 1, so one video moves at a time:
+   the seed stops at k >= .999), and pause with the seed's video everywhere else (hidden, held, off screen, Feed, the pop) */
+let seen=false,visible=false,held=false;
+function vidShould(){
+  if(!visible||document.hidden||(userPaused&&els.pz.paused===vid))return false;
+  if(vs&&(vs.dragging()||(mode==='split'&&vs.paused())))return false;   // a drag, or paused with the controls' pause button
+  if((mode==='reels'||mode==='toReels')&&k>=.999)return false;
+  return true;
+}
+let vT=0;
+const RV=[...phone.querySelectorAll('.pgv video')].map(v=>({v,j:+v.parentNode.id.slice(1)}));
+function rvSync(){RV.forEach(r=>{const sh=visible&&!document.hidden&&mode==='reels'&&Math.abs(k-r.j)<1&&r.v!==els.pz.paused;
+  if(sh&&r.v.paused){const p=r.v.play();p&&p.catch&&p.catch(()=>{})}else if(!sh&&!r.v.paused)r.v.pause()})}
+function vidSync(){rvSync();const sh=vidShould();
+  if(sh&&vid.paused&&!vT){vT=1;const p=vid.play();if(p&&p.then)p.then(()=>{vT=0},()=>{vT=0;armGesture()});else vT=0}
+  else if(!sh&&!vid.paused&&!(vs&&vs.dragging())&&!(mode==='split'))vid.pause()}
+function armGesture(){const f=()=>{removeEventListener('pointerdown',f,true);vidSync()};addEventListener('pointerdown',f,true)}
+vid.addEventListener('canplay',vidSync);addEventListener('pageshow',vidSync);
+addEventListener('demo:host',()=>setVis());addEventListener('embed:hold',()=>{held=true;setVis()});addEventListener('embed:release',()=>{held=false;setVis()});
+new IntersectionObserver(es=>{seen=es[0].isIntersecting;setVis()},{threshold:.35}).observe(frame);
+function setVis(){visible=(seen||demoClock.hosted)&&!held;if(visible){vidSync();sched()}else{vid.pause();rvSync();stopAuto()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){vid.pause();rvSync();stopAuto()}else{vidSync();sched()}});
+
+/* ---------- a11y + proto-state (the host page: js/proto-fs.js desktop, js/case.js phone) ---------- */
+function say(t){$('live').textContent=t}
+let homeS=null;function homeTell(h){if(h===homeS)return;homeS=h;if(parent!==window)parent.postMessage({type:'proto-state',home:h},'*')}
+
+/* ---------- theme toggle + follow the site theme ---------- */
+$('theme').addEventListener('click',()=>{const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem('dbh-theme',n)}catch(_){}});
+(function(){if(new URLSearchParams(location.search).get('theme'))return;const h=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');const sync=()=>{let t=null;try{t=localStorage.getItem('dbh-theme')}catch(_){}if(t!=='dark'&&t!=='light')t=mq.matches?'dark':'light';if(h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)};addEventListener('storage',e=>{if(e.key===null||e.key==='dbh-theme')sync()});mq.addEventListener('change',sync);try{if(parent!==window&&parent.document){const pd=parent.document.documentElement;new MutationObserver(()=>{const t=pd.getAttribute('data-theme');if((t==='dark'||t==='light')&&h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)}).observe(pd,{attributes:true,attributeFilter:['data-theme']})}}catch(_){}})();
+
+/* ---------- the inline demo (case page, ?inline=1, not full screen): autoplay only; full screen moves only on real input ---------- */
+const finger=$('finger');
+let autoOn=false,token=0,stepI=0,inStep=false,broken=false,userDirty=false;
+const wait=(ms,tk)=>new Promise((res,rej)=>{const t0=performance.now();const f=()=>{if(tk!==token)return rej('x');const left=ms-(performance.now()-t0);left<=0?res():setTimeout(f,Math.min(48,left))};f()});
+const easeIO=q=>-(Math.cos(Math.PI*q)-1)/2,easeIn=q=>q*q;
+const frames=(ms,tk,fn)=>new Promise((res,rej)=>{const t0=performance.now();const f=now=>{if(tk!==token)return rej('x');const q=clamp((now-t0)/ms);fn(q);q<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+function fingerAt(x,y){finger.style.translate=`${x.toFixed(2)}px ${y.toFixed(2)}px`}
+function fingerOff(){finger.classList.remove('on','down')}
+async function tap(x,y,tk,fn){fingerAt(x,y);finger.classList.add('on');await wait(320,tk);finger.classList.add('down');await wait(152,tk);fn();finger.classList.remove('down');await wait(120,tk);finger.classList.remove('on');await wait(240,tk)}
+const toClient=(x,y)=>{const r=phone.getBoundingClientRect(),s=r.width/375;return [r.left+x*s,r.top+y*s]};
+async function scrub(tk){   // a real drag on the scrubber's hit strip (synthetic pointer events: the module's own seek path)
+  if(!vs)return;const hit=vs.el.querySelector('.vs-h'),ty=SH-14,f0=Math.max(0,vs.fraction()),x0=12+351*f0,x1=12+351*.24;
+  const ev=(t,x)=>{const [cx,cy]=toClient(x,ty);hit.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true,clientX:cx,clientY:cy,button:0,buttons:t==='pointerup'?0:1}))};
+  fingerAt(x0,ty);finger.classList.add('on');await wait(320,tk);finger.classList.add('down');ev('pointerdown',x0);
+  try{await frames(720,tk,q=>{const x=lerp(x0,x1,easeIO(q));fingerAt(x,ty);ev('pointermove',x)})}catch(e){ev('pointerup',x1);throw e}
+  await wait(96,tk);ev('pointerup',x1);finger.classList.remove('down');await wait(120,tk);finger.classList.remove('on');await wait(240,tk)}
+async function swipeSheet(tk){   // the sheet swiped down from its header: Split Screen → Reels
+  const y0=SH+24;fingerAt(187.5,y0);finger.classList.add('on');await wait(320,tk);finger.classList.add('down');iab.dragStart(0,'fake',1);
+  try{await frames(288,tk,q=>{const d=200*easeIn(q);fingerAt(187.5,y0+d);iab.dragMove(d)})}catch(e){iab.cancelFake();throw e}
+  iab.dragEnd();finger.classList.remove('down');await wait(120,tk);finger.classList.remove('on');await wait(240,tk)}
+async function swipeUp(tk){   // one reel up the chain
+  const k0=Math.round(k),y0=560;fingerAt(187.5,y0);finger.classList.add('on');await wait(320,tk);finger.classList.add('down');kS.stop();
+  try{await frames(200,tk,q=>{const d=96*easeIn(q);fingerAt(187.5,y0-d);k=k0+d/PG;render()})}catch(e){k=k0;render();throw e}
+  finger.classList.remove('down');step(Math.min(N,k0+1),1200/PG);await wait(120,tk);finger.classList.remove('on');await wait(240,tk)}
+const STEPS=[
+  2400,tk=>tap(187.5,404,tk,openSplit),            // Feed: tap the video ad → Split Screen, porsche.com loads in the sheet
+  640,tk=>scrub(tk),                                // drag the scrubber while the controls show: the video seeks, the timestamp follows
+  3200,tk=>swipeSheet(tk),                          // swipe the sheet down → Reels
+  1600,tk=>swipeUp(tk),1600,tk=>swipeUp(tk),1600,tk=>swipeUp(tk),   // Porsche → On → Away → Perrier
+  1600,tk=>tap(23,70,tk,back),                      // Back → Feed
+  1600];
+async function loop(tk){while(tk===token){const s=STEPS[stepI];if(typeof s==='number')await wait(s,tk);else{inStep=true;await s(tk);inStep=false}stepI=(stepI+1)%STEPS.length}}
+const xf=document.createElement('div');xf.className='L xf';xf.setAttribute('aria-hidden','true');phone.appendChild(xf);
+function reset(){toFeed();fingerOff();homeS=null;homeTell(true)}
+function xfade(tk){if(RM.matches||!xf.animate){reset();return Promise.resolve()}
+  return new Promise((res,rej)=>{const an=xf.animate([{opacity:0},{opacity:1}],{duration:120,easing:'ease-in',fill:'forwards'});
+    an.onfinish=()=>{reset();xf.animate([{opacity:1},{opacity:0}],{duration:128,easing:'ease-out'}).onfinish=()=>{tk===token?res():rej('x')};an.cancel()}})}
+const INLP=/[?&]inline=1\b/.test(location.search),INL=()=>INLP&&!document.documentElement.classList.contains('embed-full');
+let wasInl=INL();
+if(INLP)new MutationObserver(()=>{const i=INL();if(i===wasInl)return;wasInl=i;
+  if(!i){stopAuto();reset();stepI=0;broken=userDirty=false;return}   // into full screen: the clean start, no demo
+  if(stepI||userDirty)broken=true;sched()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+function canRun(){return !(/[?&]auto=0\b/.test(location.search))&&!RM.matches&&visible&&!document.hidden&&INL()}
+function startAuto(){if(autoOn||!canRun())return;autoOn=true;const tk=++token;frame.dataset.autoplay='on';
+  const run=()=>loop(tk).catch(()=>{});
+  if(broken||userDirty||mode!=='feed'){broken=userDirty=false;stepI=0;xfade(tk).then(run,()=>{})}else run()}
+function stopAuto(){if(!autoOn)return;autoOn=false;token++;frame.dataset.autoplay='off';fingerOff();if(inStep){inStep=false;broken=true}}
+function sched(){if(!autoOn&&canRun())startAuto()}
+function userActed(){if(INL())return;userDirty=true}
+frame.addEventListener('pointerdown',e=>{if(e.isTrusted)userActed()},{capture:true,passive:true});
+
+/* ---------- real pointer → touch-indicator circle (same as the FMSS prototypes) ---------- */
+const uf=$('ufinger');let uShow=false,uTouch=null;
+const FINE=matchMedia('(hover:hover) and (pointer:fine)'),isFine=e=>e.pointerType!=='touch'&&FINE.matches;
+function ptOf(e){const r=phone.getBoundingClientRect(),s=r.width/375;return [(e.clientX-r.left)/s,(e.clientY-r.top)/s]}
+function uPos(e){const [x,y]=ptOf(e);uf.style.translate=`${x.toFixed(2)}px ${y.toFixed(2)}px`}
+function uOff(){if(!uShow)return;uShow=false;uf.classList.remove('on','down');phone.classList.remove('u-on')}
+phone.addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!isFine(e))uTouch=e.pointerId;uPos(e);uShow=true;uf.classList.add('on','down');phone.classList.add('u-on')},true);
+phone.addEventListener('pointermove',e=>{if(e.isTrusted&&uShow&&(e.pointerId===uTouch||isFine(e)))uPos(e)},true);
+function uUp(e){if(!e.isTrusted)return;uf.classList.remove('down');if(e.pointerId===uTouch){uTouch=null;uOff()}else if(isFine(e))uOff()}
+addEventListener('pointerup',uUp,true);addEventListener('pointercancel',uUp,true);
+phone.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+
+window.__vac={get mode(){return mode},get a(){return a},get c(){return c},get k(){return k},get b(){return b},iab,vs,vid,
+  get cta(){return cta},get edge(){return edgeFrom},openCta,openSplit,closeSplit,back,step,reset,get auto(){return autoOn},get stepI(){return stepI}};
+render();homeTell(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMSS · H-Scroll &amp; Browse — interactive IAB prototype (mock)</title>
+<script src="../shared/demo/demo-clock.js?v=355"></script>   <!-- first: the shared pausable clock (one demo plays at a time, js/case.js) -->
+<script>
+/* theme: same contract as the portfolio (html[data-theme], localStorage 'dbh-theme'); ?theme=dark|light overrides for testing */
+(function(){var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('dbh-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)})();
+/* ?embed=1: framed inside a case-study page; only the device stage shows, the parent page supplies the container. 'proto-doc' on the iframe
+   tells the host this document exists, so a full-screen host (js/proto-fs.js, js/case.js) sets its state before the first paint */
+if(/[?&]embed=1(&|$)/.test(location.search)){document.documentElement.classList.add('embed');['selectstart','dragstart'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},true)});try{var pt=parent.document.documentElement.getAttribute('data-theme');if(pt==='dark'||pt==='light')document.documentElement.setAttribute('data-theme',pt)}catch(_){}try{frameElement&&frameElement.dispatchEvent(new Event('proto-doc'))}catch(_){}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/type.css?v=370"><link rel="stylesheet" href="../../css/theme.css?v=432">
+<link rel="stylesheet" href="../shared/iab/iab.css?v=355"><script src="../../js/squircle.js?v=375"></script><script src="../shared/iab/header.js?v=137"></script><script src="../shared/iab/iab.js?v=479"></script>
+<link rel="stylesheet" href="../shared/tabbar/tabbar.css?v=355"><script src="../shared/tabbar/tabbar.js?v=359"></script>
+<link rel="preload" as="image" href="assets/media-bg.jpg"><link rel="preload" as="image" href="assets/page-desk.webp?v=3">
+<link rel="stylesheet" href="../shared/device/device.css?v=499"><link rel="stylesheet" href="../shared/statusbar/statusbar.css?v=359"><link rel="stylesheet" href="../shared/feed/feed.css?v=359">
+<style>
+:root{--sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--faint:#9a9a9a;--page:#ededed;--frame:#f4f4f4;--line:#e6e6e6;--ink:#171717;--mute:#6b6b6b;--ease:cubic-bezier(.2,.7,.2,1)}
+html[data-theme=dark]{--page:#111;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a6a6a6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:400 16px/24px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:background-color .4s var(--ease),color .4s var(--ease)}
+.wrap{max-width:1440px;margin:0 auto;padding:48px 48px 96px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px}
+header.top h1{font-size:20px;line-height:24px;font-weight:600;margin:0;letter-spacing:-.01em}
+header.top p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:20px}
+.theme{appearance:none;border:1px solid var(--line);background:var(--frame);color:var(--ink);font:inherit;font-size:14px;line-height:16px;padding:8px 16px;border-radius:999px;cursor:pointer}
+
+/* container: same proportions as the case-study .media.mframe (3840/2052 desktop, 4:5 on phones) */
+.mframe{position:relative;width:100%;aspect-ratio:3840/2052;background:var(--frame);border:1px solid var(--line);overflow:hidden;contain:layout paint;transition:background-color .4s var(--ease),border-color .4s var(--ease);-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){.wrap{padding:24px 16px 64px}header.top{margin-bottom:24px}.mframe{aspect-ratio:4/5}}
+.stage{position:absolute;left:50%;top:50%;width:375px;height:812px;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--s,.8))}
+.below{max-width:640px;color:var(--mute);font-size:14px;line-height:24px;margin-top:32px}
+
+/* ---------- phone (Figma "Screen" 375×812; px = Figma px) ---------- */
+.phone{position:absolute;inset:0;border-radius:40px;overflow:hidden;background:#fff;isolation:isolate;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+/* bezel: 8px OUTSIDE the screen; Figma 60% corner smoothing via squircle() clip-paths (border-radius = no-JS fallback) */
+.bezel{position:absolute;inset:-8px;filter:drop-shadow(40px 0 20px rgba(0,0,0,.2));pointer-events:none}
+/* device frame colour follows the site theme: near-black (--c-strong #111) in light, #868686 grey in dark: the shared --bezel token (preview/shared/device/device.css) */
+.bezel-fill{position:absolute;inset:0;background:var(--bezel);border-radius:48px;transition:background-color .4s var(--ease)}
+.abs{position:absolute;display:block}
+img.abs{pointer-events:none;-webkit-user-drag:none}
+.btn{appearance:none;border:0;padding:0;margin:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* feed (Figma fmss_26) */
+.feedbg{left:0;top:96px;width:375px;height:9px;background:#C9CCD1}
+.post{left:0;top:105px;width:375px;height:641px}
+.navbar{left:0;top:44px;width:375px;height:52px}
+.tabbar{left:0;top:733px;width:375px;height:79px}
+.tile{z-index:12;display:none}
+.tile.on{display:block}
+.cta{left:0;top:592px;width:375px;height:74px;z-index:12;display:none}
+.cta.on{display:block}
+
+/* split screen media (Figma fmss_27–30): blurred still frame (backdrop blur 20 + rgba(0,0,0,.4), baked) */
+.mbg{left:0;top:0;width:375px;height:812px;opacity:0;pointer-events:none;will-change:opacity}
+/* product cards = Figma "Media H-Scroll" items; one element per product morphs from its feed tile to its carousel slot */
+.card{left:0;top:0;overflow:hidden;z-index:5;will-change:left,top,width,height,opacity;background:#F0F2F5;transform:translateZ(0)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.card i{position:absolute;inset:0;border:1.2px solid rgba(0,0,0,.1);pointer-events:none}
+.dots{left:162px;top:363px;width:52px;height:24px;z-index:8;pointer-events:none;opacity:0}
+.dots img{position:absolute;inset:0;width:52px;height:24px;opacity:0;transition:opacity .2s var(--ease)}
+.dots img.on{opacity:1}
+.mnav{left:0;top:0;width:375px;height:163px;z-index:9;opacity:0;pointer-events:none}
+.hs{left:0;top:0;width:375px;height:407px;z-index:10;display:none;touch-action:pan-y;cursor:grab}
+.hs.on{display:block}
+.hs.drag{cursor:grabbing}
+.overlay{left:0;top:0;width:375px;height:812px;background:rgba(0,0,0,.4);opacity:0;z-index:15;pointer-events:none}
+
+/* captured artifox.com page (Figma fmss_31–35 "Webpage" layer at full height, 375 css px wide @3x; product pages = Figma top + the real theartifox.com page continued below it, ~3 visible heights (max scroll ~2x the 625px full-screen view): Desk 1950, Side 1815, Lighting 1881, Seating 1980; Best Sellers 2032);
+   scrolls inside the IAB page viewport via the `translate` property (opacity is animated by the page load) */
+.web{height:1950px}
+/* the shared FMSS status bar (../shared/statusbar): white glyphs over the feed's media; the dark one rides a white band (the feed's status area) */
+.status-l{z-index:11}
+.status-d{left:0;top:0;width:375px;height:44px;background:#fff;z-index:30;opacity:0;pointer-events:none}
+.home{left:121px;top:798px;width:134px;height:5px;border-radius:2.5px;background:#000;z-index:45;pointer-events:none}
+.finger,.ufinger{left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:60;pointer-events:none;opacity:0;background:rgba(140,140,140,.35);box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 10px rgba(0,0,0,.35);transition:opacity .25s var(--ease),scale .18s var(--ease)}
+.finger.on,.ufinger.on{opacity:.9}
+.finger.down,.ufinger.down{scale:.85}
+.ufinger{z-index:61;transition:opacity .15s var(--ease),scale .12s var(--ease)}
+.phone.u-on .finger{opacity:0!important}
+.xf{left:0;top:0;width:100%;height:100%;z-index:95;pointer-events:none;opacity:0;background:#fff}   /* resume crossfade cover */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.finger{display:none}*{transition-duration:0s!important}.ufinger.down{scale:1}}
+html.embed,html.embed body{height:100%;overflow:hidden;background:var(--frame)}
+/* embedded it is an app mock, never a document: no text/element selection anywhere in it (a drag that runs off the device would
+   otherwise select the transparent area below it, which Safari paints as a full-width highlight band over the full-screen backdrop) */
+html.embed{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.embed .wrap{max-width:none;padding:0}
+html.embed header.top,html.embed .below{display:none}
+html.embed .mframe{aspect-ratio:auto;height:100vh;border:0}
+/* phone full screen (projects/fmss.html lifts this iframe over the page layer, js/case.js): no frame fill, the device alone, centred; no native panning */
+html.embed-full,html.embed-full body,html.embed-full .mframe{background:transparent;touch-action:none;overscroll-behavior:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>H-Scroll &amp; Browse</h1>
+      <p>FMSS · interactive in-app browser (IAB) prototype — standalone mock</p>
+    </div>
+    <button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+  </header>
+
+  <div class="mframe" id="frame" role="region" aria-roledescription="interactive prototype" aria-label="H-Scroll &amp; Browse prototype: a Facebook collection ad that opens a split screen with a swipeable product carousel above the in-app browser (IAB)">
+    <div class="stage" id="stage">
+      <div class="bezel" aria-hidden="true"><div class="bezel-fill" id="bezelFill"></div></div>
+      <div class="phone" id="phone">
+        <!-- feed -->
+        <div class="abs feedbg"></div>
+        <img class="abs post" src="assets/ad-post.svg?v=359" alt="Artifox, Sponsored: A solid hardwood Bench designed to work as a coffee table, media console, or entryway. artifox.com, 5 Ways to Refresh Your Home Office, Learn more"><i class="fd-ic fd-bd" style="left:112px;top:123px"></i><i class="fd-ic fd-gl" style="left:137px;top:142px"></i>   <!-- the header icons, ../shared/feed (Figma 3x), over the vector post -->
+        <img class="abs navbar" src="assets/navbar-feed.svg" alt="">
+        <div class="abs tabbar" id="tabbar"></div><script>FMSSTabBar.mount(document.getElementById('tabbar'))</script>   <!-- the shared FMSS tab bar (../shared/tabbar), light -->
+        <!-- split screen media -->
+        <img class="abs mbg" id="mbg" src="assets/media-bg.jpg" alt="">
+        <div class="abs card" data-i="0"><img src="assets/p-desk.webp" alt="Artifox Desk, walnut"><i></i></div>
+        <div class="abs card" data-i="1"><img src="assets/p-side.webp" alt="Artifox Side table, walnut"><i></i></div>
+        <div class="abs card" data-i="2"><img src="assets/p-lamp.webp" alt="Artifox table lamp"><i></i></div>
+        <div class="abs card" data-i="3"><img src="assets/p-chair.webp" alt="Form armchair, green"><i></i></div>
+        <div class="abs dots" id="dots" aria-hidden="true"><img class="on" src="assets/dots-1.svg" alt=""><img src="assets/dots-2.svg" alt=""><img src="assets/dots-3.svg" alt=""><img src="assets/dots-4.svg" alt=""></div>
+        <img class="abs mnav" id="mnav" src="assets/media-navbar.svg?v=359" alt="">
+        <i class="abs sb status-l" aria-hidden="true"></i>
+        <div class="abs hs" id="hs" aria-hidden="true"></div>
+        <button class="abs btn tile" data-i="0" type="button" style="left:0;top:217px;width:256px;height:375px" aria-label="Desk: open the split screen"></button>
+        <button class="abs btn tile" data-i="1" type="button" style="left:261px;top:217px;width:114px;height:122px" aria-label="Side table: open the split screen"></button>
+        <button class="abs btn tile" data-i="2" type="button" style="left:261px;top:343.5px;width:114px;height:122px" aria-label="Lamp: open the split screen"></button>
+        <button class="abs btn tile" data-i="3" type="button" style="left:261px;top:470px;width:114px;height:122px" aria-label="Chair: open the split screen"></button>
+        <button class="abs btn cta" id="cta" type="button" aria-label="Learn more: open artifox.com in the in-app browser (IAB) full screen"></button>
+        <div class="abs overlay" id="overlay"></div>
+
+        <div class="abs status-d" id="statusD" aria-hidden="true"><i class="sb sb-dark"></i></div>
+        <div class="abs home"></div>
+        <div class="abs finger" id="finger" aria-hidden="true"></div>
+        <div class="abs ufinger" id="ufinger" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+  <p class="below">Tap any product in the collection ad to open the split screen: the photo lifts into a swipeable carousel above the in-app browser (IAB). Swipe, drag or two-finger scroll the carousel — each product snaps into place and the page below follows. Drag the browser up for full screen and down to return or dismiss. Learn more opens the store full screen, where it stays put: scroll the page, and X or Escape closes.</p>
+  <div style="height:120vh" aria-hidden="true"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const frame=$('frame'),stage=$('stage'),phone=$('phone'),hs=$('hs');
+const Y1=812,Y2=407,Y3=44;                       // sheet top: closed / split / full (Figma px)
+const N=4,PITCH=363;                             // products; px of finger travel per card (351 + 12 gap)
+const PAGES=['desk','side','lighting','seating'];
+const NAMES=['Desk','Side tables','Lighting','Seating'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const NOAUTO=new URLSearchParams(location.search).has('noauto');   // test hook: static page without the idle demo
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- fit phone to container (8-based padding) ---------- */
+function fit(){
+  const r=frame.getBoundingClientRect();
+  const pad=r.width<=640?24:40,fs=document.documentElement.classList.contains('embed-full');   // full screen: the parent sets the vertical margins, 16px each side here; width 511 = 391 bezel + 70 shadow room each side (drop-shadow 40px right + 20px blur), so it is never cut
+  const s=fs?Math.min(r.height/(812+16),r.width/531):Math.min((r.height-pad*2)/(812+16),(r.width-pad*2)/(375+16+40));
+  stage.style.setProperty('--s',s.toFixed(4));
+}
+new ResizeObserver(fit).observe(frame);fit();
+
+/* ---------- Figma corner smoothing 60% (port of figma-squircle) ---------- */
+function squircle(w,h,R,sm){
+  const rad=x=>x*Math.PI/180,budget=Math.min(w,h)/2;R=Math.min(R,budget);
+  let p=(1+sm)*R;const arcM=90*(1-sm),arc=Math.sin(rad(arcM/2))*R*Math.SQRT2,al=(90-arcM)/2,p34=R*Math.tan(rad(al/2)),be=45*sm;
+  const c=p34*Math.cos(rad(be)),d=c*Math.tan(rad(be));let b=(p-arc-c-d)/3,a=2*b;
+  if(p>budget){const m=budget-d-arc-c,minA=m/6;b=Math.min(b,m-minA);a=m-b;p=budget}
+  const f=n=>+n.toFixed(3),A=f(a),AB=f(a+b),ABC=f(a+b+c),BC=f(b+c),C=f(c),D=f(d),S=f(arc),r=f(R);
+  return `M${f(w-p)} 0c${A} 0 ${AB} 0 ${ABC} ${D}a${r} ${r} 0 0 1 ${S} ${S}c${D} ${C} ${D} ${BC} ${D} ${ABC}`+
+    `L${w} ${f(h-p)}c0 ${A} 0 ${AB} ${-D} ${ABC}a${r} ${r} 0 0 1 ${-S} ${S}c${-C} ${D} ${-BC} ${D} ${-ABC} ${D}`+
+    `L${f(p)} ${h}c${-A} 0 ${-AB} 0 ${-ABC} ${-D}a${r} ${r} 0 0 1 ${-S} ${-S}c${-D} ${-C} ${-D} ${-BC} ${-D} ${-ABC}`+
+    `L0 ${f(p)}c0 ${-A} 0 ${-AB} ${D} ${-ABC}a${r} ${r} 0 0 1 ${S} ${-S}c${C} ${-D} ${BC} ${-D} ${ABC} ${-D}Z`;
+}
+if(CSS.supports('clip-path','path("M0 0H1V1Z")')){
+  phone.style.clipPath=`path('${squircle(375,812,40,.6)}')`;
+  $('bezelFill').style.clipPath=`path('${squircle(391,828,48,.6)}')`;
+}
+
+/* ---------- geometry ---------- */
+const cards=[...document.querySelectorAll('.card')];
+const FEED=[[0,217,256,375],[261,217,114,122],[261,343.5,114,122],[261,470,114,122]];   // Figma collection tiles (x,y,w,h)
+/* carousel slot of every card for a fractional index p: active 351² r16 at x12, others 210² at .4, 12px gaps, centred in the 351px row at y44 */
+function slots(p){
+  const w=[],o=[];for(let j=0;j<N;j++){const d=clamp(Math.abs(j-p));w[j]=lerp(351,210,d);o[j]=lerp(1,.4,d)}
+  const i=clamp(Math.floor(p),0,N-2),f=p-i,L=[];
+  L[i]=12-f*(w[i]+12);
+  for(let j=i+1;j<N;j++)L[j]=L[j-1]+w[j-1]+12;
+  for(let j=i-1;j>=0;j--)L[j]=L[j+1]-12-w[j];
+  return w.map((wj,j)=>[L[j],44+(351-wj)/2,wj,wj,o[j]]);
+}
+
+/* ---------- state: carousel index p, mode ('hs' collection → split, 'cta' Learn more → full); the sheet top y lives in the shared IAB ---------- */
+let p=0,mode='hs',pageIdx=-1,pageKey='';
+const WEB_H={desk:1950,side:1815,lighting:1881,seating:1980,bestsellers:2032};   // css px height of each captured page
+function setPage(key){
+  if(key===pageKey)return false;pageKey=key;
+  $('web').src=`assets/page-${key}.webp?v=3`;$('web').style.height=WEB_H[key]+'px';
+  $('web').alt=key==='bestsellers'?'artifox.com Best Sellers: Desk, Side, Table and Bench in walnut with prices':`artifox.com ${key} page`;
+  return true;
+}
+/* ---------- in-app browser (IAB): the shared FMSS foundation (../shared/iab), configured for H-Scroll. The product carousel (split)
+   takes the half sheet; Learn more ('cta') goes closed ↔ full only (entry 'cta': no drag), with the full header held and the feed dimmed. ---------- */
+const morph=y=>mode==='hs'?clamp((Y1-y)/(Y1-Y2)):0;   // feed → split morph, tied to the sheet
+const loadLog=[];                                  // load starts, read by the tests
+/* proto-state, to the host page (js/proto-fs.js desktop, js/case.js phone): postMessage {type:'proto-state',home} on each change;
+   home = the first screen at rest (false as a move off it starts, true once the IAB's close spring is at rest: onSettled(1)) */
+let homeS=null;function homeTell(h){if(h===homeS)return;homeS=h;if(parent!==window)parent.postMessage({type:'proto-state',home:h},'*')}
+const iab=FMSSIAB.create({
+  host:phone,y2:Y2,label:'In-app browser (IAB): artifox.com',xLabel:'Close',
+  url:'artifox.com',headers:{full:'assets/iab-header-full.svg?v=2'},   // half sheet header: the shared one (../shared/iab header())
+  shift:'hk',halfZ:.9,
+  web:'<img class="web" id="web" src="assets/page-desk.webp?v=3" alt="artifox.com product page">',webH:()=>WEB_H[pageKey]||768,visH:625,
+  fullness:y=>mode==='hs'?clamp((Y2-y)/(Y2-Y3)):clamp((Y1-y)/(Y1-Y3)),
+  hold:()=>mode==='cta',
+  xOn:s=>s!==1,
+  capOpacity:(sd,y)=>mode==='cta'?1:Math.max(1-morph(y),sd),   // the white feed's status area stays white until the split morph darkens it
+  onRender({y,p:pf,sd}){
+    const m=morph(y);
+    $('mbg').style.opacity=m.toFixed(3);$('mnav').style.opacity=m.toFixed(3);$('dots').style.opacity=m.toFixed(3);
+    $('overlay').style.opacity=(mode==='cta'?pf:0).toFixed(3);
+    const S=slots(p);
+    cards.forEach((c,j)=>{
+      const F=FEED[j],s=S[j],k=m;
+      const x=lerp(F[0],s[0],k),yy=lerp(F[1],s[1],k),w=lerp(F[2],s[2],k),h=lerp(F[3],s[3],k);
+      c.style.left=x.toFixed(2)+'px';c.style.top=yy.toFixed(2)+'px';c.style.width=w.toFixed(2)+'px';c.style.height=h.toFixed(2)+'px';
+      c.style.borderRadius=(16*k).toFixed(2)+'px';c.style.opacity=lerp(1,s[4],k).toFixed(3);
+      c.style.zIndex=k>0?String(8-Math.min(3,Math.round(Math.abs(j-p)))):'5';
+      c.lastChild.style.opacity=(1-k).toFixed(3);
+    });
+    $('statusD').style.opacity=(mode==='cta'?1:Math.max(1-m,sd)).toFixed(3);
+    const idx=clamp(Math.round(p),0,N-1);
+    if(idx!==pageIdx){pageIdx=idx;[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===idx))}
+  },
+  onState(s){
+    hs.classList.toggle('on',s===2&&mode==='hs');
+    document.querySelectorAll('.tile').forEach(t=>{t.classList.toggle('on',s===1)});
+    $('cta').classList.toggle('on',s===1);
+    $('live').textContent=s===1?'Back to feed':mode==='cta'?'artifox.com open full screen':s===2?`Split screen: ${NAMES[clamp(Math.round(p),0,N-1)]}, ${clamp(Math.round(p),0,N-1)+1} of ${N}`:'In-app browser full screen';
+  },
+  onOpen(){homeTell(false);pageIdx=-1;pageKey='';setPage(mode==='cta'?'bestsellers':PAGES[clamp(Math.round(p),0,N-1)])},   // fresh open: that product's page (or Best Sellers)
+  onLoad:why=>loadLog.push({why,page:pageKey,t:performance.now()}),
+  onClosed(){mode='hs';render()},
+  onSettled:s=>{if(s===1)homeTell(true)},
+  onPress:()=>userActed(),
+  onX:()=>{close();document.querySelector('.tile').focus({preventScroll:true})},
+  wheelTo:(e,d,apply)=>wheelTo(e,d,apply),wd:e=>wd(e)
+});
+const sheet=iab.sheet,go=iab.go,render=iab.render,setState=iab.setState;
+const pSpring=FMSSIAB.makeSpring(()=>p,v=>{p=v;render()});
+function openAt(i){if(iab.state!==1)return;pSpring.stop();mode='hs';p=i;pageIdx=-1;render();go(2,{w:16,why:'product'})}
+function openCta(){if(iab.state!==1)return;mode='cta';go(3,{w:16,why:'learn-more',entry:'cta'})}   // a CTA open: no drag on the full screen sheet
+const close=()=>go(1);
+/* every carousel settle (swipe, drag, trackpad, arrow keys, autoplay) lands here: a different product loads its page; snapping back to the same one does not */
+function snapTo(i,v=0){i=clamp(Math.round(i),0,N-1);if(iab.state===2&&mode==='hs'&&setPage(PAGES[i]))iab.load('swipe');pSpring.to(i,{v,w:16,onDone:()=>{if(iab.state===2)setState(2)}})}
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>openAt(+t.dataset.i)));
+$('cta').addEventListener('click',openCta);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&iab.state!==1){userActed();close()}
+  if(iab.state===2&&mode==='hs'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&frame.contains(document.activeElement)){userActed();snapTo(Math.round(p)+(e.key==='ArrowRight'?1:-1))}
+});
+
+/* ---------- carousel h-scroll: pointer (touch / mouse drag) 1:1 + velocity snap; trackpad deltaX + idle snap ---------- */
+let hd=null;
+function scaleNow(){return phone.getBoundingClientRect().height/812}
+const rubberP=v=>FMSSIAB.rbRange(v,0,N-1,1);
+function hsStart(x,yv,id,scale){pSpring.stop();hd={id,x0:x,y0:yv,p0:p,from:Math.round(p),scale,dir:0,samples:[[performance.now(),x]]}}
+function hsMove(x,yv){
+  if(!hd)return false;
+  const dx=(x-hd.x0)/hd.scale,dy=(yv-hd.y0)/hd.scale;
+  if(!hd.dir){if(Math.hypot(dx,dy)<6)return false;hd.dir=Math.abs(dx)>=Math.abs(dy)?1:2;if(hd.dir===1){hs.classList.add('drag');if(hd.id!=='fake')userActed()}}
+  if(hd.dir!==1)return false;
+  p=rubberP(hd.p0-dx/PITCH);render();
+  const now=performance.now();hd.samples.push([now,x]);
+  while(hd.samples.length>2&&now-hd.samples[0][0]>100)hd.samples.shift();
+  return true;
+}
+function hsEnd(){
+  if(!hd)return;const d=hd;hd=null;hs.classList.remove('drag');
+  if(d.dir!==1){snapTo(d.from);return}
+  const s=d.samples,a=s[0],b=s[s.length-1],dt=(b[0]-a[0])/1000;
+  const vpx=dt>0&&performance.now()-b[0]<80?(b[1]-a[1])/d.scale/dt:0;   // + = finger moving right
+  let target=Math.round(p);
+  if(Math.abs(vpx)>320)target=d.from+(vpx<0?1:-1);
+  target=clamp(target,d.from-1,d.from+1);
+  snapTo(target,-vpx/PITCH);
+}
+hs.addEventListener('pointerdown',e=>{if(e.button!==0||iab.state!==2)return;if(isFine(e))userActed();try{hs.setPointerCapture(e.pointerId)}catch(_){}hsStart(e.clientX,e.clientY,e.pointerId,scaleNow())});
+hs.addEventListener('pointermove',e=>{if(hd&&e.pointerId===hd.id)hsMove(e.clientX,e.clientY)});
+hs.addEventListener('pointerup',e=>{if(hd&&e.pointerId===hd.id)hsEnd()});
+hs.addEventListener('pointercancel',e=>{if(hd&&e.pointerId===hd.id)hsEnd()});
+let wT=0,wFrom=0,wOn=false;
+hs.addEventListener('wheel',e=>{
+  if(iab.state!==2)return;
+  const dx=e.deltaMode===1?e.deltaX*16:e.deltaX,dy=e.deltaMode===1?e.deltaY*16:e.deltaY;
+  if(Math.abs(dx)<=Math.abs(dy))return;            // vertical wheel scrolls the page as usual
+  wheelTo(e,dx,d=>{
+    const n=rubberP(clamp(p+d/PITCH,-.4,N-.6));if(Math.abs(n-p)<1e-4)return false;
+    if(!wOn){wOn=true;wFrom=Math.round(p);pSpring.stop()}
+    p=n;render();
+    clearTimeout(wT);wT=setTimeout(()=>{wOn=false;let t=Math.round(p);if(Math.abs(p-wFrom)>.12)t=wFrom+(p>wFrom?1:-1);snapTo(clamp(t,wFrom-1,wFrom+1))},120);
+    return true});
+},{passive:false});
+
+/* ---------- theme toggle ---------- */
+$('theme').addEventListener('click',()=>{const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem('dbh-theme',n)}catch(_){}});
+/* follow the site's theme when it changes elsewhere (another tab / a same-origin parent page writes 'dbh-theme'), and the OS scheme when nothing is saved */
+(function(){if(new URLSearchParams(location.search).get('theme'))return;const h=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');const sync=()=>{let t=null;try{t=localStorage.getItem('dbh-theme')}catch(_){}if(t!=='dark'&&t!=='light')t=mq.matches?'dark':'light';if(h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)};addEventListener('storage',e=>{if(e.key===null||e.key==='dbh-theme')sync()});mq.addEventListener('change',sync);try{if(parent!==window&&parent.document){const pd=parent.document.documentElement;new MutationObserver(()=>{const t=pd.getAttribute('data-theme');if((t==='dark'||t==='light')&&h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)}).observe(pd,{attributes:true,attributeFilter:['data-theme']})}}catch(_){}})();
+
+/* ---------- idle autoplay with fake-touch indicator ----------
+   TAP = press in place (product tile, X, Learn more). DRAG only where dragging is the real gesture:
+   swiping the carousel (indicator travels with the card) and the IAB handle (indicator rides the sheet edge). */
+const finger=$('finger');
+const HX=187.5,HO=10;
+const glog=[];
+let autoOn=false,token=0,visible=false,interacted=false,loops=0;
+const sleep=(ms,tk)=>new Promise((res,rej)=>setTimeout(()=>tk===token?res():rej('x'),ms));
+const easeIO=k=>-(Math.cos(Math.PI*k)-1)/2;
+function fingerAt(x,fy){finger.style.translate=`${x}px ${fy}px`;finger.dataset.x=x.toFixed(2);finger.dataset.y=fy.toFixed(2)}
+function frames(ms,tk,fn){const t0=performance.now();return new Promise((res,rej)=>{const f=now=>{if(tk!==token)return rej('x');const k=clamp((now-t0)/ms);fn(k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+async function tap(target,x,fy,tk,fn){
+  glog.push({kind:'tap',target,x,y:fy});
+  fingerAt(x,fy);finger.dataset.g='tap';finger.classList.add('on');await sleep(320,tk);
+  finger.classList.add('down');await sleep(160,tk);
+  finger.classList.remove('down');fn();await sleep(120,tk);
+  finger.classList.remove('on');await sleep(280,tk);delete finger.dataset.g;
+}
+async function swipe(dir,tk){                       // dir +1 = next card (finger moves left)
+  const fy=212,x0=dir>0?296:80,x1=dir>0?80:296,from=Math.round(p);
+  glog.push({kind:'swipe',target:'carousel',from,to:from+dir});
+  fingerAt(x0,fy);finger.dataset.g='swipe';finger.classList.add('on');await sleep(320,tk);
+  finger.classList.add('down');await sleep(140,tk);
+  hsStart(x0,fy,'fake',1);
+  gUndo=()=>{const d=hd;if(!d||d.id!=='fake')return;hd=null;hs.classList.remove('drag');pSpring.to(d.from,{w:16})};   // a real press: back to the step start
+  await frames(440,tk,k=>{const x=lerp(x0,x1,easeIO(k));hsMove(x,fy);fingerAt(x,fy)});
+  gUndo=null;hd.samples=[[performance.now()-60,x1-(x1-x0)*.25],[performance.now(),x1]];   // release with a calm forward velocity
+  hsEnd();finger.classList.remove('down');await sleep(120,tk);
+  finger.classList.remove('on');await sleep(280,tk);delete finger.dataset.g;
+}
+async function handleDrag(target,toTop,ms,tk){
+  const from=iab.y,fy0=from+HO;glog.push({kind:'drag',target,from,to:toTop});
+  fingerAt(HX,fy0);finger.dataset.g='drag';finger.classList.add('on');await sleep(320,tk);
+  finger.classList.add('down');await sleep(140,tk);
+  iab.dragStart(fy0,'fake',1);
+  gUndo=()=>iab.cancelFake();
+  await frames(ms,tk,k=>{iab.dragMove(lerp(fy0,toTop+HO,easeIO(k)));fingerAt(HX,iab.y+HO)});
+  gUndo=null;iab.dragEnd();finger.classList.remove('down');
+  await frames(140,tk,()=>fingerAt(HX,iab.y+HO));finger.classList.remove('on');
+  await frames(300,tk,()=>fingerAt(HX,iab.y+HO));delete finger.dataset.g;
+}
+/* the demo as steps: a number is a wait (a hover may hold during it), a function is one gesture (always finishes under a hover) */
+const STEPS=[
+  1100,tk=>tap('tile-desk',128,404,tk,()=>openAt(0)),          // tap the hero photo → split screen
+  1500,tk=>swipe(1,tk),1100,tk=>swipe(1,tk),1100,tk=>swipe(1,tk),1100,   // swipe through side · lighting · seating
+  200,tk=>handleDrag('handle-up',Y3,620,tk),                     // drag the IAB up → full screen
+  1600,tk=>handleDrag('handle-down',Y2,580,tk),                  // drag down → back to split
+  1000,tk=>swipe(-1,tk),1000,                                    // swipe back one card
+  tk=>tap('x',347,68,tk,()=>close()),                            // X → feed
+  1400,tk=>tap('learn-more',317,629,tk,()=>openCta()),           // Learn more → artifox.com full screen
+  2000,tk=>tap('x',347,68,tk,()=>close()),
+  800,()=>{loops++}];
+function fingerOff(){finger.classList.remove('on','down');delete finger.dataset.g}
+const realBusy=()=>!!(iab.drag&&iab.drag.id!=='fake')||!!(hd&&hd.id!=='fake')||!!iab.sc||wOn;
+function reset(){                                   // the clean start, instantly (under the crossfade cover)
+  pSpring.stop();hd=null;hs.classList.remove('drag');clearTimeout(wT);wOn=false;
+  mode='hs';p=0;pageIdx=-1;iab.reset();fingerOff();homeS=null;homeTell(true);   // always told: the host's cue that this is the clean start
+}
+/* ---------- when the demo runs (v101) ----------
+   The demo autoplays ONLY inline on the case page (?inline=1, not lifted full screen), while visible. Full screen (html.embed-full,
+   desktop js/proto-fs.js or phone js/case.js) never autoplays: entering it stops the demo and lands on the clean start, and the
+   prototype then moves only on real input, however long it sits idle. Back inline, the demo runs again from a clean start. */
+const FINE=matchMedia('(hover:hover) and (pointer:fine)');
+const isFine=e=>e.pointerType!=='touch'&&FINE.matches;
+let lastInput=0,hov=false,hovT=0,stepI=0,inStep=false,broken=false,userDirty=false,gUndo=null,pageScrollT=0,fwdT=0;
+const wait=(ms,tk)=>new Promise((res,rej)=>{const t0=performance.now();const f=()=>{if(tk!==token)return rej('x');const left=ms-(performance.now()-t0);left<=0?res():setTimeout(f,Math.min(50,left))};f()});
+async function loop(tk){
+  while(tk===token){
+    const s=STEPS[stepI];
+    if(typeof s==='number')await wait(s,tk);
+    else{inStep=true;await s(tk);inStep=false}
+    stepI=(stepI+1)%STEPS.length;
+  }
+}
+const xf=document.createElement('div');xf.className='abs xf';xf.setAttribute('aria-hidden','true');phone.appendChild(xf);
+function xfade(tk){                                 // ≈250ms: fade to the screen colour, reset underneath, fade back in
+  if(RM.matches||!xf.animate){reset();return Promise.resolve()}
+  return new Promise((res,rej)=>{const a=xf.animate([{opacity:0},{opacity:1}],{duration:120,easing:'ease-in',fill:'forwards'});
+    a.onfinish=()=>{reset();xf.animate([{opacity:1},{opacity:0}],{duration:130,easing:'ease-out'}).onfinish=()=>{tk===token?res():rej('x')};a.cancel()}})
+}
+/* inline on a case page (?inline=1, the page puts a click target over the frame that opens it full screen): autoplay only, no input
+   model at all; once the page lifts it full screen (html.embed-full) the input model below applies and the demo never runs */
+const INLP=/[?&]inline=1\b/.test(location.search),INL=()=>INLP&&!document.documentElement.classList.contains('embed-full');
+let wasInl=INL();
+if(INLP)new MutationObserver(()=>{const i=INL();if(i===wasInl)return;wasInl=i;
+  if(!i){stopAuto();reset();stepI=0;broken=userDirty=false;lastInput=0;hov=false;return}   // into full screen: the clean start, no demo
+  if(stepI||userDirty)broken=true;sched()})
+  .observe(document.documentElement,{attributes:true,attributeFilter:['class']});   // back inline: the demo runs again from a clean start
+const HOSTED_=false;
+function canRun(){return !HOSTED_&&!(NOAUTO)&&!RM.matches&&visible&&!document.hidden&&INL()}
+function startAuto(){
+  if(autoOn||!canRun())return;
+  autoOn=true;const tk=++token;frame.dataset.autoplay='on';
+  const run=()=>loop(tk).catch(()=>{});
+  if(broken||userDirty){broken=userDirty=false;stepI=0;xfade(tk).then(run,()=>{})}else run();
+}
+function stopAuto(){
+  if(!autoOn)return;autoOn=false;token++;frame.dataset.autoplay='off';fingerOff();
+  if(inStep){inStep=false;broken=true}
+  if(gUndo){const u=gUndo;gUndo=null;u()}
+}
+function sched(){if(!autoOn&&canRun())startAuto()}
+function userActed(){
+  if(INL())return;
+  lastInput=performance.now();interacted=true;userDirty=true;
+}
+function hovOn(){if(hov||INL())return;hov=true;hovT=performance.now();}
+function hovOff(){if(!hov)return;hov=false;}
+const inPhone=e=>{const r=phone.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
+/* phone-only input: a fine press acts at once; a touch only once it ends as a tap or a drag inside the mock (a touch the browser
+   turns into a page scroll is cancelled and never counts) */
+frame.addEventListener('pointerdown',e=>{if(!e.isTrusted||!inPhone(e))return;if(isFine(e))hovOn();userActed()},{capture:true,passive:true});
+frame.addEventListener('keydown',e=>{if(e.isTrusted)userActed()},{capture:true,passive:true});
+frame.addEventListener('focusin',e=>{if(e.isTrusted&&frame.matches(':focus-visible, :focus-within'))userActed()});
+/* fine cursor on the phone: hover starts with real movement (not the synthetic enter/move of the page scrolling under a still cursor) */
+phone.addEventListener('pointermove',e=>{if(!e.isTrusted||!isFine(e))return;if(!hov&&(e.movementX||e.movementY)&&performance.now()-pageScrollT>300)hovOn()});
+phone.addEventListener('pointerleave',e=>{if(isFine(e)&&!realBusy())hovOff()});
+/* the page around the frame: its own scrolling (not ours) blocks the mock from taking the wheel for 500ms */
+try{top.addEventListener('scroll',()=>{if(performance.now()-fwdT>150)pageScrollT=performance.now()},{capture:true,passive:true})}catch(_){}
+/* wheel: the mock takes it only once engaged (stopped by real input, or the cursor has rested on the phone ≥300ms), never while the
+   demo drives. A wheel the mock cannot use (at its scroll ends) goes to the page: natively when it starts there, forwarded when a
+   gesture the mock was consuming runs into the end. */
+let wSeqT=0,wMode='';
+function wheelOK(){const now=performance.now();if(autoOn||now-pageScrollT<500)return false;return HOSTED_||!!lastInput||(hov&&now-hovT>=300)}
+function fwdWheel(e){const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;fwdT=performance.now();try{top.scrollBy(e.deltaX*k,e.deltaY*k)}catch(_){try{parent.postMessage({type:'fmss:wheel',dx:e.deltaX*k,dy:e.deltaY*k},'*')}catch(_){}}}
+function wheelTo(e,d,apply){
+  if(INL())return;
+  const now=performance.now(),fresh=now-wSeqT>180;wSeqT=now;
+  if(fresh)wMode=wheelOK()?'mock':'page';
+  if(wMode==='page')return;
+  if(apply(d)){wMode='mock';if(e.cancelable)e.preventDefault();userActed();return}
+  if(fresh){wMode='page';return}
+  wMode='fwd';if(e.cancelable){e.preventDefault();fwdWheel(e)}
+}
+const wd=e=>e.deltaMode===1?e.deltaY*16:e.deltaY;
+window.__v95=()=>({inStep,stepI,isWait:typeof STEPS[stepI]==='number',hov,broken,userDirty,lastInput,wMode,auto:autoOn});   // test hook
+let seen=false,held=false;   // held: phone full screen turned to landscape (js/case.js embed:hold / embed:release), the device is hidden
+addEventListener('demo:host',()=>setVis());addEventListener('embed:hold',()=>{held=true;setVis()});addEventListener('embed:release',()=>{held=false;setVis()});
+new IntersectionObserver(es=>{seen=es[0].isIntersecting;setVis()},{threshold:.35}).observe(frame);
+function setVis(){
+  visible=(seen||demoClock.hosted)&&!held;   // hosted: the page picks which demo plays and pauses (freezes) the rest, see shared/demo/demo-clock.js
+  if(visible){sched()}
+  else{stopAuto()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto();else sched()});
+RM.addEventListener&&RM.addEventListener('change',()=>{if(RM.matches)stopAuto()});
+
+/* ---------- real pointer → touch-indicator circle ---------- */
+const uf=$('ufinger');
+let ux=0,uy=0,uraf=0,uShow=false,uTouch=null;
+function uWrite(){uf.style.translate=`${ux.toFixed(2)}px ${uy.toFixed(2)}px`;uf.dataset.x=ux.toFixed(1);uf.dataset.y=uy.toFixed(1)}
+function uPos(e,sync){const r=phone.getBoundingClientRect(),s=r.height/812;ux=(e.clientX-r.left)/s;uy=(e.clientY-r.top)/s;
+  if(sync){cancelAnimationFrame(uraf);uraf=0;uWrite()}else if(!uraf)uraf=requestAnimationFrame(()=>{uraf=0;uWrite()})}
+function uOn(e){uPos(e,true);if(!uShow){uShow=true;uf.classList.add('on');phone.classList.add('u-on')}}
+function uOff(){if(!uShow)return;uShow=false;uf.classList.remove('on','down');phone.classList.remove('u-on')}
+/* fine pointer: the normal cursor stays (hand on tappables, grab on handles); the circle shows only while pressing. Touch: same as before. */
+phone.addEventListener('pointermove',e=>{if(!e.isTrusted)return;if(uShow&&(e.pointerId===uTouch||isFine(e)))uPos(e)});
+phone.addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!isFine(e))uTouch=e.pointerId;uOn(e);uf.classList.add('down')});
+function uUp(e){if(!e.isTrusted)return;uf.classList.remove('down');
+  if(e.pointerId===uTouch){uTouch=null;uOff()}
+  else if(isFine(e)){uOff();if(!inPhone(e))hovOff()}}
+window.addEventListener('pointerup',uUp,true);window.addEventListener('pointercancel',uUp,true);
+
+/* preload the other pages so a load never shows a stale image */
+['side','lighting','seating','bestsellers'].forEach(k=>{const i=new Image();i.src=`assets/page-${k}.webp?v=3`});
+
+setState(1);render();
+window.__hs={get lastInput(){return lastInput},get hov(){return hov},get stepI(){return stepI},get iab(){return iab},get busy(){return iab.busy||pSpring.busy||!!iab.drag||!!hd},get y(){return iab.y},get p(){return p},get state(){return iab.state},get mode(){return mode},get page(){return pageKey},get auto(){return autoOn},get loops(){return loops},get gestures(){return glog.slice()},get uShow(){return uShow},get loads(){return iab.loads},get loadLog(){return loadLog.slice()},get loading(){return iab.loading},get scroll(){return iab.scroll},get smax(){return iab.smax()},openAt,openCta,close,go,snapTo};
+})();
+</script>
+</body>
+</html>

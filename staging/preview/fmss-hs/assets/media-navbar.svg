@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="375" height="163" viewBox="0 0 375 163" fill="none">
+<g id="fmss_27">
+<g id="Screen">
+<g id="Navigation Bar">
+<g id="Overlay Header" opacity="0.4">
+<rect id="Text protection" width="375" height="55" fill="black" fill-opacity="0.2" />
+<g id="Easing Gradient">
+<rect id="Color" x="0" y="55" width="375" height="108" fill="url(#paint0_linear_4983_154659)" />
+</g>
+</g>
+<g id="Header Container">
+<g id="Header content">
+<g id="Right Add On">
+<g id=".Icon Button">
+<g id="nav-cross">
+<g transform="translate(335 56) scale(1.000000)"><path d="M6 6L18 18M18 6L6 18" stroke="white" stroke-width="2.9375" stroke-linecap="round" fill="none"/></g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_4983_154659" x="-8" y="-48" width="471" height="908" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix" />
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
+<feOffset dx="40" />
+<feGaussianBlur stdDeviation="20" />
+<feComposite in2="hardAlpha" operator="out" />
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0" />
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_4983_154659" />
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_4983_154659" result="shape" />
+</filter>
+<linearGradient id="paint0_linear_4983_154659" x1="0" y1="163" x2="0" y2="55" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0" />
+<stop offset="0.117896" stop-opacity="0.002" />
+<stop offset="0.213837" stop-opacity="0.006483" />
+<stop offset="0.2912" stop-opacity="0.01408" />
+<stop offset="0.353363" stop-opacity="0.02413" />
+<stop offset="0.403704" stop-opacity="0.036296" />
+<stop offset="0.4456" stop-opacity="0.05024" />
+<stop offset="0.48243" stop-opacity="0.065624" />
+<stop offset="0.51757" stop-opacity="0.08211" />
+<stop offset="0.5544" stop-opacity="0.09936" />
+<stop offset="0.596296" stop-opacity="0.117037" />
+<stop offset="0.646637" stop-opacity="0.134803" />
+<stop offset="0.7088" stop-opacity="0.15232" />
+<stop offset="0.786163" stop-opacity="0.16925" />
+<stop offset="0.882104" stop-opacity="0.185256" />
+<stop offset="1" stop-opacity="0.2" />
+</linearGradient>
+</defs>
+</svg>

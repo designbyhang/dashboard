@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unified Split Screen — Design by Hang</title>
+<script>/* standalone page removed: a direct visit opens the case page's unique full-screen prototype URL */
+if(!/[?&]embed=1(&|$)/.test(location.search)){location.replace('/projects/fmss.html?fs=fmss-all')}</script>
+<script src="../shared/demo/demo-clock.js?v=355"></script>   <!-- first: the shared pausable clock (one demo plays at a time, js/case.js) -->
+<script>
+/* embed-only: parent case page supplies the container and theme; this document is always html.embed when it renders */
+(function(){var t='light';try{var pt=parent.document.documentElement.getAttribute('data-theme');if(pt==='dark'||pt==='light')t=pt}catch(_){try{t=localStorage.getItem('dbh-theme')}catch(__){}}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();
+document.documentElement.classList.add('embed');
+['selectstart','dragstart'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},true)});
+try{frameElement&&frameElement.dispatchEvent(new Event('proto-doc'))}catch(_){}
+</script>
+<meta name="theme-color" content="#ededed"><script>if(document.documentElement.getAttribute('data-theme')==='dark')document.querySelector('meta[name=theme-color]').content='#111111'</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/type.css?v=389"><link rel="stylesheet" href="../../css/theme.css?v=432">
+<!-- shared FMSS foundation, unchanged: the IAB (sheet + header + page + toolbar), the live player controls, the squircle, the device tokens -->
+<link rel="stylesheet" href="../shared/iab/iab.css?v=389">
+<script src="../../js/squircle.js?v=389"></script><script src="../shared/backdrop/backdrop.js?v=402"></script><script src="../shared/iab/header.js?v=137"></script><script src="../shared/iab/iab.js?v=479"></script><script src="../shared/caret/caret.js?v=398"></script>
+<script src="../../js/video-scrubber.js?v=424"></script><script src="../shared/pause/pause.js?v=423"></script>
+<!-- the shared inline autoplay runner (preview/shared/demo): the scripted loop + touch indicator, inline on the case page only -->
+<link rel="stylesheet" href="../shared/demo/demo-loop.css?v=527"><script src="../shared/demo/demo-loop.js?v=527"></script>
+<link rel="stylesheet" href="../shared/device/device.css?v=499"><script src="../shared/device/snap.js?v=389"></script>
+<!-- the shared Reels text roles and header badges (preview/shared/reel: verified.png, the Figma 24×24 alpha mask shown at 12×12 as .rl-ico) -->
+<link rel="stylesheet" href="../shared/reel/reel.css?v=389">
+<!-- the shared Feed ad header icons (preview/shared/feed: badge.png 12×12, globe.png 10×10, Hang's Figma 3x renders) -->
+<link rel="stylesheet" href="../shared/feed/feed.css?v=389">
+<!-- the shared iOS status bar (preview/shared/statusbar: one status.svg mask, .sb / .sb-dark): the device chrome's right icons -->
+<link rel="stylesheet" href="../shared/statusbar/statusbar.css?v=389"><link rel="stylesheet" href="../shared/caret/caret.css?v=398"><link rel="stylesheet" href="../shared/backdrop/backdrop.css?v=402">
+<!-- embed-only prototype: direct visits redirect to /projects/fmss.html?fs=fmss-all; no gate.js -->
+<style>
+:root{--sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--mono:"Bitcount Grid Single",ui-monospace,Menlo,monospace;--page:#ededed;--frame:#f4f4f4;--line:#e6e6e6;--ink:#171717;--mute:#6f6f6f;--ease:cubic-bezier(.2,.7,.2,1)}
+html[data-theme=dark]{--page:#111;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a6a6a6}
+*{box-sizing:border-box}
+*:focus,*:focus-visible{outline:none}
+/* embed-only page: the parent case page supplies the container; only the device stage shows */
+html,body{margin:0;height:100%;overflow:hidden;background:var(--frame);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;transition:background-color .4s var(--ease),color .4s var(--ease);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wrap{max-width:none;margin:0;padding:0}
+.mframe{position:relative;width:100%;height:100vh;background:var(--frame);border:0;overflow:hidden;contain:layout paint;transition:background-color .4s var(--ease);-webkit-tap-highlight-color:transparent}
+html.embed-full,html.embed-full body,html.embed-full .mframe{background:transparent;touch-action:none;overscroll-behavior:none}
+.stage{position:absolute;left:50%;top:50%;width:375px;height:812px;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--s,.8))}
+
+/* ---------- phone: 375×812 screen + 8px theme-aware bezel (the FMSS Evolution prototypes) ---------- */
+.phone{position:absolute;inset:0;border-radius:40px;overflow:hidden;background:#000;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+.bezel{position:absolute;inset:-8px;filter:drop-shadow(40px 0 20px rgba(0,0,0,.2));pointer-events:none}
+.bezel-fill{position:absolute;inset:0;background:var(--bezel);border-radius:48px;transition:background-color .4s var(--ease)}
+.phone img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.L{position:absolute;left:0;top:0;display:block;margin:0}
+.btn{appearance:none;border:0;padding:0;margin:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit}
+
+/* ---------- one experience: the Solution 1 / 2 split-screen recipe (surface A → split screen B → full screen C), live ---------- */
+.xp{position:absolute;inset:0;display:none;background:#000}
+.xp.on{display:block}
+.xp img.L{width:375px;height:812px}
+/* the split screen's backdrop (bu): the whole 375×734 canvas, screen-fixed (as Solution 1/2 and FMSSBackdrop); its clip-path is the
+   shared open/close box — grows out of the video's current surface rect with progress p=a·(1−k) and closes back into it the same way */
+.bu{left:0;top:0;width:375px;height:734px;will-change:clip-path}
+.mv{position:absolute;overflow:hidden;background:none;touch-action:none;will-change:left,top,width,height}
+.rl{width:375px;height:734px;overflow:hidden}
+.mv video,.rl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mv .mvp{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;display:block;pointer-events:none}   /* still under the video: Safari shows this before the first decoded frame */
+/* In-Content banner thumb play: the canonical js/play.webp (VideoScrubber's own play mark, 22×22 as it draws it), centred in the 74×74 .mv.
+   assets/thumb-play.webp was an opaque RGB export (its alpha lost), so it painted as a black square. Never redraw. */
+.mv .mtp{position:absolute;left:26px;top:26px;width:22px;height:22px;display:block;pointer-events:none;z-index:2}
+/* In-Content: .mv must paint ABOVE .uiu — ag4-ui's thumb slot is opaque grey (same as sol2's ag4); sol2 orders .mv after ag4 so the live thumb shows through. hit stays on top for taps. */
+.xp.ic .mv{z-index:2}.xp.ic .uiu{z-index:1}.xp.ic .hit{z-index:3}
+/* ...which also put the live player controls under the video in split (as sol2 ?v 425):
+   stack the shared control wrapper above .mv, and the sheet host above both so the full-screen IAB still covers them */
+.xp.ic .ctlw{z-index:3}
+.hit{z-index:auto;touch-action:none;cursor:pointer}
+.hit.off{pointer-events:none}
+/* one shared VideoScrubber for split and the fullscreen viewer (Hang): rides the live video box's bottom edge.
+   .ctlw matches the video rect; the scrubber is bottom-anchored with --ctl-b = the split video's bottom so its trackY
+   (top-14) lands on the split rest, and as the box grows/shrinks the bar translates with that edge — no second copy,
+   no fade-out for the motion. Sheet host stays in front (z 10 while k>0). */
+.ctlw{z-index:3;pointer-events:none;will-change:left,top,width,height,opacity}
+.ctlw.off,.ctlw.off *{pointer-events:none!important}
+.ctlw>.ctl{left:50%;top:auto;bottom:var(--ctl-b,394px);margin-left:-187.5px;will-change:transform,opacity}
+/* expand/collapse hit: sibling of the fading .vs-f so it still answers after the idle fade (Hang: collapse button still works) */
+.ctl>.ctl-ex{position:absolute;padding:0;margin:0;border:0;background:transparent;appearance:none;pointer-events:auto;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+.ctl>.ctl-ex:is(:focus,:focus-visible,:active){outline:none!important}
+.splx{left:325px;top:46px;width:44px;height:44px;border-radius:22px;display:none}
+.splx.on{display:block}
+/* the Reels ad's overlay bands (head 0–481, ui 481–734, tab bar 734–812), the ui band lifting while the reel is paused by a media tap;
+   the play glyph sits at the media band's centre (the design's 375×734 canvas, not counting the tab bar) */
+.uih,.uiu,.uib{pointer-events:none;object-fit:cover;object-position:0 0}
+.xp img.uih{height:481px}
+.xp img.uiu,.xp .uiu>img{height:253px;transform-origin:0 0}
+.xp img.uib{height:78px}
+.xp img.uis{height:253px}   /* the band's gradient scrim, cut out of the same export: it never lifts */
+.uz{left:155.5px;top:335px;pointer-events:none}
+.rc{left:0;top:0;width:375px;height:812px;pointer-events:none;z-index:2}   /* the paused reel's scrubber (../shared/pause), above the bands */
+/* the expand viewer (Figma 138260:60964): split screen's video back out to full bleed in a 375 square at 219, on black, with the post's
+   details (avatar, name, badge, 2-line caption), the persistent CTA and the UFI, all live components (no crops); the shared VideoScrubber
+   rides the video box from split (no second copy). The reverse of surface -> split on the close spring (ω16) */
+.vwb{width:375px;height:812px;background:#000;display:none}
+.vwo{width:375px;height:812px;display:none;pointer-events:none;color:#fff;font-feature-settings:var(--t-sf-ft);-webkit-font-smoothing:antialiased}
+.vwo>*{position:absolute;margin:0}
+.vwo .vwx{left:325px;top:46px;width:44px;height:44px;pointer-events:auto}
+.vwo .vwx img{position:absolute;left:10px;top:10px;width:24px;height:24px}
+.vwo .vwx img,.vwo .vwbd{filter:invert(1)}   /* Figma's nav-cross / badge exports are black ink; white on the viewer, as the design */
+.vwo .vwav{left:12px;top:96px;width:40px;height:40px;border-radius:50%;background-size:375px 812px;background-position:-12px -116px;background-repeat:no-repeat}
+.vwo .vwn{left:60px;top:106px;font:var(--t-r-name);letter-spacing:var(--t-r-name-ls);white-space:nowrap}
+.vwo .vwbd{left:175px;top:110px;width:12px;height:12px}
+.vwo .vwcap{left:12px;top:148px;width:351px;font:400 15px/20px var(--t-sf);letter-spacing:-.24px;max-height:40px;overflow:hidden}
+.vwo .vwcap span{color:rgba(255,255,255,.56)}
+.vwo .vwcta{left:12px;top:650px;width:351px;height:36px;border-radius:6px;background:#fff;color:#050505;font:var(--t-r-name);font-size:15px;letter-spacing:var(--t-r-name-ls);text-align:center;line-height:36px;pointer-events:auto}
+.vwo .vwr{top:711px;width:16px;height:16px}
+.vwo .vwt{top:709px;font:400 15px/20px var(--t-sf);letter-spacing:-.24px;white-space:nowrap}
+.vwo .vwdv{left:12px;top:739px;width:351px;height:.5px;background:#C9CCD1}
+.vwo .vwi{top:749px;width:20px;height:20px}.vwo .vwi svg{display:block;width:20px;height:20px}
+.vwo .vwal{top:751px;font:var(--t-r-body-s);font-weight:590;letter-spacing:var(--t-r-body-s-ls);white-space:nowrap}
+/* Stories header (Figma .Header: Stepper + Meta + Icon Button Group), live so it moves inward with the canvas (as Solution 2) */
+.hd{position:absolute;left:0;top:0;width:375px;height:120px;color:#fff;font-weight:590;pointer-events:none}
+.hd>*{position:absolute;will-change:transform}
+.hd .pb{left:12px;top:52px;width:351px;height:2px;border-radius:2px;background:rgba(255,255,255,.2);transform-origin:0 0}
+.hd .meta{left:12px;top:66px;height:36px;display:flex;align-items:center;white-space:nowrap}
+.hd .meta img{position:static;width:36px;height:36px;border-radius:50%;display:block;margin-right:8px}
+.hd .nm{display:flex;align-items:flex-start;gap:4px;white-space:nowrap}
+.hd .nm .rl-t{color:#fff}
+.hd .sp{font:var(--t-r-sp);letter-spacing:var(--t-r-sp-ls);font-feature-settings:var(--t-sf-ft);color:var(--t-r-sp-c);-webkit-font-smoothing:antialiased;text-shadow:0 0 1px rgba(0,0,0,.62)}
+.hd .ic{left:295px;top:72px;width:68px;height:24px}
+.hd .ic svg{position:absolute;top:0;width:24px;height:24px}
+/* Feed ad header (Figma Ad Header): live over the surface screenshot, whose own (soft) name, "Sponsored ·" and icons it covers; the avatar,
+   ··· and × stay the screenshot's. Figma: avatar 40 at 12,116; name 15/20 at 60,118; "Sponsored ·" 13/16 at 60,140; badge at the name's
+   end (y 122), globe at 137,141 (../shared/feed). The caption starts at 171, the ··· at 310 */
+.fh{width:375px;height:812px;pointer-events:none}
+.fh>*{position:absolute}
+.fh .cv{left:56px;top:112px;width:244px;height:52px;background:#fff}
+.fh p{left:60px;margin:0;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.fh .n{top:118px;font:var(--t-r-name);letter-spacing:var(--t-r-name-ls);font-feature-settings:var(--t-sf-ft);color:#050505}
+.fh .s{top:140px;font:var(--t-r-body-s);letter-spacing:var(--t-r-body-s-ls);font-feature-settings:var(--t-sf-ft);color:#65676B}
+.mph{width:375px;height:614px;pointer-events:none}
+.mph>*{position:absolute;margin:0;white-space:nowrap;-webkit-font-smoothing:antialiased;font-feature-settings:var(--t-sf-ft)}
+.mph .av{top:365px;width:22px;height:22px;border-radius:50%;background-size:206.25px 446.6px;background-position:-6.6px -63.8px;background-repeat:no-repeat}
+.mph .n{top:362px;font:600 12px/15px var(--t-sf);letter-spacing:-.12px;color:#050505}
+.mph .s{top:377px;font:400 11px/13px var(--t-sf);letter-spacing:-.08px;color:#65676B}
+.mph .dt{top:368px;width:16px;height:16px}
+.mph .hl{top:590px;width:168px;overflow:hidden;text-overflow:ellipsis;font:600 13px/16px var(--t-sf);letter-spacing:-.12px;color:#050505}
+.mpv2{position:absolute;top:396px;width:185.5px;height:186px;overflow:hidden;background:#000;pointer-events:none}
+.mpv2 img,.mpv2 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.srh{width:186px;height:800px;pointer-events:none}
+.srv{position:absolute;top:148px;width:181.5px;height:244.5px;border-radius:9.5px 9.5px 0 0;overflow:hidden;background:#000;pointer-events:none}
+.srv img,.srv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.srh>*{position:absolute;margin:0;-webkit-font-smoothing:antialiased;font-feature-settings:var(--t-sf-ft)}
+.srh .av{left:14px;top:728.5px;width:18px;height:18px;border-radius:50%;background-size:168.75px 365.4px;background-position:-5.4px -52.2px;background-repeat:no-repeat}
+.srh .nm{left:38px;top:730.5px;font:600 11.5px/14px var(--t-sf);font-feature-settings:var(--t-sf-ft);letter-spacing:0;color:#050505;white-space:nowrap}
+.srh .nm span{font-weight:400;color:#65676B}
+.srh .cp{left:14px;top:753px;width:164px;height:34px;overflow:hidden;font:400 13.5px/16.5px var(--t-sf);font-feature-settings:var(--t-sf-ft);letter-spacing:0;color:#050505;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* native sheet (lead form, Messenger, App Store, product catalog): the Solution sheet image, its live top and handle, and C's layers */
+/* one layer owns the motion: the sheet's surface (.ns: its colour, squircle top, live handle, the drag) and one content group (.ng: c, with the
+   split pose bl registered on it and dissolving out) on one transform; the full screen's bottom chrome (.nf: a footer / composer / keyboard)
+   rises from the screen's bottom edge on its own; the home bar is the device chrome's, never an image's */
+.ns{width:375px;height:1240px;touch-action:none;cursor:grab;will-change:transform;overflow:hidden}
+.ns.off{pointer-events:none}
+.ns i{position:absolute;left:168px;top:8px;width:40px;height:4px;border-radius:2px;background:#C9CCD1}
+.iabh .ng,.iabh .nf{width:375px;height:812px;pointer-events:none;will-change:transform}
+.ng img,.nf img{position:absolute;left:0;top:0;width:375px;height:812px}
+.n-ttl{position:absolute;left:12px;top:58px;margin:0;padding:0;background:none;font:700 16px/20px var(--t-sf);font-feature-settings:var(--t-sf-ft);letter-spacing:-.32px;color:#050505;white-space:nowrap;-webkit-font-smoothing:antialiased;pointer-events:none}
+.hs{width:375px;overflow:hidden;background:#f6f8fa;touch-action:none;cursor:grab;z-index:2}
+.hs.off{pointer-events:none}
+.hs img{position:absolute;left:0;top:0;display:block;will-change:transform}
+.ng .ngh{position:absolute;left:0;width:375px;height:18px}
+.nf .nfu{position:absolute;left:0;top:798px;width:375px;height:14px}
+.cs{left:-4px;top:24px;width:383px;height:28px}
+.pt{left:24px;top:10px;width:60px;height:24px;border-radius:12px}
+.pt::after{content:"";position:absolute;left:260px;top:0;width:85px;height:24px;border-radius:12px;background:inherit;opacity:var(--sb-hide,0);transition:opacity .32s cubic-bezier(.22,1,.36,1)}
+.cs,.pt,.ct,.cn{pointer-events:none}
+.nx{left:325px;top:46px;width:44px;height:44px;border-radius:22px;display:none}
+.nx.on{display:block}
+.iabh{position:absolute;inset:0;z-index:10;pointer-events:none}
+.iabh>*{pointer-events:auto}
+.iabh>.cs,.iabh>.ct,.iabh>.cn{pointer-events:none}   /* the status-bar seam is decorative: it must never take the tap meant for the media under it */
+.iabh>.ct,.iabh>.cn,.iabh>.ct-ttl,.iabh>.ct-pt{z-index:4}   /* pinned status + nav stay over the scrolling page */
+.iabh>.nx{z-index:5}
+.iabh .web img{position:absolute;left:0;top:0;width:375px;display:block}
+
+/* ---------- the device chrome: over every experience and its sheet (the IAB's z 20 / 25 / 40), under the Menu pill ----------
+   the status bar's right icons (the shared .sb mask; its time slot is the pill's) for a sheet that brings its own white status band (the IAB),
+   and the one home bar (Figma: 134×5 at 121,798), black over a light screen, white over a dark one */
+.dc{width:375px;height:812px;z-index:110;pointer-events:none}
+.phone{--dl-z:120;--dl-xz:130}   /* the inline demo's touch indicator and resume cover (../shared/demo/demo-loop.css): over the menu and the chrome */
+.dc .sb{left:0;top:0;clip-path:inset(0 0 0 96px);opacity:0;transition:opacity .32s cubic-bezier(.22,1,.36,1)}
+.dc .hm{position:absolute;left:121px;top:798px;width:134px;height:5px;border-radius:2.5px;background:#000;transition:background-color .32s cubic-bezier(.22,1,.36,1)}
+
+/* ---------- the Menu pill + Restart button: in the status bar's time slot, over every experience ---------- */
+.mp{left:24px;top:10px;width:60px;height:24px;z-index:90;border-radius:12px;overflow:hidden;font:600 14px/24px var(--t-sf);letter-spacing:0;-webkit-font-smoothing:antialiased;text-align:center;transition:opacity .32s cubic-bezier(.22,1,.36,1)}
+.rp{left:88px;top:10px;width:24px;height:24px;z-index:90;border-radius:12px;overflow:hidden;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity 1.12s cubic-bezier(.22,1,.36,1)}
+.rp.on{opacity:1;pointer-events:auto;transition:opacity .48s cubic-bezier(.22,1,.36,1)}
+.phone.menu-on{--sb-hide:1}
+.phone.menu-on .mp,.phone.menu-on .rp,.phone.menu-on .dc .sb{opacity:0!important;pointer-events:none}
+.phone.menu-on .uih,.phone.menu-on .st,.phone.menu-on .bo{clip-path:path(evenodd,'M0 0H375V812H0Z M36 10H72A12 12 0 0 1 72 34H36A12 12 0 0 1 36 10Z M280 10H366V34H280Z')!important}
+.phone.menu-on .dc .hm{background:#fff!important}
+.mp i,.rp i{position:absolute;inset:0;pointer-events:none;border-radius:12px}
+.mp .lt,.rp .lt{background:rgba(244,244,245,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.mp .dk,.rp .dk{background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.mp span{position:relative;font-weight:600;pointer-events:none}
+.rp svg{position:relative;width:13px;height:13px;display:block;overflow:visible;pointer-events:none;will-change:transform}
+
+/* ---------- the menu: tree-branch card over the blurred app (iOS Liquid Glass · Dark) ---------- */
+.mm{inset:0;width:375px;height:812px;z-index:100;display:none;align-items:center;justify-content:center;font-family:var(--t-sf);-webkit-font-smoothing:antialiased}   /* SF Pro (css/type.css), as the FMSS protos */
+.mm.on{display:flex}
+.mm-bg{position:absolute;inset:0;background:rgba(6,6,10,.48);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);will-change:opacity}
+.mm-card{position:relative;width:327px;padding:66px 12px 24px;box-sizing:border-box;background:linear-gradient(155deg,rgba(42,42,48,.72) 0%,rgba(24,24,28,.62) 52%,rgba(34,34,40,.68) 100%);-webkit-backdrop-filter:blur(44px) saturate(200%) brightness(.94);backdrop-filter:blur(44px) saturate(200%) brightness(.94);border:1px solid rgba(255,255,255,.16);border-radius:28px;overflow:hidden;transform-origin:50% 50%;color:#FAFAFA;box-shadow:0 32px 72px rgba(0,0,0,.52),0 4px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.08);will-change:transform,opacity}
+.mm-t{position:absolute;left:24px;top:24px;margin:0;font-size:20px;line-height:24px;font-weight:700;letter-spacing:0;color:#FFFFFF;white-space:nowrap}
+.mm-x{position:absolute;left:269px;top:14px;width:44px;height:44px}
+.mm.init .mm-x{display:none}
+.mm.init .mm-bg{pointer-events:none;cursor:default}
+.mm-x i{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:14px;background:rgba(255,255,255,.12);box-shadow:inset 0 .5px 0 rgba(255,255,255,.22)}
+.mm-x svg{position:absolute;left:12px;top:12px;width:20px;height:20px}
+.mm-x svg path{stroke:rgba(255,255,255,.76);stroke-width:1.75}
+.mm-ls{position:relative;width:303px;display:flex;flex-direction:column;gap:8px}
+.mm-grp{display:flex;flex-direction:column;width:303px}
+.mm-parent{display:flex;align-items:center;gap:10px;height:32px;padding:0 12px;border-radius:10px;color:rgba(255,255,255,.68);font-size:16px;line-height:20px;font-weight:500;letter-spacing:0}
+.mm-parent.active{background:rgba(255,255,255,.12);box-shadow:inset 0 .5px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.16);color:#FFFFFF}
+.mm-parent.off{opacity:.4}
+.mm-parent svg.ic{width:18px;height:18px;flex:none;display:block;overflow:visible}
+.mm-children{position:relative;display:flex;flex-direction:column;padding-left:32px;margin-top:2px;gap:2px}
+.mm-it{position:relative;display:flex;justify-content:space-between;align-items:center;width:271px;height:30px;padding:0 12px;background:transparent;border-radius:8px;text-align:left}
+.mm-it.two{height:44px;align-items:flex-start;padding-top:5px}
+.mm-it.off{opacity:.4;pointer-events:none;cursor:default}
+.mm-it::before{content:"";position:absolute;left:-11.5px;top:-17px;width:8px;height:32px;border-left:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);border-bottom-left-radius:6px;pointer-events:none}
+.mm-it.two+.mm-it::before{top:-31px;height:46px}
+.mm-it:first-child::before{top:-4px;height:19px}
+.mm-it.cur{background:rgba(255,255,255,.14);box-shadow:inset 0 .5px 0 rgba(255,255,255,.24),0 1px 2px rgba(0,0,0,.16)}
+.mm-it .lf{display:flex;flex-direction:column}
+.mm-it .nm{display:block;font-size:14px;line-height:18px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.58);white-space:nowrap}
+.mm-it .nm b{font-weight:500;color:rgba(255,255,255,.88)}
+.mm-it.cur .nm,.mm-it.cur .nm b{color:#FFFFFF}
+.mm-it .mm-sub{display:block;margin-top:2px;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.44);white-space:nowrap}
+.mm-it .vr{font-size:12px;line-height:18px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.44);white-space:nowrap;text-align:right;margin-left:8px}
+.mm-it.cur .vr{color:rgba(255,255,255,.72)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mframe" id="frame">
+    <div class="stage" id="stage">
+      <div class="bezel" aria-hidden="true"><div class="bezel-fill" id="bezelFill"></div></div>
+      <div class="phone" id="phone">
+        <div class="L" id="xps" style="width:375px;height:812px"></div>
+        <div class="L dc" id="dc" aria-hidden="true"><i class="sb sb-dark" id="dcSb"></i><i class="hm" id="dcHm"></i></div>
+        <button class="L btn mp" id="menuBtn" type="button" aria-label="Menu: choose an experience" aria-haspopup="dialog"><i class="lt"></i><i class="dk" style="opacity:0"></i><span>Menu</span></button>
+        <button class="L btn rp" id="restartBtn" type="button" aria-label="Restart experience"><i class="lt"></i><i class="dk" style="opacity:0"></i><svg viewBox="0 0 24 24" overflow="visible" aria-hidden="true"><g transform="translate(24 -1) scale(-1 1)"><path fill="currentColor" stroke="currentColor" stroke-width=".92" stroke-linejoin="round" d="M20.188,7.277c-0.236-0.337-0.703-0.422-1.045-0.182c-0.339,0.238-0.42,0.706-0.182,1.045	c1.007,1.433,1.539,3.118,1.539,4.875c0,4.679-3.806,8.484-8.484,8.484c-4.678,0-8.483-3.806-8.483-8.484	c0-4.678,3.806-8.483,8.483-8.483c0.432,0,0.865,0.032,1.29,0.097c0.098,0.015,0.194,0.008,0.285-0.014L11.75,6.192	c-0.314,0.27-0.351,0.743-0.081,1.058c0.148,0.173,0.358,0.262,0.569,0.262c0.173,0,0.347-0.06,0.488-0.181l2.798-2.397	c0.154-0.132,0.248-0.321,0.261-0.523c0.012-0.203-0.059-0.402-0.195-0.552l-2.802-3.066c-0.279-0.306-0.754-0.328-1.06-0.048	c-0.306,0.279-0.327,0.754-0.048,1.06l1.155,1.264c-0.273-0.022-0.546-0.035-0.82-0.035c-5.505,0-9.983,4.479-9.983,9.983	c0,5.506,4.479,9.984,9.983,9.984C17.521,23,22,18.521,22,13.016C22,10.948,21.373,8.965,20.188,7.277z"/></g></svg></button>
+        <div class="L mm" id="mm" role="dialog" aria-modal="true" aria-label="FM Split Screen experiences">
+          <div class="mm-bg" id="mmBg"></div>
+          <div class="mm-card" id="mmCard">
+            <h2 class="mm-t">FM Split Screen</h2>
+            <button class="btn mm-x" id="mmX" type="button" aria-label="Close menu"><i></i><svg viewBox="0 0 20 20"><path d="M6.5 6.5L13.5 13.5M13.5 6.5L6.5 13.5" stroke="#fff" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></button>
+            <div class="mm-ls" id="mmLs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const frame=$('frame'),stage=$('stage'),phone=$('phone'),xps=$('xps');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const SP=FMSSIAB.makeSpring,VS=window.VideoScrubber,SQ=CSS.supports('clip-path','path("M0 0H1V1Z")');
+const VWI={like:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.41667 0.5C8.35812 0.5 7.5 1.35812 7.5 2.41667V3.02899C7.5 4.18278 7.18643 5.31488 6.5928 6.30425L5.7887 7.64443C5.62445 7.91818 5.48486 8.2045 5.37087 8.5H2.5C1.39543 8.5 0.5 9.39543 0.5 10.5V17C0.5 18.1046 1.39543 19 2.5 19H14.75C16.1617 19 17.3249 17.9363 17.482 16.5667C18.2439 16.0784 18.75 15.2239 18.75 14.25C18.75 14.1349 18.7429 14.0212 18.729 13.9093C19.2056 13.4153 19.5 12.742 19.5 12C19.5 11.4887 19.3599 11.009 19.1164 10.5985C19.2032 10.3308 19.25 10.0454 19.25 9.75C19.25 8.23122 18.0188 7 16.5 7H12.5V3.58333C12.5 1.88046 11.1195 0.5 9.41667 0.5ZM5 17.5V10H2.5C2.22386 10 2 10.2239 2 10.5V17C2 17.2761 2.22386 17.5 2.5 17.5H5ZM6.5 17.5H14.75C15.4404 17.5 16 16.9404 16 16.25C16 16.2195 15.9989 16.1894 15.9968 16.1596C15.9738 15.8347 16.1632 15.5321 16.4654 15.4107C16.9266 15.2255 17.25 14.7746 17.25 14.25C17.25 14.1144 17.2287 13.9852 17.1898 13.8649C17.0888 13.5527 17.2025 13.2112 17.4704 13.0218C17.7923 12.7941 18 12.4213 18 12C18 11.6872 17.8861 11.4029 17.6965 11.1835C17.4935 10.9485 17.4563 10.6127 17.603 10.339C17.6966 10.1643 17.75 9.96448 17.75 9.75C17.75 9.05964 17.1904 8.5 16.5 8.5H12.1365C11.5088 8.5 11 7.99118 11 7.36351V3.58333C11 2.70888 10.2911 2 9.41667 2C9.18655 2 9 2.18655 9 2.41667V3.02899C9 4.45465 8.61254 5.85351 7.87904 7.076L7.07494 8.41617C6.69873 9.04319 6.5 9.76066 6.5 10.4919V17.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/></svg>',comment:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0.5 10C0.5 4.75329 4.7533 0.5 10 0.5C15.2467 0.5 19.5 4.75329 19.5 10C19.5 11.5934 19.1071 13.0973 18.4123 14.4178C18.3314 14.5716 18.3157 14.724 18.3469 14.8466L19.1238 17.9083C19.3103 18.6431 18.6434 19.31 17.9086 19.1236L14.8468 18.3468C14.7242 18.3157 14.5717 18.3313 14.418 18.4122C13.0974 19.1071 11.5935 19.5 10 19.5C4.7533 19.5 0.5 15.2467 0.5 10ZM10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18C11.3443 18 12.6091 17.669 13.7195 17.0848C14.1582 16.8539 14.6894 16.7593 15.2156 16.8928L17.4633 17.4631L16.8929 15.2156C16.7594 14.6893 16.854 14.1581 17.0848 13.7194C17.669 12.609 18 11.3443 18 10C18 5.58172 14.4183 2 10 2Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/></svg>',share:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.2931 2.73337C10.8262 2.24312 10 2.5736 10 3.25062V6.75063C10 7.16484 9.66421 7.50063 9.25 7.50063H8.93182C6.48734 7.50063 4.65657 8.59865 3.41513 10.259C2.34217 11.694 1.70509 13.5605 1.54193 15.5008C2.18077 14.6662 2.96332 13.9791 3.966 13.4745C5.26783 12.8194 6.88389 12.5006 8.93182 12.5006H9.25C9.66421 12.5006 10 12.8364 10 13.2506V16.7506C10 17.4277 10.8262 17.7581 11.2931 17.2678L17.7217 10.5175C17.9975 10.2279 17.9975 9.7727 17.7217 9.48305L11.2931 2.73337ZM8.5 3.25062C8.5 1.21954 10.9785 0.228117 12.3793 1.69886L18.8078 8.44854C19.6355 9.31748 19.6355 10.683 18.8079 11.552L12.3793 18.3023C10.9786 19.7732 8.5 18.7817 8.5 16.7506V14.0059C6.8218 14.0479 5.58748 14.3377 4.64029 14.8144C3.62526 15.3252 2.88403 16.0786 2.27116 17.0936C1.9477 17.6293 1.3524 17.7267 0.940363 17.6331C0.524864 17.5387 0 17.1734 0 16.5006C0 13.9479 0.730247 11.3449 2.2138 9.36076C3.63857 7.45523 5.75184 6.13565 8.5 6.01039V3.25062Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/></svg>'};   // the viewer's UFI glyphs: Figma's own 20x20 vectors
+const sqP=(w,h,R,sm=.6)=>Array.isArray(R)?Squircle.pathR(w,h,R,sm):Squircle.path(w,h,R,sm);
+
+/* ---------- fit phone to container (same as the FMSS Evolution prototypes) ---------- */
+function fit(){
+  const r=frame.getBoundingClientRect();
+  const pad=r.width<=640?24:40,fs=document.documentElement.classList.contains('embed-full');
+  const s=fs?Math.min(r.height/(812+16),r.width/531):Math.min((r.height-pad*2)/(812+16),(r.width-pad*2)/(375+16+40));
+  stage.style.setProperty('--s',s.toFixed(4));FMSSSnap(stage);   // whole-device-pixel origin: crisp text and badges
+}
+new ResizeObserver(fit).observe(frame);fit();
+if(SQ){phone.style.clipPath=`path('${sqP(375,812,40)}')`;$('bezelFill').style.clipPath=`path('${sqP(391,828,48)}')`}
+const scale=()=>phone.getBoundingClientRect().height/812;
+const ptOf=e=>{const r=phone.getBoundingClientRect(),k=r.width/375;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+
+/* ---------- the experiences: one entry each. The menu reads tab / name / variant / sub / group; build() makes the screen ----------
+   Every entry is one of the FMSS Solution 1 / Solution 2 phones, built from that page's own assets (../fmss-sol1/assets, ../fmss-sol2/assets)
+   by the one split-screen builder below. sheet: {iab} = the shared in-app browser (../shared/iab, FMSSIAB) for a web destination;
+   {native} = the Solution's own sheet image (bl) and full screen (c) for a native destination (form, Messenger, App Store, catalog). */
+const S1={d:'../fmss-sol1/assets/',v:'?v=6'},S2={d:'../fmss-sol2/assets/',v:'?v=445'};
+const feedTap=(m)=>[0,m[1],375,m[3]+54];   // the post's media and its CTA bar under it
+const UI_TOP=481;   // where a Reels ad's lifting overlay band starts (its head ends, 481, and its tab bar starts at 734)
+/* drawn content bottom inside each ui band (design px from the band's top), same contract as vac-proto's data-ui-bottom=722:
+   pause.js amount() lands that edge ABOVE=20 over the scrubber track. ao2 Sponsored/CTA ≈232.5 → 233; ag4 Away banner ≈236.5 → 237. */
+const UI_BOTTOM={ao2:233,ag4:237};
+const EXP=[
+  {tab:'Feed',group:'watch',name:'Watch & Browse',variant:'Video Tap',from:'Solution 1 · Offsite Conversions',build:split,
+   c:{S:S1,n:1,top:406,tone:1,surf:[{f:'a1',patch:'#fff'}],vw:{cta:'Shop now',name:'Nike',cap:'Luxuriously soft and tailored for comfort and everyday wear, the Nike 24.7 Collection moves with you all day long. Combining breathable fabrics and a sleek fit, it\'s perfect for all your activities.'},fh:{name:'Nike',bx:96},m:{a:[0,216,375,375],b:[12,44,351,350]},cs:185,ci:'ci1',tap:feedTap([0,216,375,375]),
+      sheet:{iab:'nike.com',full:'../fmss-cb/assets/iab-header-full.svg?v=2',page:'../shared/web/nike-247.webp?v=2',pageH:3052,alt:'nike.com, Nike 24.7 (251)'}}},
+  {tab:'Feed',group:'watch',name:'Watch & Lead Gen',variant:'Video Tap',from:'Solution 1 · Lead Generation',build:split,
+   c:{S:S1,n:2,top:406,tone:1,surf:[{f:'a2',patch:'#fff'}],vw:{cta:'Download',name:'Meta for Work',cap:'We asked 400 business leaders in the US & UK about the trends they think will shape t'},fh:{name:'Meta for Work',bx:164},m:{a:[0,216,375,375],b:[12,44,351,350]},cs:185,ci:'ci2',tap:feedTap([0,216,375,375]),
+      sheet:{native:1,sc:'#f1f2f6',cs:'#f1f2f6',d:60,be:390,foot:[722,'#fff'],smax:240,body:{src:'assets/lg-form.webp?v=478',y:80,h:882}}}},
+  {tab:'Feed',group:'watch',name:'Watch & Message',variant:'Video Tap',from:'Solution 1 · Business Messages',build:split,
+   c:{S:S1,n:3,top:406,tone:1,vStart:10.7,p:'../../fmss-all/assets/p3-mp',surf:[{f:'a3',patch:'#fff'}],vw:{cta:'Send message',name:'Artifox',cap:'A solid hardwood bench designed to work as a coffee table, media console, or entryw'},fh:{name:'Artifox',bx:112},m:{a:[0,216,375,375],b:[12,44,351,350]},cs:185,ci:'ci3',tap:feedTap([0,216,375,375]),
+      sheet:{native:1,hb:92,sc:'#fff',cs:'#fff',d:24,be:306,kb:{c0:455,k0:520,b0:306,bg:'#ccd1d8',caret:[30,485]}}}},
+  {tab:'Feed',group:'watch',name:'Watch & Install',variant:'Video Tap',from:'Solution 1 · App Installs',build:split,
+   c:{S:S1,n:4,top:406,tone:1,surf:[{f:'a4',patch:'#fff'}],vw:{cta:'Install',name:'Chick-fil-A',cap:'Free delivery on your first mobile order. Try our Classic Chicken Sandwich today!'},fh:{name:'Chick-fil-A',bx:140},m:{a:[0,216,375,240],b:[12,107,351,225]},cs:185,ci:'ci4',tap:feedTap([0,216,375,240]),
+      sheet:{native:1,sc:'#f1f2f6',cs:'#f1f2f6',d:72,be:388,foot:[798,'#fff']}}},
+  {tab:'Feed',group:'watch',name:'Watch & Navigate',variant:'Video Tap',from:'Solution 2 · Feed',build:split,
+   c:{S:S2,n:1,top:406,tone:1,surf:[{f:'au1',patch:'#fff'}],hs:{src:'assets/ov-hscroll.webp?v=444',y:645,h:89,w:676,sh:102},vw:{cta:'Shop now',name:'Outdoor Voices',cap:'Stretch it out in the new SeamlessRib Kit. Pick a top, match a bottom, get bendy.'},fh:{name:'Outdoor Voices',bx:173},m:{a:[0,216,375,375],b:[12,44,351,350]},cs:185,ci:'ci1',tap:feedTap([0,216,375,375]),
+      sheet:{native:1,hb:92,smax:196,title:'Explore Outdoor Voices',ext:'assets/nav-r4.webp?v=444',sc:'#f1f2f6',cs:'#f1f2f6',d:24,be:390,foot:[812,'#f1f2f6']}}},
+  {tab:'Reels',group:'watch',name:'Watch & Navigate',variant:'On Dwell',from:'Solution 2 · Video (Reels)',build:split,
+   /* DUAL-BASED split screen, Reels ads only: the screen splits into two panes, the ad above and the IAB below. Organic videos never split.
+      Reels AD (Outdoor Voices): a sponsor-labelled ad, so it is the one Reels surface that gets it — by DWELL, never by a tap.
+      Watched for 2.4s it shrinks into the split screen by itself, the IAB rises, the video keeps playing, and the control strip shows for
+      ~2s then fades. A media tap is organic behaviour everywhere, this ad included: the reel pauses, its overlay lifts and the scrubber
+      comes up (C.ui). In split screen a tap pauses and resumes, as on the other ads. Its strip is pause and mute only: no expand, since
+      this surface has no full-screen viewer. */
+   c:{S:S2,n:2,top:548,tone:0,ad:1,adDwell:4400,ui:'ao2',surf:[{f:'au2',hole:1}],m:{a:[0,0,375,734],b:[12,44,351,492]},cs:264,ci:'ci2',tap:[0,0,375,734],
+      sheet:{native:1,hb:92,smax:196,title:'Explore Outdoor Voices',ext:'assets/nav-r4.webp?v=444',sc:'#f1f2f6',cs:'#f1f2f6',d:24,be:248,foot:[812,'#f1f2f6']}}},
+  {tab:'Reels',group:'watch',name:'Watch & Browse',sub:'In-Content Ads',variant:'Video Tap',from:'Solution 2 · In-Content Ads',build:split,
+   /* In-Content: only the banner row (the 74px Away thumbnail and its bar) opens the split screen. The organic Reels video behind it is its own
+      player: a tap on it pauses or plays the video and goes no further (reelTap); unlike Feed and the Reels entry it never opens the split screen */
+   c:{S:S2,n:4,top:406,tone:0,reelTap:1,ui:'ag4',surf:[{f:'au4',hole:1},{reel:'r4'}],m:{a:[12,644,74,74],ar:[8,0,0,8],b:[12,44,351,350]},cs:406,ci:'ci4',tap:[12,644,351,74],
+      sheet:{iab:'away.com',fullFrom:'c4',page:'c4',pageY:92,pageH:625,alt:'away.com, The Flex Collection'}}},
+  {tab:'Stories',group:'watch',name:'Watch & Browse',variant:'On Dwell',from:'Solution 2 · Stories',build:split,
+   c:{S:S2,n:3,top:680,tone:0,surf:[{f:'au3'}],m:{a:[0,44,375,667],ar:16,asm:.6,b:[12,44,351,624]},cs:0,tap:[0,44,375,667],swipeUp:1,dwell:4400,stories:1,xAt:[317,62,44,44],
+      stay:[{f:'sg3',hole:1}],out:[{f:'ao3'}],sheet:{iab:'away.com',fullFrom:'c3',page:'c3',pageY:92,pageH:625,alt:'away.com, The Flex Collection'}}},
+  {tab:'Marketplace',group:'watch',name:'Watch & Browse',variant:'Video Tap',from:'Marketplace · Offsite Conversions',build:split,
+   c:{S:S1,n:1,top:406,tone:1,surf:[{f:'../../fmss-all/assets/mp1',patch:'#fff'}],vw:{cta:'Shop now',name:'Nike',cap:'Luxuriously soft and tailored for comfort and everyday wear, the Nike 24.7 Collection moves with you all day long. Combining breathable fabrics and a sleek fit, it\'s perfect for all your activities.'},mph:{av:'a1',name:'Nike',hl:'24.7 Collection',r:{av:'a3',name:'Artifox',hl:'Refresh your workspace'},v2:'v3',p2:'../../fmss-all/assets/p3-mp',x2:189.5},m:{a:[0,396,185.5,186],b:[12,44,351,350]},cs:185,ci:'ci1',tap:[0,356,375,256],
+      sheet:{iab:'nike.com',full:'../fmss-cb/assets/iab-header-full.svg?v=2',page:'../shared/web/nike-247.webp?v=2',pageH:3052,alt:'nike.com, Nike 24.7 (251)'},
+      alt:{S:S1,n:3,top:406,tone:1,vStart:10.7,p:'../../fmss-all/assets/p3-mp',surf:[{f:'../../fmss-all/assets/mp1',patch:'#fff'}],vw:{cta:'Send message',name:'Artifox',cap:'A solid hardwood bench designed to work as a coffee table, media console, or entryw'},mph:{av:'a1',name:'Nike',hl:'24.7 Collection',r:{av:'a3',name:'Artifox',hl:'Refresh your workspace'},v2:'v1',p2:'p1',x2:0,isAlt:1},m:{a:[189.5,396,185.5,186],b:[12,44,351,350]},cs:185,ci:'ci3',tap:[0,356,375,256],
+        sheet:{native:1,hb:92,sc:'#fff',cs:'#fff',d:24,be:306,kb:{c0:455,k0:520,b0:306,bg:'#ccd1d8',caret:[30,485]}}}}},
+  {tab:'Search',group:'watch',name:'Watch & Browse',variant:'Video Tap',from:'Search · Offsite Conversions',build:split,
+   c:{S:S1,n:1,top:406,tone:1,v:'../../fmss-profile/assets/reel.mp4',p:'../../fmss-all/assets/p-pegasus',bu:'../../fmss-all/assets/bu-pegasus',surf:[{f:'../../fmss-all/assets/sr1',patch:'#fff'}],vw:{cta:'Shop now',name:'Nike',cap:'Engineered for greatness. Designed for you. Nike Pegasus Premium delivers explosive energy return and a locked-in fit so every stride feels faster than the last.'},srh:{av:'a1',name:'Nike',cap:'Engineered for greatness. Designed for you.'},m:{a:[3.5,473.5,181.5,244.5],ar:[9.5,9.5,0,0],b:[12,44,351,350]},cs:185,ci:'ci1',tap:[3.5,473.5,181.5,320.5],
+      sheet:{iab:'nike.com',full:'../fmss-profile/assets/iab-header-full.svg?v=2',page:'../fmss-profile/assets/page.webp?v=2',pageH:5125,alt:'nike.com, Nike Pegasus Premium, $220'}}}
+];
+const TABS=['Feed','Reels','Stories','Marketplace','Search'];
+
+/* ---------- the split-screen builder: Solution 1 / 2's layer recipe, every layer a function of the sheet's top edge y ----------
+   a = surface → split (the sheet from 812 to the split line), c = split → full (split line to 44): the same two values the Solution
+   loops pre-sample, here read live from the sheet (the shared IAB's spring and drag, or the native sheet's, same spring, ω16 / ω18). */
+const HOLE=h=>`path(evenodd,'M0 0H375V${h}H0Z M36 10H72A12 12 0 0 1 72 34H36A12 12 0 0 1 36 10Z M100 10A12 12 0 1 1 100 34A12 12 0 1 1 100 10Z')`;   // the status bar's 2:04 is the Menu + Restart pill's place: cut out of overlays, the pills' own shapes
+/* header badges: the one shared set (preview/shared/reel), Hang's Figma exports, referenced by URL so an update there is picked up here; never copied */
+const ICONS={base:new URL('../shared/reel/',location.href).href,v:'?v=359'}   /* absolute: a url() in a custom property resolves against the sheet that reads it (reel.css) */,ico=f=>`<i class="rl-ico" style="--m:url(${ICONS.base+f+ICONS.v})"></i>`;
+const DOTS='<svg viewBox="0 0 24 24" style="left:0;filter:drop-shadow(0 0 1px rgba(0,0,0,.62))"><g fill="#fff"><circle cx="4" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="20" cy="12" r="2.5"/></g></svg>';
+const CROSS='<svg viewBox="0 0 24 24" style="left:44px"><path d="M6 6L18 18M18 6L6 18" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+function split(E,root){
+  const C=E.c,S=C.S,u=f=>S.d+f+(f.endsWith('.mp4')?'':'.webp')+S.v,n=C.n,top=C.top,up=top-44,m=C.m;
+  if(C.reelTap)root.classList.add('ic');   // In-Content: .mv above .uiu (live Away thumb over the grey slot)
+
+  const X={E,root,y:812,state:1,sd:0,vids:[],els:{}};
+  const img=(f,cls,st)=>`<img class="L ${cls}" alt="" src="${u(f)}" style="${st||''}">`;
+  const layer=(o,cls)=>{const h=o.h||812;return o.reel?`<div class="L rl ${cls}"><video muted playsinline loop preload="auto" disableremoteplayback poster="${u(o.reel)}" src="${u(o.reel+'.mp4')}"></video></div>`
+    :img(o.f,cls,(o.hole&&SQ?`clip-path:${HOLE(h)};`:'')+(o.h?`height:${o.h}px;`:''))+(o.patch?`<i class="L pt ${cls}" style="background:${o.patch}"></i>`:'')};
+  let h=C.surf.map(o=>layer(o,'sf')).join('');
+  if(C.fh)h+=`<div class="L fh sf" data-r="fh"><i class="cv"></i><p class="n">${C.fh.name}</p><i class="fd-ic fd-bd" style="left:${C.fh.bx}px;top:122px"></i><p class="s">Sponsored ·</p><i class="fd-ic fd-gl" style="left:137px;top:141px"></i></div>`;   // goes with the surface
+  if(C.hs)h+=`<div class="L hs sf" data-r="hs" style="top:${C.hs.y}px;height:${C.hs.h}px"><img alt="" src="${C.hs.src}" style="width:${C.hs.w}px;height:${C.hs.sh}px"></div>`;
+  if(C.mph){const M=C.mph,R=M.r,dt='<g fill="#65676B"><circle cx="3" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="13" cy="8" r="1.3"/></g>';
+    h+=`<div class="L mph sf" data-r="mph">`+
+      `<i class="av" style="left:10px;background-image:url(${u(M.av)})"></i><p class="n" style="left:38px">${M.name}</p><p class="s" style="left:38px">Sponsored</p><svg class="dt" style="left:162px" viewBox="0 0 16 16">${dt}</svg><p class="hl" style="left:10px">${M.hl}</p>`+
+      (R?`<i class="av" style="left:199px;background-image:url(${u(R.av)})"></i><p class="n" style="left:227px">${R.name}</p><p class="s" style="left:227px">Sponsored</p><svg class="dt" style="left:351px" viewBox="0 0 16 16">${dt}</svg><p class="hl" style="left:199px">${R.hl}</p>`:'')+
+      `</div><div class="mpv2 sf" style="left:${M.x2}px"><img class="mvp" alt="" src="${u(M.p2)}"><video muted playsinline loop preload="auto" disableremoteplayback poster="${u(M.p2)}" src="${u(M.v2+'.mp4')}"></video></div>`}
+  if(C.srh)h+=`<div class="srv sf" data-sq-off style="left:3.5px"><img class="mvp" alt="" src="assets/sr-p1.webp"><video muted playsinline preload="auto" disableremoteplayback poster="assets/sr-p1.webp" src="assets/sr-v1.mp4"></video></div>`+
+    `<div class="srv sf" data-sq-off style="left:189px"><img class="mvp" alt="" src="assets/sr-p2.webp"><video muted playsinline preload="auto" disableremoteplayback poster="assets/sr-p2.webp" src="assets/sr-v2.mp4"></video></div>`+
+    `<div class="L srh sf" data-r="srh"><i class="av" style="background-image:url(${u(C.srh.av)})"></i><p class="nm">${C.srh.name} <span>· Sponsored</span></p><p class="cp">${C.srh.cap}</p></div>`;
+  const vSrc=u(C.v||'v'+n+'.mp4'),pSrc=u(C.p||'p'+n),buSrc=u(C.bu||'bu'+n);
+  h+=FMSSBackdrop.html(buSrc,top,{attrs:' data-r="bu" style="display:none"'});
+  h+=`<div class="mv" data-r="mv"><img class="mvp" alt="" src="${pSrc}"><video muted playsinline loop preload="auto" disableremoteplayback poster="${pSrc}" src="${vSrc}"></video>`+
+    (C.reelTap?`<img class="mtp" data-r="mtp" alt="" src="../../js/play.webp?v=424">`:'')+`</div>`;
+  h+=`<button class="L btn hit" data-r="hit" type="button" aria-label="Open the ad in split screen" style="left:${C.tap[0]}px;top:${C.tap[1]}px;width:${C.tap[2]}px;height:${C.tap[3]}px"></button>`;
+  h+=(C.stay||[]).map(o=>layer(o,'st')).join('')+(C.out||[]).map(o=>layer(o,'ot')).join('');
+  /* a Reels ad's overlay, cut into head / ui / tab bar (preview/fmss-all/assets: exact crops of the Solution's own export, nothing redrawn):
+     the media band between head and tab bar is what lifts when the ad's media is tapped and the reel pauses (ui), while the head and the tab bar
+     stay put. On the Reels ad (C.ad), the Shop now CTA appears only after the user has exited split screen, so the details sit 48px lower
+     (above the Sponsored chip) until then. Organic surfaces have no ads, so they never get any of this. */
+  if(C.ui){const b=f=>`assets/${C.ui}-${f}.webp`+S.v;
+  h+=`<img class="L ot uih" data-r="uih" alt="" src="${b('head')}">`+   // the Reels header: status row, Video title, search and profile
+    `<img class="L ot uis" data-r="uis" alt="" src="${b('scrim')}" style="top:${UI_TOP}px">`+   // the band's gradient scrim: fixed, it never lifts
+    (C.ad
+      ?`<div class="L ot uiu" data-r="uiu" style="top:${UI_TOP}px;width:375px;height:253px" data-ui-bottom="${UI_BOTTOM[C.ui]}">`+
+        `<img class="L uiu-r" alt="" src="${b('ui')}" style="clip-path:polygon(316px 0,375px 0,375px 253px,316px 253px,316px 212px,0 212px,0 253px,316px 253px)">`+
+        `<img class="L uiu-d" data-r="uiud" alt="" src="${b('ui')}" style="clip-path:inset(84px 59px 92px 0);transform:translate3d(0,48px,0)">`+
+        `<img class="L uiu-c" data-r="uiucta" alt="" src="${b('ui')}" style="clip-path:inset(165px 59px 44px 0);opacity:0">`+
+        `</div>`
+      :`<img class="L ot uiu" data-r="uiu" alt="" src="${b('ui')}" style="top:${UI_TOP}px"${UI_BOTTOM[C.ui]!=null?` data-ui-bottom="${UI_BOTTOM[C.ui]}"`:''}>`)+   // the band's live content, the only thing a paused tap lifts (data-ui-bottom: drawn end, as vac-proto)
+    `<img class="L ot uib" data-r="uib" alt="" src="${b('bar')}" style="top:734px">`}   // the tab bar, which never lifts
+  /* the quiet play glyph the reel shows while a media tap has paused it (../shared/pause, as the VAC prototype): a 64px circle at 28% black */
+  if(C.ui)h+=`<div class="L uz" data-r="uz"><i data-r="pz"></i></div><i class="L rc" data-r="rc"></i>`;
+  if(C.cs)h+=`<div class="L ctlw off" data-r="ctlw" style="opacity:0"><i data-r="vsAt"></i></div>`;
+  if(!C.stories)h+=img('bo'+n,'bo',`height:${top}px;opacity:0;`+(SQ?`clip-path:${HOLE(top)}`:''));
+  else h+=img('bo'+n,'bo',`height:${top}px;opacity:0;`);   // Stories: bo3 is only the 'Swipe up to see more' line (design 638–652.5), as sol2 — fades in with the peek
+  if(C.stories)h+=`<div class="hd" data-r="hd"><i class="pb"></i><div class="meta"><img alt="" src="${u('av3')}"><div><div class="nm"><p class="rl-t rl-name">Away</p>${ico('verified.png')}</div><div class="sp">Sponsored</div></div></div><div class="ic">${DOTS}${CROSS}</div></div>`;
+  const xa=C.xAt||[325,46,44,44];
+  h+=`<button class="L btn splx" data-r="splx" type="button" aria-label="Close split screen" style="left:${xa[0]}px;top:${xa[1]}px;width:${xa[2]}px;height:${xa[3]}px"></button>`;
+  h+=`<div class="L iabh" data-r="sheetHost" style="width:375px;height:812px"></div>`;
+  const VW=!!(C.cs&&(C.fh||C.mph||C.srh));   // the expand viewer: the Feed ads (their post rows are the a image's)
+  if(VW){const A=u(C.srh?C.srh.av:C.mph?(C.mph.isAlt?C.mph.r.av:C.mph.av):C.surf[0].f),V=C.vw,esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;'),
+      act=(ic,ix,lab,lx)=>`<i class="vwi" style="left:${ix}px">${ic}</i><p class="vwal" style="left:${lx}px">${lab}</p>`;
+    h+=`<div class="L vwb" data-r="vwb"></div><div class="L vwo" data-r="vwo">`+
+      `<i class="vwav" style="background-image:url(${A})"></i><p class="vwn">${esc(V.name)}</p><img class="vwbd" alt="" src="assets/vw-badge.png">`+
+      `<p class="vwcap" data-r="vwcap">${esc(V.cap)}</p>`+
+      `<button class="btn vwcta" data-r="vwcta" type="button" data-sq-off>${esc(V.cta)}</button>`+
+      [1,2,3].map((n,i)=>`<img class="vwr" alt="" src="assets/vw-r${n}.png" style="left:${12+16*i}px">`).join('')+
+      `<p class="vwt" style="left:64px">171K</p><p class="vwt" style="right:12px">2K comments</p><i class="vwdv"></i>`+
+      act(VWI.like,36.5,'Like',62.5)+act(VWI.comment,143.5,'Comment',169.5)+act(VWI.share,281,'Share',307)+
+      `<button class="btn vwx" data-r="vwx" type="button" aria-label="Close full screen video"><img alt="" src="assets/vw-x.png"></button></div>`}
+  root.innerHTML=h;
+  const q=s=>root.querySelector(s),r=k=>root.querySelector(`[data-r="${k}"]`);
+  const els=X.els={sf:[...root.querySelectorAll('.sf')],sfImg:root.querySelector('img.sf'),sfPatch:[...root.querySelectorAll('.pt.sf,.fh.sf,.mph.sf,.srh.sf,.hs.sf')],bu:r('bu'),bo:q('.bo'),st:[...root.querySelectorAll('.st')],ot:[...root.querySelectorAll('.ot')],
+    mv:r('mv'),mtp:r('mtp'),hit:r('hit'),fh:r('fh'),hs:r('hs'),ctlw:r('ctlw'),hd:r('hd'),vwb:r('vwb'),vwo:r('vwo'),vwcap:r('vwcap'),splx:r('splx'),host:r('sheetHost'),
+    uiu:r('uiu'),uiud:r('uiud'),uiucta:r('uiucta'),rc:r('rc'),pz:r('pz')};els.bui=els.bu.firstChild;
+  X.vids=[...root.querySelectorAll('video')];X.video=els.mv.querySelector('video');X.v2=root.querySelector('.mpv2 video');
+  const mvp=els.mv.querySelector('.mvp');
+  if(mvp&&X.video&&!C.reelTap){const hideMvp=()=>{mvp.style.display='none'};if(X.video.readyState>=2)hideMvp();else X.video.addEventListener('loadeddata',hideMvp,{once:true})}
+  const setV=(v,t)=>{if(!v||!v.readyState)return;try{if(Math.abs(v.currentTime-t)>.05)v.currentTime=t}catch(_){}};
+  if(C.vStart!=null){const s0=()=>setV(X.video,C.vStart);X.video.addEventListener('loadedmetadata',s0);s0()}
+  if(C.mph){
+    X.mpTurn=0;X.mpElapsed=0;X.mpLastT=0;   // 0 = left (Nike) plays 6s, 1 = right (Artifox) plays 6s (starts & parks at 10.7s)
+    X.mpLeft=C.mph.isAlt?X.v2:X.video;
+    X.mpRight=C.mph.isAlt?X.video:X.v2;
+    const parkR=()=>setV(X.mpRight,10.7);
+    X.mpRight.addEventListener('loadedmetadata',parkR);parkR();
+    const onTime=()=>{if(cur!==X||X.state!==1||X.vw)return;
+      const now=performance.now(),dt=X.mpLastT?Math.min(500,now-X.mpLastT):0;X.mpLastT=now;
+      const act=X.mpTurn?X.mpRight:X.mpLeft,idl=X.mpTurn?X.mpLeft:X.mpRight;
+      if(!idl.paused)idl.pause();
+      if(!act.paused)X.mpElapsed+=dt;
+      if(X.mpElapsed>=6000){X.mpElapsed=0;act.pause();if(X.mpTurn){setV(act,10.7);setV(idl,0)}else{setV(act,1);setV(idl,10.7)}X.mpTurn=1-X.mpTurn;vidSync()}};
+    X.mpLeft.addEventListener('timeupdate',onTime);
+    X.mpRight.addEventListener('timeupdate',onTime);
+  }
+  if(C.srh){
+    const srVids=[...root.querySelectorAll('.srv video')];
+    X.srList=[srVids[0],srVids[1],X.video];
+    X.srTurn=0;X.srElapsed=0;X.srLastT=0;   // 0 = post 1 (4s, freezes at end), 1 = post 2 (4s, freezes at end), 2 = Nike ad
+    const nextSr=()=>{if(X.srTurn>=2)return;const act=X.srList[X.srTurn];act.pause();X.srElapsed=0;X.srLastT=0;X.srTurn++;vidSync()};
+    const onSrTime=()=>{if(cur!==X||X.state!==1||X.vw)return;
+      const now=performance.now(),dt=X.srLastT?Math.min(500,now-X.srLastT):0;X.srLastT=now;
+      const act=X.srList[X.srTurn];
+      X.srList.forEach((v,i)=>{if(i!==X.srTurn&&!v.paused)v.pause()});
+      if(X.srTurn<2){
+        if(!act.paused)X.srElapsed+=dt;
+        if(act.ended||(act.duration&&act.currentTime>=act.duration-.08)||X.srElapsed>=4000)nextSr();
+      }};
+    srVids.forEach((v,i)=>{v.addEventListener('timeupdate',onSrTime);v.addEventListener('ended',()=>{if(cur===X&&X.state===1&&!X.vw&&X.srTurn===i)nextSr()})});
+    X.video.addEventListener('timeupdate',onSrTime);
+  }
+  if(C.alt){const altRoot=document.createElement('div');altRoot.className='xp';altRoot.dataset.i='mp-alt';xps.appendChild(altRoot);
+    X.alt=split({tab:E.tab,group:E.group,name:'Watch & Message',variant:E.variant,from:'Marketplace · Business Messages',c:C.alt},altRoot);
+    X.alt.alt=X}
+  if(els.hd)['pb','meta','ic'].forEach(k=>els[k]=els.hd.querySelector('.'+k));
+
+  /* the sheet */
+  const hooks={
+    render:o=>{X.y=o.y;X.sd=o.sd||0;render(X);if(X.E.c.reelTap)vidSync()},
+    x:()=>{   // × on the full-screen destination: a CTA open closes back to the surface it opened over (Feed · the viewer); else to Feed
+      if(X.ctaFrom==='vw'){X.vwCta=false;X.ctaFrom=null;X.vwOff=true;X.vwT0=performance.now();X.vs&&X.vs.enterSplit();render(X);vwPlay(X);X.sheet.go(1,{w:16})}   // off the bottom (the reverse of its entry), the viewer stays
+      else if(X.ctaFrom==='feed')X.sheet.go(1,{w:16});
+      else if(X.vw){X.vwCta=false;vwFeed(X)}
+      else{X.vs&&X.vs.leaveSplit();X.sheet.go(1,{w:16})}},
+    state:s=>{const prev=X.state;X.state=s;if(prev>1&&s===1)X.hadSplit=true;els.splx.classList.toggle('on',s===2);els.hit.classList.toggle('off',s!==1);if(els.hs)els.hs.classList.toggle('off',s!==1);
+      if(C.stories){clearTimeout(X.stTm);if(s===2)X.stTm=setTimeout(()=>X.stS.to(1,{w:9.5}),64);else X.stS.to(0,{w:16})}
+      if(s===2&&X.vwCta){X.vwCta=false;X.ctaFrom=null;X.vs&&X.vs.enterSplit();render(X);vwPlay(X);say(E.name+', full screen video')}
+      else if(s===2&&X.vs&&X.vs.since()==null)X.vs.enterSplit();
+      if(s===1){if(!(X.vw&&X.vwOff))X.vs&&X.vs.leaveSplit();if(prev>1){if(C.mph){X.mpTurn=C.mph.isAlt?1:0;X.mpElapsed=0;X.mpLastT=0}if(C.srh){X.srTurn=2;X.srElapsed=0;X.srLastT=0}render(X);vidSync()}}},
+    opened:s=>{if(s>=2)X.hadSplit=true;if(s===2&&X.vwOff){X.vwOff=false}if(s===2&&X.vs&&X.vs.since()==null)X.vs.enterSplit();if(s>=2)render(X);vidSync();say(s===2?E.name+', split screen':E.name+', full screen')},
+    closed:()=>{X.ctaFrom=null;if(X.vw&&(X.vwCta||X.vwOff)){X.vwCta=false;X.vwOff=true;X.vwT0=performance.now();X.vs&&X.vs.enterSplit();render(X);vwPlay(X);say(E.name+', full screen video')}else{X.vs&&X.vs.leaveSplit();if(C.mph){X.mpTurn=C.mph.isAlt?1:0;X.mpElapsed=0;X.mpLastT=0}if(X.vs&&X.vs.paused())X.vs.togglePause();vidSync();say(E.name+', '+E.tab)}}};
+  if(C.sheet.iab){
+    const P=C.sheet,web=P.pageY?`<div class="web" style="height:${P.pageH}px;overflow:hidden"><img alt="${P.alt}" src="${u(P.page)}" style="top:-${P.pageY}px;height:812px"></div>`
+      :`<div class="web"><img alt="${P.alt}" src="${P.page}" style="height:${P.pageH}px"></div>`;
+    X.sheet=FMSSIAB.create({host:els.host,y2:top,label:'In-app browser (IAB): '+P.iab,url:P.iab,headers:{full:P.full||u(P.fullFrom)},handle:true,shift:'p',
+      web,webH:P.pageH,onRender:hooks.render,onState:hooks.state,onOpened:hooks.opened,onClosed:hooks.closed,onClose:()=>{if(!(X.vw&&X.vwOff))X.vs&&X.vs.leaveSplit()},onX:()=>hooks.x(),
+      wheelTo:(e,d,apply)=>{if(apply(d)&&e.cancelable)e.preventDefault()}});
+    if(P.fullFrom){const hf=X.sheet.panel.querySelector('.iab-hf');hf.style.objectFit='cover';hf.style.objectPosition='0 -46px'}   // the full header: c's own header rows (46-92)
+  }else X.sheet=nativeSheet({host:els.host,y2:top,u,n,P:C.sheet,label:E.name,hooks});
+
+  /* live player controls: ONE shared VideoScrubber for split and the fullscreen viewer (Hang). Seeks, tap to pause, expand/collapse,
+     pause and mute in VAC's 44px icon cells, FMSS's 2080ms hold. It lives in .ctlw and rides the live video box's bottom edge — never a
+     second copy that hides/shows. Expand opens the viewer; the same cell collapses back once the viewer is up (glyph swaps to vw-ctl). */
+  if(C.cs&&VS){X._ctlSplit=u(C.ci);X._ctlView=VW?'assets/vw-ctl.png':X._ctlSplit;X.vs=VS.create({video:X.video,icons:X._ctlSplit,trackY:top-14,className:'ctl',tapToPause:true,pauseButton:true,muteButton:true,iconBox:{size:44},timeX:24,
+    ...(VW?{onExpand:()=>{}}:{})});r('vsAt').replaceWith(X.vs.el);
+    if(els.ctlw){const b=m.b[1]+m.b[3];els.ctlw.style.setProperty('--ctl-b',b+'px');els.ctlw.style.left=m.b[0]+'px';els.ctlw.style.top=m.b[1]+'px';els.ctlw.style.width=m.b[2]+'px';els.ctlw.style.height=m.b[3]+'px'}
+    /* persistent expand/collapse hit over cell 0 — outside the fading .vs-f so it answers after idle fade */
+    if(VW){const ex=X.vs.el.querySelector('.vs-e'),hit=document.createElement('button');hit.type='button';hit.className='ctl-ex';hit.setAttribute('aria-label','Expand');
+      if(ex){hit.style.left=ex.style.left;hit.style.top=ex.style.top;hit.style.width=ex.style.width;hit.style.height=ex.style.height;ex.style.pointerEvents='none'}
+      X.vs.el.appendChild(hit);X._ctlEx=hit}}
+  /* the Feed ads' expand cell answers while the split screen is still travelling in as well as once it has settled: the shared strip's own
+     button only takes a tap while its clock runs, which starts when the sheet arrives, so the same 44px cell gets the tap here and the
+     viewer opens the moment the sheet settles (vwOpen holds it) */
+  if(VW&&X._ctlEx){const ex=X._ctlEx;let ep=null;
+    ex.addEventListener('pointerdown',e=>{if(e.button>0)return;ep={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false}});
+    ex.addEventListener('pointermove',e=>{if(ep&&e.pointerId===ep.id&&Math.hypot(e.clientX-ep.x,e.clientY-ep.y)>10)ep.moved=true});
+    ex.addEventListener('pointercancel',()=>{ep=null});
+    ex.addEventListener('pointerup',e=>{const p=ep;ep=null;if(!p||e.pointerId!==p.id||p.moved||performance.now()-p.t>600)return;
+      if((X.state!==2&&!X.vw)||X.vwS.busy)return;
+      if(X.vw){vwBack(X);return}   // collapse works even after the idle fade (Hang)
+      vwOpen(X)})}   // open even while the sheet is still travelling in (vwOpen holds it)
+    // (the Reels and In-Content split screens were never meant to have one: no path to the full-screen surface, so pause and mute only)
+  /* DUAL-BASED split screen on a sponsor-labelled Reels AD (C.ad): two panes, ad above and IAB below. It is reached by DWELL at C.adDwell
+     (2.4s of playing), never by a media tap. A media tap is organic behaviour: the reel pauses, its overlay band lifts and the scrubber
+     comes up with the quiet play glyph (../shared/pause, the VAC prototype's own affordance), and while it is paused the dwell clock
+     stops, so a paused reel never falls into the split screen on its own. In split screen a tap pauses and resumes, as the other ads'
+     strip does. Its strip carries no expand cell: this surface has no full-screen viewer of its own */
+  if(C.ui){
+    // on the In-Content ad the reel a tap pauses is the organic video behind the banner, not the banner's own thumbnail
+    X.pz=FMSSPause.mount(els.pz,{video:()=>C.reelTap?(root.querySelector('.rl video')||X.video):X.video,at:els.rc,bar:734,
+      lift:()=>C.reelTap?[els.uiu,els.mv]:[els.uiu]});   // media band rises; In-Content banner thumb (.mv) rides with it (same translate)
+    /* a media tap while the surface is still full screen: pause the reel, lift its band, bring up the scrubber and the quiet play glyph,
+       and hold the video paused (vidSync leaves a pz.paused video alone). A second tap resumes and lets all of it go at once */
+    X.mediaTap=()=>{if(X.state!==1||X.sheet.busy)return;
+      const on=!X.pz.on,v=(C.reelTap?(root.querySelector('.rl video')||X.video):X.video);
+      X.pz.set(on,true);if(on)v.pause();else{const q=v.play();q&&q.catch(()=>{})}
+      if(X.dwellPause)X.dwellPause(on);say(X.E.name+(on?', reel paused':', reel playing'))};
+  }
+  /* the Reels AD's dwell (C.adDwell): watched for that long the split screen comes by itself — the video shrinks into it, the IAB rises and
+     the video keeps playing. A media tap that pauses the reel stops the clock where it is and resumes it from there, so a paused reel never
+     falls into the split screen behind the viewer's back */
+  if(C.adDwell){let t=null,t0=0,left=C.adDwell;
+    X.dwellPause=on=>{if(on){if(t){left=Math.max(0,left-(performance.now()-t0));clearTimeout(t);t=null}}else X.adDwellArm()};
+    /* Arm even while the menu is still closing after a pick (menuOpen true for ~80ms).
+       Stories dwell checks !menuOpen at fire time; Reels used to bail at arm time and never started. */
+    X.adDwellArm=()=>{clearTimeout(t);t=null;if(X.state!==1||(X.pz&&X.pz.on)||!cur||cur!==X)return;t0=performance.now();
+      t=setTimeout(()=>{t=null;if(X.state===1&&!(X.pz&&X.pz.on)&&!menuOpen&&cur===X)open(X)},Math.max(0,left))};
+    X.adDwellClear=()=>{clearTimeout(t);t=null;left=C.adDwell};
+  }
+  if(VW)r('vwcta').addEventListener('click',e=>{e.stopPropagation();vwCta(X)});
+  X.vw=0;X.vwS=SP(()=>X.vw,v=>{X.vw=v;render(X)});X.bdg=1;X.bdS=SP(()=>X.bdg,v=>{X.bdg=v;render(X)});
+  X.stBo=0;X.stTm=0;X.stS=SP(()=>X.stBo,v=>{X.stBo=v;render(X)});
+  if(VW)r('vwx').addEventListener('click',e=>{e.stopPropagation();vwFeed(X)});
+
+  /* the surface: a tap on the ad opens split screen; a Story also takes a swipe up (the sheet follows the finger) */
+  let hp=null;
+  els.hit.addEventListener('pointerdown',e=>{if(e.button>0||X.state!==1||X.sheet.busy)return;const [lx,ly]=ptOf(e);hp={id:e.pointerId,y:e.clientY,x:e.clientX,lx,ly,moved:false,drag:false};try{els.hit.setPointerCapture(e.pointerId)}catch(_){}});
+  els.hit.addEventListener('pointermove',e=>{if(!hp||e.pointerId!==hp.id)return;const dx=e.clientX-hp.x,dy=e.clientY-hp.y;if(Math.hypot(dx,dy)>10)hp.moved=true;
+    if(C.swipeUp&&!hp.drag&&dy<-8&&-dy>Math.abs(dx)){hp.drag=true;X.sheet.dragStart(hp.y,hp.id,scale())}
+    if(hp.drag)X.sheet.dragMove(e.clientY)});
+  const hitUp=e=>{if(!hp||e.pointerId!==hp.id)return;const p=hp;hp=null;
+    if(p.drag){if(e.type==='pointercancel')X.sheet.dragMove(p.y);X.sheet.dragEnd();return}
+    if(e.type==='pointerup'&&!p.moved){
+      if(C.stories){if(X.hadSplit&&p.lx>=114&&p.lx<=260&&p.ly>=648&&p.ly<=704)openFull(X);return}   // Stories: SHOP NOW sticker (after split screen exit) → full screen IAB; split screen is dwell / swipe up only
+      if(C.mph){
+        const wantAlt=p.lx>=187.5,isAlt=!!C.mph.isAlt;
+        let T=X;
+        if(wantAlt!==isAlt&&X.alt){
+          T=X.alt;T.reset();
+          try{T.mpLeft.currentTime=X.mpLeft.currentTime;T.mpRight.currentTime=X.mpRight.currentTime}catch(_){}
+          X.root.classList.remove('on');X.vids.forEach(v=>v.pause());
+          cur=T;T.root.classList.add('on');render(T);
+        }
+        T.mpTurn=wantAlt?1:0;T.mpElapsed=0;T.mpLastT=0;
+        if(p.ly>=T.E.c.m.a[1]+T.E.c.m.a[3])openFull(T);else open(T);
+        vidSync();return;
+      }
+      if(C.ad){const l=X.pz?X.pz.lift:0;if(X.hadSplit&&p.lx>=12&&p.lx<=315&&p.ly+l>=650&&p.ly+l<=686)openFull(X);else X.mediaTap()}
+      else if((C.fh||C.srh)&&p.ly>=C.m.a[1]+C.m.a[3])openFull(X);   // Feed footer / CTA row → destination full screen
+      else open(X)}};   // Feed media (and every other surface hit) → split screen, unchanged
+  els.hit.addEventListener('pointerup',hitUp);els.hit.addEventListener('pointercancel',hitUp);
+  els.hit.addEventListener('click',e=>{if(e.detail===0&&!C.stories)open(X)});   // keyboard
+  /* split screen: a swipe down on the video takes the sheet down with it (to the surface); a tap is the controls' tap to pause */
+  let mp=null;
+  els.mv.addEventListener('pointerdown',e=>{if(e.button>0)return;mp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),sheet:false};try{els.mv.setPointerCapture(e.pointerId)}catch(_){}});
+  addEventListener('pointermove',e=>{if(!mp||e.pointerId!==mp.id)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){const p=mp;mp=null;if(p.sheet)X.sheet.dragEnd();return}
+    const dx=e.clientX-mp.x,dy=e.clientY-mp.y;
+    if(!mp.sheet&&!X.vw&&X.state===2&&!X.sheet.busy&&dy>8&&dy>Math.abs(dx)){mp.sheet=true;X.sheet.dragStart(e.clientY,mp.id,scale())}
+    if(mp.sheet)X.sheet.dragMove(e.clientY)},true);
+  const mvUp=e=>{if(!mp||e.pointerId!==mp.id)return;const p=mp;mp=null;   // the viewer takes no drag in any direction (Hang 2026-11-05): only its collapse cell / Escape go back to split
+  if(p.sheet){if(e.type==='pointercancel')X.sheet.dragMove(p.y);X.sheet.dragEnd()}};
+  addEventListener('pointerup',mvUp,true);addEventListener('pointercancel',mvUp,true);
+  /* the In-Content surface's own reel: a media tap is organic behaviour (pause, lift, scrubber), never the split screen. The banner row
+     above it is that surface's only way in (its .hit), so the two never overlap */
+  if(C.reelTap){const rl=root.querySelector('.rl'),rv=rl&&rl.querySelector('video');let rp=null;
+    if(rv){rl.addEventListener('pointerdown',e=>{if(e.button>0||X.state!==1||X.sheet.busy)return;rp={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});
+      rl.addEventListener('pointermove',e=>{if(rp&&e.pointerId===rp.id&&Math.hypot(e.clientX-rp.x,e.clientY-rp.y)>10)rp.moved=true});
+      rl.addEventListener('pointercancel',()=>{rp=null});
+      rl.addEventListener('pointerup',e=>{const p=rp;rp=null;if(!p||e.pointerId!==p.id||p.moved||X.state!==1)return;
+        X.reelHeld=!X.pz.on;X.mediaTap()})}}
+  if(els.hs){
+    const hsEl=els.hs,hsImg=hsEl.firstChild,HMAX=C.hs.w-375;
+    let hx=0,hd=null;
+    const setHx=v=>{hx=v;hsImg.style.transform=`translate3d(${hx.toFixed(2)}px,0,0)`};
+    const hxS=SP(()=>hx,setHx);
+    hsEl.addEventListener('pointerdown',e=>{if(e.button>0||X.state!==1||X.sheet.busy)return;hxS.stop();const k=scale();hd={id:e.pointerId,c0:e.clientX,x0:hx,sc:k,moved:false,s:[[performance.now(),hx]]};try{hsEl.setPointerCapture(e.pointerId)}catch(_){}});
+    hsEl.addEventListener('pointermove',e=>{if(!hd||e.pointerId!==hd.id)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){const d=hd;hd=null;const tgt=clamp(hx,-HMAX,0);if(Math.abs(hx-tgt)>.3)hxS.to(tgt,{w:16});return}
+      const dx=e.clientX-hd.c0;if(Math.abs(dx)>4)hd.moved=true;
+      const v=hd.x0+dx/hd.sc;
+      setHx(v>0?FMSSIAB.rb(v,375):v<-HMAX?-HMAX-FMSSIAB.rb(-HMAX-v,375):v);
+      const now=performance.now();hd.s.push([now,hx]);while(hd.s.length>2&&now-hd.s[0][0]>100)hd.s.shift()});
+    const hsEnd=e=>{if(!hd||e.pointerId!==hd.id)return;const d=hd;hd=null;
+      if(!d.moved&&e.type==='pointerup'){openFull(X);return}
+      const A=d.s[0],B=d.s[d.s.length-1],vx=B[0]-A[0]>0?(B[1]-A[1])/((B[0]-A[0])/1000):0,tgt=clamp(hx+vx*.16,-HMAX,0);
+      if(Math.abs(hx-tgt)>.3)hxS.to(tgt,{w:16});else if(hx!==tgt)setHx(tgt)};
+    hsEl.addEventListener('pointerup',hsEnd);hsEl.addEventListener('pointercancel',hsEnd);
+    hsEl.addEventListener('wheel',e=>{if(X.state!==1||X.sheet.busy||hd)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,n=clamp(hx-d,-HMAX,0);if(Math.abs(n-hx)<.5)return;if(e.cancelable)e.preventDefault();hxS.stop();setHx(n)},{passive:false});
+    X.hsReset=()=>{hxS.stop();hd=null;setHx(0)};
+  }
+  els.splx.addEventListener('click',e=>{e.stopPropagation();close(X)});
+  /* on Dwell (Stories): the peek opens by itself once the Story has been watched for a moment, once per pick; a tap or a swipe up opens it sooner */
+  let dw=0;X.dwell=()=>{clearTimeout(dw);if(C.dwell)dw=setTimeout(()=>{if(cur===X&&!menuOpen&&X.state===1&&!hp&&!(X.pz&&X.pz.on))open(X)},C.dwell)};
+  X.dwellClear=()=>clearTimeout(dw);
+  /* the Reels ad arms its own dwell whenever its surface comes into view, and clears it when the sheet opens or the surface resets */
+  if(C.adDwell){X.dwell=()=>{clearTimeout(dw);X.adDwellArm()}}
+  if(C.reelTap)X.reelVideo=root.querySelector('.rl video');
+  X.reset=()=>{X.sheet.reset();X.hadSplit=false;X.ctaFrom=null;X.vwOff=false;X.vwT0=null;X.bdS&&X.bdS.stop();X.bdg=1;clearTimeout(dw);clearTimeout(X.stTm);X.stS&&X.stS.stop();X.stBo=0;X.vwArm=null;X.adDwellClear&&X.adDwellClear();X.pz&&X.pz.on&&X.pz.set(false);X.vwS.stop();X.reelHeld=false;X.vw=0;X.vwFit=0;X.vwCta=false;hp=mp=null;X.hsReset&&X.hsReset();X.mpElapsed=0;X.mpLastT=0;X.srTurn=0;X.srElapsed=0;X.srLastT=0;X.vs&&X.vs.leaveSplit();if(X.vs&&X.vs.paused())X.vs.togglePause();X.vids.forEach(v=>setV(v,(X.mpRight&&v===X.mpRight)||(C.vStart!=null&&v===X.video)?10.7:0));X.y=812;X.sd=0;render(X)};
+  render(X);
+  return X;
+}
+/* the Feed header's icons: at Figma's x, or just after the live text (2px clear) where this device's font sets it wider; measured once it is on screen */
+function fhFit(X){const C=X.E.c,f=X.els.fh,k=scale(),wn=f.querySelector('.n').getBoundingClientRect().width,ws=f.querySelector('.s').getBoundingClientRect().width;
+  if(!wn||!k)return;X.fhOk=1;
+  f.querySelector('.fd-bd').style.left=Math.max(C.fh.bx,Math.round(60+wn/k+2))+'px';f.querySelector('.fd-gl').style.left=Math.max(137,Math.round(60+ws/k+2))+'px'}
+/* the viewer's details, measured once on screen: the badge 4px after the live name (fallback 175); the caption clamped to 2 lines, cut at a
+   word and closed with '… See more' when the copy runs longer */
+function vwFit(X){const o=X.els.vwo,k=scale(),n=o.querySelector('.vwn').getBoundingClientRect().width;if(!n||!k)return;X.vwFit=1;
+  o.querySelector('.vwbd').style.left=Math.round(60+n/k+4)+'px';
+  const c=X.els.vwcap,t=X.E.c.vw.cap,W=t.split(' ');c.style.maxHeight='none';c.textContent=t;
+  const cut=!/[.!?]$/.test(t);   // copy that stops mid-word (as the Feed image shows it, itself cut): its last fragment is dropped, the cut shown
+  if(cut||c.offsetHeight>40){let lo=0,hi=W.length-(cut?1:0);const fit=m=>{c.innerHTML=W.slice(0,m).join(' ').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'…<span> See more</span>';return c.offsetHeight<=40};
+    while(lo<hi){const m=(lo+hi+1)>>1;if(fit(m))lo=m;else hi=m-1}fit(lo)}
+  c.style.maxHeight=''}
+function open(X){if(X.state!==1||X.sheet.busy)return;X.dwellClear&&X.dwellClear();if(X.pz&&X.pz.on){X.pz.set(false);X.reelHeld=false}X.sheet.go(2,{w:16})}   // drop a paused-reel lift before the morph (banner thumb must start from its surface box)
+/* the viewer: split (vw 0) -> full-bleed video (vw 1), the surface -> split shared-element lerp run backwards from the split rect, the close spring (ω16, ζ 1) both ways */
+/* the Feed ads' expand cell answers the moment the split screen is up, as the Reels and In-Content cells do: while the sheet is still
+   travelling into split the tap is held and the viewer opens the instant it settles, so the cell never reads as a dead press */
+function vwOpen(X){if(X.state!==2||X.vwS.busy||X.vw)return;const go=()=>{X.vs&&X.vs.enterSplit();X.bdS.to(0,{w:32});X.vwS.to(1,{w:16,onDone:()=>{X.vwT0=performance.now();X.vs&&X.vs.enterSplit();say(X.E.name+', full screen video')}})};
+  if(!X.sheet.busy)return go();if(X.vwArm)return;X.vwArm=()=>{if(cur!==X||X.state!==2||X.vw||X.vwS.busy)return;go()};
+  const wait=()=>{if(!X.vwArm)return;if(cur!==X||X.state!==2){X.vwArm=null;return}
+    if(X.sheet.busy)requestAnimationFrame(wait);else{const f=X.vwArm;X.vwArm=null;f()}};requestAnimationFrame(wait)}
+function vwPlay(X){if(X.vs&&X.vs.paused())X.vs.togglePause();const p=X.video.play();p&&p.catch(()=>{})}   // always resume: the viewer CTA pauses the element directly
+/* the viewer's own expand cell: the video shrinks back into the split screen's box (the same spring, the reverse of vwOpen) */
+function vwBack(X){if(!X.vw||X.vwS.target===0)return;X.bdS.stop();X.bdg=0;X.vwT0=null;
+  X.vs&&X.vs.enterSplit();   // shared bar stays up for the whole collapse spring; idle hold+fade restarts from here once landed
+  /* g stays 0 while k moves: p=a·g=0 → box() is the live video rect, so the colour rides with the video and is never taller (Hang).
+     One grow spring to the 734 rest starts when the collapse lands — no early-arm / mid-spring reveal hitch (Hang 2026-11-05 choppy). */
+  if(X.vwOff||X.vwCta||X.ctaFrom==='vw'){X.vwOff=false;X.vwCta=false;X.ctaFrom=null;X.sheet.go(2,{w:16,load:false})}   // a viewer CTA's destination left off the bottom: the sheet rises back into split with the video
+  X.vwS.to(0,{w:16,onDone:()=>{X.bdS.to(1,{w:16});vwPlay(X);say(X.E.name+', split screen')}})}
+/* the X: all the way back to the Feed (the sheet leaves split for its closed stop as the video settles into it, then the video to the surface) */
+function vwClose(X){vwBack(X)}   // the viewer's collapse (its cell, Escape): back to split
+function vwFeed(X){if(!X.vw)return;if(X.vwOff||X.vwCta||X.ctaFrom==='vw'){X.vwOff=false;X.vwCta=false;X.ctaFrom='feed';X.bdS.stop();X.bdg=1;X.vwT0=null;X.vs&&X.vs.leaveSplit();X.sheet.go(1,{w:16});X.vwS.to(0,{w:16,onDone:()=>{if(!X.sheet.busy)X.ctaFrom=null;render(X);say(X.E.name+', '+X.E.tab)}});return}
+  vwBack(X);X.sheet.go(1,{w:16,onDone:()=>say(X.E.name+', '+X.E.tab)})}
+/* the CTA: the in-app browser opens over the paused viewer, full screen; its × closes back to the viewer (hooks.x); swipe / Escape stay on their own handlers */
+function vwCta(X){if(!X.vw||X.vwS.busy||X.sheet.busy||X.vwCta)return;X.vwCta=true;X.ctaFrom='vw';X.vs&&X.vs.leaveSplit();X.video.pause();render(X);X.sheet.go(3,{w:16,why:'cta',entry:'cta'});say(X.E.name+', in-app browser')}
+/* Feed ad footer: open the destination full screen from Feed (same go(3) path as the viewer's CTA); media taps keep using open() → split */
+function openFull(X){if(X.state!==1||X.sheet.busy)return;X.dwellClear&&X.dwellClear();X.adDwellClear&&X.adDwellClear();X.ctaFrom='feed';render(X);X.sheet.go(3,{w:16,why:'cta',entry:'cta'});say(X.E.name+', full screen')}
+function close(X){if(X.state!==2||X.vw)return;X.vs&&X.vs.leaveSplit();X.sheet.go(1,{w:16})}
+
+/* every layer from the sheet's y (the Solution loops' A / B / C recipe, the poses read live) */
+function render(X){
+  const C=X.E.c,e=X.els,top=C.top,m=C.m,y=X.y;
+  /* a CTA open (X.ctaFrom) is a layer over the surface it came from: the surface keeps its pose (Feed a 0 · viewer), only the sheet moves */
+  const a=X.ctaFrom==='feed'?0:(X.vwOff&&X.vw>0)||X.ctaFrom==='vw'?1:clamp((812-y)/(812-top)),c=clamp((top-y)/(top-44));
+  const sA=a<1?'1':'0',pA=a<1&&(!e.sfImg||e.sfImg.complete)?'1':'0';e.sf.forEach(l=>l.style.opacity=sA);e.sfPatch.forEach(l=>l.style.opacity=pA);
+  if(e.sfImg&&!e.sfImg.complete&&!X.sfWait){X.sfWait=1;e.sfImg.addEventListener('load',()=>{X.sfWait=0;render(X)},{once:true})}
+  if(e.fh&&!X.fhOk)fhFit(X);
+  /* Stories (Hang / Solution 2): SHOP NOW (ao3) fades out first; "Swipe up to see more" (bo3, 638–652.5) slides up 18px and fades in gracefully
+     as the IAB peek settles. */
+  if(C.stories){
+    const aoA=clamp(1-a/.55);
+    e.ot.forEach(l=>{l.style.opacity=(aoA*aoA).toFixed(3);l.style.transform='';l.style.clipPath=X.hadSplit?'':'inset(0 0 600px 0)'});
+    if(e.bo){
+      if(X.sheet&&X.sheet.drag){clearTimeout(X.stTm);X.stS.stop();X.stBo=clamp((a-.2)/.8)*(1-clamp(c/.35))}
+      const sb=clamp((X.stBo||0)*(1-clamp(c/.35))),eb=sb*sb*(3-2*sb);
+      e.bo.style.opacity=eb.toFixed(3);
+      e.bo.style.transform=`translate3d(0,${(18*(1-eb)).toFixed(2)}px,0)`;
+    }
+  }else{
+    if(e.bo)e.bo.style.opacity=a.toFixed(3);
+    e.ot.forEach(l=>l.style.opacity=(1-a).toFixed(3));
+    if(e.uiud)e.uiud.style.transform=X.hadSplit?'':'translate3d(0,48px,0)';
+    if(e.uiucta)e.uiucta.style.opacity=X.hadSplit?'1':'0';
+  }
+  /* shared element: the playing video's box travels the surface rect → the split-screen rect (x, y, w, h, per-corner radius, smoothing) */
+  const ar=Array.isArray(m.ar)?m.ar:[m.ar||0,m.ar||0,m.ar||0,m.ar||0],x0=lerp(m.a[0],m.b[0],a),y0=lerp(m.a[1],m.b[1],a),w=lerp(m.a[2],m.b[2],a),h=lerp(m.a[3],m.b[3],a);
+  let R=ar.map(v=>+lerp(v,16,a).toFixed(2)),sm=lerp(m.asm||0,.6,a);
+  const k=X.vw||0;let vx=x0,vy=y0,vw=w,vh=h;
+  if(k>0){const fh=375*m.a[3]/m.a[2];vx=lerp(x0,0,k);vy=lerp(y0,219+(375-fh)/2,k);vw=lerp(w,375,k);vh=lerp(h,fh,k);R=R.map(v=>+lerp(v,0,k).toFixed(2));sm=lerp(sm,m.asm||0,k)}
+  const mv=e.mv.style;mv.left=vx.toFixed(2)+'px';mv.top=vy.toFixed(2)+'px';mv.width=vw.toFixed(2)+'px';mv.height=vh.toFixed(2)+'px';
+  const mvRest=(a<.001||a>.999)&&(k<.001||k>.999),key=[mvRest?1:0,vw,vh,...R].map(v=>v.toFixed(1)).join();
+  if(key!==X.rk){X.rk=key;if(mvRest&&!C.srh&&SQ&&R.some(v=>v>.05)){mv.clipPath=`path('${sqP(+vw.toFixed(2),+vh.toFixed(2),R,sm)}')`;mv.borderRadius=''}else{mv.clipPath='';mv.borderRadius=R.map(v=>v+'px').join(' ')}}
+  /* the backdrop: p=a·g out of the video's LIVE box [vx,vy,vw,vh] (radii R, smoothing sm) to the 375×734 canvas (split↔Feed: g=1).
+     split↔viewer: g=0 while k moves so p=0 and box() is exactly the live video rect (colour rides with it, never taller); on land one
+     g spring (ω16) eases out to the 734 rest; into the viewer g retracts (ω32) as the video grows. Image stays screen-fixed; only the
+     clip-path reveals the box (FMSSBackdrop.clip). During the viewer bu sits ABOVE .vwb: the black only recedes, it never reveals it. */
+  const g=X.bdg==null?1:X.bdg,grid=!!(C.mph||C.srh),p=a*g,B=FMSSBackdrop.box([vx,vy,vw,vh],R,p),bs=e.bu.style;
+  bs.display=a>0.001?'block':'none';   // keep laid out for the whole open / close (no display:none snap on the last split→feed frames)
+  bs.opacity=k>0?'1':(a*a).toFixed(3);
+  if(a>0){e.bui.style.transform='';
+    const bk=[B.x,B.y,B.w,B.h,...B.R,sm,p].map(v=>(+v).toFixed(2)).join();
+    if(bk!==X.bk){X.bk=bk;bs.clipPath=a>0.001?FMSSBackdrop.clip(B,mvRest?sm:0):'inset(0 100% 100% 0)';bs.borderRadius='';bs.left=bs.top='0';bs.width='375px';bs.height='734px'}}   // p=0 still clips to the live video box (not a fully-hidden inset) so the land→grow spring has no hidden→visible jump
+  if(e.mtp)e.mtp.style.opacity=(1-a).toFixed(3);   // Contained play glyph: surface thumb only (hides as the banner grows into split)
+  /* shared controls: ride the live video box (Hang). Split rest keeps the feed→split lift; once k>0 the wrapper IS the live
+     video rect so the bar tracks its bottom edge 1:1 — visible for the whole spring (no a·(1−k) hide, no second scrubber). Idle
+     fade is VideoScrubber's own 2080+320 once landed. Expand glyph: ci (outward) in split, vw-ctl (inward) in the viewer. */
+  if(e.ctlw&&X.vs){const sb=C.m.b[1]+C.m.b[3],on=a>0.001&&(c<.99||(k>0&&!X.vwCta)),ride=k>0||grid;
+    e.ctlw.classList.toggle('off',!on||(X.state===1&&!X.vw)||(c>.05&&!(k>0&&!X.vwCta)));
+    e.ctlw.style.setProperty('--ctl-b',sb+'px');
+    if(ride){e.ctlw.style.left=vx.toFixed(2)+'px';e.ctlw.style.top=vy.toFixed(2)+'px';e.ctlw.style.width=vw.toFixed(2)+'px';e.ctlw.style.height=vh.toFixed(2)+'px'}
+    else{e.ctlw.style.left=C.m.b[0]+'px';e.ctlw.style.top=C.m.b[1]+'px';e.ctlw.style.width=C.m.b[2]+'px';e.ctlw.style.height=C.m.b[3]+'px'}
+    e.ctlw.style.opacity=on?(k>0&&!X.vwCta?'1':((grid?clamp((a-.8)/.2):a)*(1-clamp(c/.2))).toFixed(3)):'0';e.ctlw.style.zIndex=k>0?'8':'';
+    X.vs.el.style.transform=ride?'':`translate3d(0,${(C.cs*(1-a)).toFixed(2)}px,0)`;
+    const ic=k>0?(X._ctlView||X._ctlSplit):X._ctlSplit;if(ic&&ic!==X._ctlIc){X._ctlIc=ic;X.vs.el.querySelectorAll('.vs-i').forEach(el=>{el.style.backgroundImage=`url('${ic}')`})}
+    if(X._ctlEx)X._ctlEx.setAttribute('aria-label',k>0?'Collapse':'Expand')}
+  /* the viewer's layers: black (.vwb) under the collapsing backdrop so the colour rides with the video; video and post rows over both;
+     the bottom sheet (host, 10) is the front layer over them all, never under the player: opening the viewer it slides down off the bottom
+     in front of the growing video (offset (812−y)·k, so parked below the screen in the settled viewer), collapsing it rises and covers the
+     shrinking video and its chrome. A CTA's page (vwCta) or a sheet already off (vwOff) moves by its own spring, no offset. Cleared at k 0. */
+  if(e.vwb){const on=k>0,page=on&&X.vwCta;e.vwb.style.display=e.vwo.style.display=on?'block':'none';e.vwb.style.opacity=k.toFixed(3);e.vwo.style.opacity=k.toFixed(3);
+    e.host.style.zIndex=on?'10':'';e.host.style.transform=on&&!page&&!X.vwOff?`translate3d(0,${((812-y)*k).toFixed(2)}px,0)`:'';e.vwb.style.zIndex=on?'5':'';e.bu.style.zIndex=on?'6':'';e.mv.style.zIndex=on?'7':'';e.vwo.style.zIndex=on?'8':'';if(on&&!X.vwFit)vwFit(X)}
+  if(e.hd){e.pb.style.transform=`translateX(${(12*a).toFixed(2)}px) scaleX(${lerp(1,327/351,a).toFixed(4)})`;e.meta.style.transform=`translateX(${(12*a).toFixed(2)}px)`;e.ic.style.transform=`translateX(${(-12*a).toFixed(2)}px)`}
+  /* the Menu pill's tone: the status bar under it (surface tone → the split screen's dark backdrop → full screen's light header) */
+  X.tone=lerp(lerp(lerp(C.tone,0,a),1,C.sheet.iab?X.sd:c),0,X.vwCta?0:k);
+  if(X===cur){pill(X.tone);chrome(X);syncRestart(X);homeTell(menuOpen&&!picked)}
+}
+let homeS=null;function homeTell(h){if(h===homeS)return;homeS=h;if(parent!==window)parent.postMessage({type:'proto-state',home:h},'*')}
+/* the device chrome, from the experience on screen: the IAB's status icons with its white status band (sd); the home bar black once a
+   light sheet is under it (its edge past 803), else the surface's tone (light Feed: black, dark Reels / Stories: white) */
+const dcSb=$('dcSb'),dcHm=$('dcHm');
+function chrome(X){const C=X.E.c,v=X.vwCta?0:(X.vw||0);   // under the CTA's page the sheet's own chrome takes over
+  dcSb.style.opacity=Math.max(C.sheet.iab?X.sd:0,v).toFixed(3);dcSb.classList.toggle('sb-dark',!(v>0));   // the viewer: white icons
+  const k=Math.max(C.tone,clamp((803-X.y)/5))*(1-v),g=Math.round(255*(1-k));dcHm.style.background=`rgb(${g},${g},${g})`}
+
+/* ---------- the native sheet: the Solution's sheet image (bl) and full screen (c), on the shared spring with the IAB's drag rules ----------
+   Same stops (812 · split line · 44), springs (ω16 open / close, ω18 split ↔ full, ζ .82 into split), 1:1 drag with a velocity +
+   position snap and a flick that always moves one stop, tap the sheet for full, × (full) back to split: FMSSIAB's behaviour, its look the Solution's. */
+function nativeSheet(o){
+  const Y1=812,Y2=o.y2,Y3=44,u=o.u,n=o.n,P=o.P,host=o.host,hk=o.hooks,d=P.d,H=812-Y2,K=P.kb,SMAX=P.smax||0,GH=812+SMAX,HB=P.hb||92;   // HB: close-button bar bottom in c's coords
+  const F=K?K.c0:P.foot[0];   // c's last row the group draws: its bottom chrome (footer / composer + keyboard) is .nf's
+  const c0=d>Y3?18/(18+d-Y3):0;   // c at which the group's top edge has uncovered c's row d (bl's top)
+  const cI=`<img alt="" src="${u('c'+n)}">`;
+  const ttl=P.title?`<p class="n-ttl">${P.title}</p>`:'',extI=P.ext?`<img class="n-ext" alt="" src="${P.ext}" style="top:772px;height:222px">`:'',
+    bodyI=P.body?`<img class="n-body" alt="" src="${P.body.src}" style="top:${P.body.y}px;height:${P.body.h}px;background:${P.sc}">`:'';   // the page's own full-length content (Figma), from under its nav to its end
+  host.innerHTML=`<div class="L ns off" role="dialog" aria-label="${o.label}" style="background:${P.sc}"><i></i></div>`+
+    `<div class="L ng" style="height:${GH}px;clip-path:inset(0 0 ${812-F}px 0)">${cI}${extI}${bodyI}<i class="L pt" style="background:${P.cs}"></i><img class="ngb" alt="" src="${u('bl'+n)}" style="top:${d}px;height:${H}px;clip-path:inset(18px 0 ${H-P.be}px 0)"><i class="ngh" style="top:${d}px;background:${P.sc}"></i>${ttl}</div>`+
+    (K?`<div class="L nf nfc" style="clip-path:inset(${K.c0}px 0 ${812-K.k0}px 0)">${cI}${K.caret?FMSSCaret.html(...K.caret):''}<img class="nfb" alt="" src="${u('bl'+n)}" style="top:${K.c0-K.b0}px;height:${H}px"></div>`+
+       `<div class="L nf nfk" style="clip-path:inset(${K.k0}px 0 0 0)">${cI}<i class="nfu" style="background:${K.bg}"></i></div>`
+      :`<div class="L nf" style="clip-path:inset(${F}px 0 0 0)">${cI}<i class="nfu" style="background:${P.foot[1]}"></i></div>`)+
+    `<i class="L cs" style="background:${P.cs};opacity:0"></i>`+
+    `<img class="L ct" alt="" src="${u('c'+n)}" style="clip-path:inset(0 0 768px 0);opacity:0"><img class="L cn" alt="" src="${u('c'+n)}" style="clip-path:inset(${Y3}px 0 ${812-HB}px 0);opacity:0">${P.title?`<p class="n-ttl ct-ttl" style="opacity:0">${P.title}</p>`:''}<i class="L pt ct-pt" style="background:${P.cs};opacity:0"></i>`+
+    `<button class="L btn nx" type="button" aria-label="Close full screen"></button>`;
+  const q=k=>host.querySelector(k),ns=q('.ns'),hb=ns.firstChild,ng=q('.ng'),ngb=q('.ngb'),ngh=q('.ngh'),nf=q('.nf'),nfb=q('.nfb'),nfk=q('.nfk'),
+    cs=q('.cs'),ct=q('.ct'),cn=q('.cn'),ctTtl=q('.ct-ttl'),ctPt=q('.ct-pt'),nx=q('.nx'),ck=q('.ios-caret'),ngTtl=q('.ng .n-ttl');
+  let y=Y1,state=1,rk='',ngk='',cnk='',entry=null,pr=0;   // pr: page scroll (<0 scrolled down to 4th row, >0 top rubber-band pull)
+  const prS=SP(()=>pr,v=>{pr=v;render()});
+  function render(){
+    const c=clamp((Y2-y)/(Y2-Y3)),up=Y2-Y3;
+    /* the sheet's surface: 1:1 with the finger, its top corners 16 → 0 into full screen (as the IAB's), the handle out with them */
+    ns.style.transform=`translate3d(0,${y.toFixed(2)}px,0)`;hb.style.opacity=(1-c).toFixed(3);
+    const R=+(16*(1-c)).toFixed(1);if(R+''!==rk){rk=R+'';ns.style.borderRadius=R>.05?`${R}px ${R}px 0 0`:''}
+    /* the content group: bl's rows sit on c's (bl[r] = c[r + d]); split → full it closes that offset (d → 0 at the top's 44) as the sheet rises,
+       so the split pose lands exactly on the full screen; clipped to the sheet, under its 18px handle strip */
+    const oy=y-d+(d-Y3)*c,T=Math.max(0,y+18*(1-c)-oy),pin=Math.abs(pr)>.05,ngClip=`inset(${(pin?Math.max(T,HB-Math.min(pr,0)):T).toFixed(2)}px 0 ${Math.max(GH-F+pr,GH-F-SMAX).toFixed(2)}px 0)`;
+    /* the pinned nav bar (c's rows 44–HB, over the moving page): it rides the sheet (oy), so a press while the sheet is still on its way up to
+       full holds it on the sheet, cut at the sheet's top edge as the group is (T); at rest oy is 0, under the status bar */
+    const cnClip=`inset(${Math.max(Y3,T).toFixed(2)}px 0 ${812-HB}px 0)`,cnT=`translate3d(0,${oy.toFixed(2)}px,0)`;
+    ng.style.transform=`translate3d(0,${(oy+pr).toFixed(2)}px,0)`;
+    if(ngClip!==ngk){ngk=ngClip;ng.style.clipPath=ngClip}
+    if(cnClip!==cnk){cnk=cnClip;cn.style.clipPath=cnClip}
+    cn.style.transform=cnT;if(ctTtl)ctTtl.style.transform=cnT;   // scrolling or pulling: the nav bar (and its title) pinned, the page below moves; the status bar is ct's
+    /* bl and its 18px handle strip (the sheet colour, over c's own header and ×) dissolve out together, once the clip has uncovered that strip
+       (c0: where the top edge reaches c's row d; at once where bl sits above c's header, d <= 44), so c's × fades in whole, never cut */
+    const bo=(1-clamp((c-c0)/.4)).toFixed(3);ngb.style.opacity=ngh.style.opacity=bo;
+    if(K){   /* Messenger: the keyboard rises from the bottom edge with c; the composer stays docked at the sheet's bottom until the keyboard meets it.
+         Both paint only while the sheet is up (split and full screen: the composer docks under the replies in split); closed (Feed) they
+         must not paint — otherwise the "Write a message…" bar sits on the Feed. */
+      const kt=812-(812-K.k0)*c,ctp=y>Y2?y+K.b0:Math.min(Y2+K.b0,kt-(K.k0-K.c0));   // below split it rides with the sheet (off the bottom with it), never docked over the Feed or viewer
+      nf.style.transform=`translate3d(0,${(ctp-K.c0).toFixed(2)}px,0)`;nfb.style.opacity=(1-clamp(c/.3)).toFixed(3);
+      nfk.style.transform=`translate3d(0,${(kt-K.k0).toFixed(2)}px,0)`;
+      const show=y<Y1-.5;   // closed (Feed, or the viewer with its CTA gone) it never paints
+      nf.style.opacity=show?'1':'0';nfk.style.opacity=show?'1':'0';nf.style.visibility=show?'':'hidden';nfk.style.visibility=show?'':'hidden';
+      if(!show&&ck&&ck._ck){ck._ck.cancel();ck._ck=null}
+    }else nf.style.transform=`translate3d(0,${((812-F)*(1-clamp((c-.2)/.8))).toFixed(2)}px,0)`;   // the footer: the IAB toolbar's rule
+    cs.style.transform=`translate3d(0,${(up*(1-c)).toFixed(2)}px,0)`;cs.style.opacity=c>=.99?'1':'0';ct.style.opacity=ctPt.style.opacity=c.toFixed(3);cn.style.opacity=pin?'1':'0';if(ctTtl)ctTtl.style.opacity=pin?'1':'0';if(ngTtl)ngTtl.style.opacity=pin?'0':'1';   /* one title: the pinned copy while the page is moving, the scrolling copy only at rest */
+    hk.render({y,sd:0});
+  }
+  function setState(s){state=s;ns.classList.toggle('off',s===1);nx.classList.toggle('on',s===3);ns.setAttribute('aria-hidden',s===1?'true':'false');if(s!==3&&ck&&ck._ck){ck._ck.cancel();ck._ck=null}hk.state(s)}
+  const yS=SP(()=>y,v=>{y=v;render()});
+  function go(s,op={}){
+    const from=state,target=s===1?Y1:s===2?Y2:Y3;
+    if(s===1)entry=null;else if(from===1||'entry' in op)entry=op.entry||null;
+    if(s!==3&&(pr||prS.busy)){prS.stop();pr=0}
+    setState(s);
+    if(ck&&s===3&&from!==3)FMSSCaret.start(ck);   // the composer's caret: steady as the keyboard comes up, then the iOS blink (../shared/caret)
+    yS.to(target,{v:op.v||0,w:op.w!=null?op.w:s===1?16:18,z:op.z||1,onDone:()=>{if(s===1)hk.closed();else hk.opened(s)}});
+    if(from===1&&s===1)hk.closed();
+  }
+  let drag=null;
+  function sheetStart(cy,id,sc){yS.stop();drag={id,y0:y,c0:cy,from:state,moved:false,sc:sc||scale(),s:[[performance.now(),y]]}}
+  function dragStart(cy,id,sc){
+    const k=sc||scale(),ly=(cy-host.getBoundingClientRect().top)/k;
+    if(state===3){prS.stop();drag={id,c0:cy,p0:pr,pull:true,sc:k,moved:false};return}   /* one full screen for every entry (a CTA open or expanded from split), from the moment full is chosen (a press while it is still on its way up never catches the sheet): the nav stays, a drag anywhere moves the page beneath it, never the bar; pulled down past the top, an expanded one hands over to the sheet (dragMove) */
+    if(entry==='cta')return;
+    sheetStart(cy,id,k)}
+  function dragMove(cy){if(!drag)return;
+    if(drag.pull){const v=drag.p0+(cy-drag.c0)/drag.sc;if(Math.abs(cy-drag.c0)>4)drag.moved=true;
+      if(v>0&&drag.p0>=0&&entry!=='cta'){const {id,sc,c0}=drag;drag=null;pr=0;render();sheetStart(c0,id,sc);drag.moved=true;dragMove(cy);return}
+      pr=v>0?FMSSIAB.rb(v,812-HB):v<-SMAX?-SMAX-FMSSIAB.rb(-SMAX-v,812-HB):v;render();return}
+    let v=drag.y0+(cy-drag.c0)/drag.sc;if(Math.abs(cy-drag.c0)>4)drag.moved=true;
+    if(v<Y3)v=Y3-FMSSIAB.rb(Y3-v,Y1-Y3);y=Math.min(Y1,v);render();const now=performance.now();drag.s.push([now,y]);while(drag.s.length>2&&now-drag.s[0][0]>100)drag.s.shift()}
+  function dragEnd(){
+    if(!drag)return;const d=drag;drag=null;
+    if(d.pull){const tgt=clamp(pr,-SMAX,0);if(Math.abs(pr-tgt)>.3)prS.to(tgt,{w:16});else if(pr!==tgt){pr=tgt;render()}return}   // snap back to [−SMAX, 0]
+    if(!d.moved){if(d.from===2)return go(3);return yS.to(d.from===3?Y3:d.from===2?Y2:Y1,{w:18})}
+    const A=d.s[0],B=d.s[d.s.length-1],v=B[0]-A[0]>0?(B[1]-A[1])/((B[0]-A[0])/1000):0,proj=y+v*.18;
+    const cands=d.from===3?[[3,Y3],[2,Y2]]:[[3,Y3],[2,Y2],[1,Y1]];
+    let best=cands[0];for(const c of cands)if(Math.abs(proj-c[1])<Math.abs(proj-best[1]))best=c;
+    if(Math.abs(v)>600){const want=clamp(d.from+(v>0?-1:1),1,3);if(!(d.from===3&&want<2)&&((v>0&&best[0]>want)||(v<0&&best[0]<want)))best=cands.find(c=>c[0]===want)||best}
+    go(best[0],{v,z:best[0]===2?.82:1,w:best[0]===1||d.from===1?16:18});
+  }
+  let own=null;
+  ns.addEventListener('pointerdown',e=>{if(e.button>0||state===1)return;if(e.pointerType==='mouse'){const s=getSelection&&getSelection();if(s&&s.rangeCount)s.removeAllRanges()}own=e.pointerId;try{ns.setPointerCapture(e.pointerId)}catch(_){}dragStart(e.clientY,e.pointerId,scale())});
+  const mine=e=>own!=null&&e.pointerId===own&&drag&&drag.id===own;
+  const release=()=>{const id=own;own=null;if(drag&&drag.id===id)dragEnd()};
+  addEventListener('pointermove',e=>{if(!mine(e))return;if(e.pointerType==='mouse'&&!(e.buttons&1))return release();dragMove(e.clientY)},true);
+  const upH=e=>{if(mine(e))release();else if(own!=null&&e.pointerId===own)own=null};
+  addEventListener('pointerup',upH,true);addEventListener('pointercancel',upH,true);
+  ns.addEventListener('lostpointercapture',e=>{if(mine(e)&&e.pointerType==='mouse'&&!(e.buttons&1))release()});
+  addEventListener('blur',()=>{if(own!=null&&drag)release()});
+  ['selectstart','dragstart'].forEach(t=>addEventListener(t,e=>{if(own!=null&&drag)e.preventDefault()},true));
+  if(SMAX>0)ns.addEventListener('wheel',e=>{if(state!==3||drag)return;const n=clamp(pr-e.deltaY,-SMAX,0);if(Math.abs(n-pr)<.5)return;if(e.cancelable)e.preventDefault();prS.stop();pr=n;render()},{passive:false});
+  nx.addEventListener('click',()=>hk.x?hk.x():go(2));
+  function reset(){yS.stop();prS.stop();pr=0;drag=null;entry=null;own=null;y=Y1;setState(1);render()}
+  reset();
+  return {Y1,Y2,Y3,get y(){return y},get state(){return state},get busy(){return yS.busy},get drag(){return drag},go,dragStart,dragMove,dragEnd,reset,setY:v=>{yS.stop();y=v;render()}};
+}
+
+/* ---------- the Menu pill + Restart button: iOS background blur over light (#F4F4F5, black) and dark (translucent white) status bars ---------- */
+const mpEl=$('menuBtn'),mpLt=mpEl.querySelector('.lt'),mpDk=mpEl.querySelector('.dk');
+const rpEl=$('restartBtn'),rpLt=rpEl.querySelector('.lt'),rpDk=rpEl.querySelector('.dk'),rpSvg=rpEl.querySelector('svg');
+let lastTone=-1,rpBusy=false,rpTm=0;
+function pill(t){const k=+clamp((t-.35)/.3).toFixed(3);if(k===lastTone)return;lastTone=k;mpLt.style.opacity=rpLt.style.opacity=k;mpDk.style.opacity=rpDk.style.opacity=1-k;const g=Math.round(20+(255-20)*(1-k));mpEl.style.color=rpEl.style.color=`rgb(${g},${g},${g})`}
+function syncRestart(X){
+  if(rpBusy)return;
+  const past=!!(X&&!menuOpen&&(X.state>1||X.y<811.5||X.vw>0.01||X.vwCta||X.ctaFrom));
+  if(!past){clearTimeout(rpTm);rpTm=0;rpEl.classList.remove('on');return}
+  if(rpEl.classList.contains('on')||rpTm)return;
+  rpTm=setTimeout(()=>{rpTm=0;if(!rpBusy&&cur===X&&!menuOpen&&(X.state>1||X.y<811.5||X.vw>0.01||X.vwCta||X.ctaFrom))rpEl.classList.add('on')},RM.matches?0:640);
+}
+rpEl.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!cur||rpBusy||!rpEl.classList.contains('on'))return;
+  clearTimeout(rpTm);rpTm=0;rpBusy=true;
+  rpEl.classList.remove('on');
+  if(!RM.matches&&rpSvg.animate){
+    const a=rpSvg.animate([{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],{duration:1488,easing:'cubic-bezier(.22,1,.36,1)'});
+    a.onfinish=()=>{rpBusy=false;syncRestart(cur)};
+  }else{
+    rpBusy=false;
+  }
+  let X=cur;
+  if(X.E.c.mph&&X.E.c.mph.isAlt&&X.alt){
+    X.reset();X.root.classList.remove('on');X.vids.forEach(v=>v.pause());
+    X=cur=X.alt;X.root.classList.add('on');
+  }
+  X.reset();vidSync();X.dwell();say(X.E.name+', restarted');
+});
+
+/* ---------- switching: every experience is built once (on its first pick) and reset to its start state on every pick ---------- */
+const built=new Map();let cur=null,curI=-1,xpAn=[];
+function show(i,fade){
+  const E=EXP[i];let X=built.get(i);
+  if(!X){const root=document.createElement('div');root.className='xp';root.dataset.i=i;xps.appendChild(root);X=E.build(E,root);built.set(i,X)}
+  const activate=()=>{
+    xpAn.forEach(a=>a.cancel());xpAn=[];
+    const prev=cur&&cur!==X?cur:null;
+    X.reset();cur=X;curI=i;X.root.classList.add('on');X.root.style.zIndex=prev?'2':'';X.root.style.opacity='';
+    clearTimeout(rpTm);rpTm=0;rpBusy=false;rpEl.classList.remove('on');
+    render(X);vidSync();X.dwell();
+    if(menuOpen)syncMenu();
+    phone.dataset.xp=i;say(E.name+' '+E.variant+', '+E.tab);
+    if(prev){
+      if(fade&&!RM.matches&&X.root.animate){
+        prev.root.style.zIndex='1';
+        const a=X.root.animate([{opacity:0},{opacity:1}],{duration:384,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+        xpAn=[a];
+        a.onfinish=()=>{if(prev!==cur){prev.root.classList.remove('on');prev.root.style.zIndex='';prev.reset();prev.vids.forEach(v=>v.pause())}X.root.style.zIndex='';a.cancel();xpAn=[]};
+      }else{prev.root.classList.remove('on');prev.root.style.zIndex='';prev.reset();prev.vids.forEach(v=>v.pause());X.root.style.zIndex=''}
+    }
+  };
+  const im=X.els.sfImg;
+  if(im&&!im.complete){im.decode().then(activate,activate)}else activate();
+}
+/* preload every experience's surface image after boot so switching menu options never flashes an undecoded surface */
+requestAnimationFrame(()=>EXP.forEach(E=>{if(!E.c||!E.c.surf)return;const S=E.c.S;E.c.surf.forEach(o=>{if(o.f){const im=new Image();im.src=S.d+o.f+'.webp'+S.v}})}));
+
+/* ---------- the menu: tree-branch list grouped by surface with Facebook icons (data-driven from EXP) ---------- */
+const mm=$('mm'),mmCard=$('mmCard'),mmBg=$('mmBg'),mmLs=$('mmLs');
+const tabs=TABS.filter(t=>EXP.some(E=>E.tab===t));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const nameHTML=s=>{const k=s.lastIndexOf('& ');return k<0?`<b>${esc(s)}</b>`:esc(s.slice(0,k+2))+'<b>'+esc(s.slice(k+2))+'</b>'};
+const FB_ICONS={
+  Feed:'<svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M8.98974 23.0002H7.92962C6.5755 23.0002 5.45886 23.0003 4.57511 22.8814C3.64728 22.7567 2.82785 22.4847 2.17174 21.8286C1.51563 21.1725 1.24366 20.3531 1.11892 19.4253C1.0001 18.5415 1.00013 17.4249 1.00017 16.0708L1.00008 11.77C0.999104 10.032 0.998423 8.82315 1.52803 7.76393C2.05764 6.70471 3.02513 5.97995 4.41609 4.93795L6.64866 3.26363C7.763 2.42785 8.66868 1.74856 9.46377 1.28575C10.2931 0.803007 11.092 0.5 12.0002 0.5C12.9083 0.5 13.7072 0.803007 14.5366 1.28575C15.3317 1.74856 16.2373 2.42784 17.3517 3.26363L19.5842 4.93795C20.9752 5.97995 21.9427 6.70471 22.4723 7.76393C23.0019 8.82315 23.0012 10.032 23.0003 11.77L23.0002 16.0707C23.0002 17.4249 23.0002 18.5415 22.8814 19.4253C22.7567 20.3531 22.4847 21.1725 21.8286 21.8286C21.1725 22.4847 20.3531 22.7567 19.4252 22.8814C18.5415 23.0003 17.4249 23.0002 16.0707 23.0002H15.0103C15.0068 23.0002 15.0034 23.0002 15 23.0002H9C8.99658 23.0002 8.99316 23.0002 8.98974 23.0002ZM7.80017 4.9C8.97467 4.01912 9.7876 3.41141 10.4699 3.01425C11.1295 2.63033 11.575 2.5 12.0002 2.5C12.4254 2.5 12.8709 2.63033 13.5304 3.01425C14.2127 3.41141 15.0257 4.01912 16.2002 4.9L18.2002 6.4C19.8508 7.63794 20.3915 8.07453 20.6834 8.65836C20.9754 9.24219 21.0002 9.93677 21.0002 12V16.0002C21.0002 17.4427 20.998 18.4239 20.8993 19.1588C20.8043 19.8648 20.637 20.1918 20.4144 20.4144C20.1918 20.637 19.8648 20.8043 19.1587 20.8993C18.4239 20.9981 17.4427 21.0002 16.0002 21.0002L16 14.5002C16 13.1195 14.8807 12.0002 13.5 12.0002H10.5C9.11929 12.0002 8 13.1195 8 14.5002V21.0002C6.55761 21.0002 5.57639 20.9981 4.8416 20.8993C4.13555 20.8043 3.80853 20.637 3.58595 20.4144C3.36338 20.1918 3.19601 19.8648 3.10109 19.1588C3.00229 18.4239 3.00017 17.4427 3.00017 16.0002V12C3.00017 9.93677 3.02497 9.24219 3.31689 8.65836C3.6088 8.07453 4.14958 7.63794 5.80017 6.4L7.80017 4.9ZM14 21.0002H10V14.5002C10 14.2241 10.2239 14.0002 10.5 14.0002H13.5C13.7761 14.0002 14 14.2241 14 14.5002V21.0002Z"/></svg>',
+  Reels:'<svg class="ic" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/><path d="M2.5 8H21.5M7.5 2.2L9.5 8M14.5 2.2L16.5 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.6 11.45C10.1 11.15 9.5 11.5 9.5 12.08V16.92C9.5 17.5 10.1 17.85 10.6 17.55L14.85 15.13C15.35 14.84 15.35 14.16 14.85 13.87L10.6 11.45Z" fill="currentColor"/></svg>',
+  Stories:'<svg class="ic" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="14" height="17" rx="3.5" stroke="currentColor" stroke-width="2"/><path d="M10 7.75V13.25M7.25 10.5H12.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 6.5V17.5C21 20.2614 18.7614 22.5 16 22.5H7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  Marketplace:'<svg class="ic" viewBox="0 0 24 24"><g transform="translate(-205.418 -11)"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M207.006 14.2272C207.402 12.9053 208.619 12 209.999 12H224.837C226.217 12 227.434 12.9053 227.83 14.2272L228.646 16.946C228.826 17.5476 228.918 18.1723 228.918 18.8004C228.918 20.2251 228.345 21.5159 227.417 22.4552C227.418 22.47 227.418 22.485 227.418 22.5V27.0705C227.418 28.4247 227.418 29.5413 227.299 30.4251C227.174 31.3529 226.903 32.1723 226.246 32.8284C225.59 33.4845 224.771 33.7565 223.843 33.8812C222.959 34.0001 221.843 34 220.489 34H214.347C212.993 34 211.877 34.0001 210.993 33.8812C210.065 33.7565 209.246 33.4845 208.59 32.8284C207.933 32.1723 207.661 31.3529 207.537 30.4251C207.418 29.5413 207.418 28.4247 207.418 27.0706L207.418 22.5C207.418 22.4849 207.418 22.4699 207.419 22.455C206.491 21.5156 205.918 20.2247 205.918 18.8C205.918 18.1722 206.01 17.5477 206.19 16.9464L207.006 14.2272ZM215.418 32H219.418V28.5C219.418 28.2239 219.194 28 218.918 28H215.918C215.642 28 215.418 28.2239 215.418 28.5V32ZM221.418 31.9981V28.5C221.418 27.1193 220.299 26 218.918 26H215.918C214.537 26 213.418 27.1193 213.418 28.5V31.9981C212.5 31.9929 211.81 31.9731 211.259 31.8991C210.553 31.8042 210.226 31.6368 210.004 31.4142C209.781 31.1916 209.614 30.8646 209.519 30.1586C209.42 29.4237 209.418 28.4425 209.418 27V23.7161C209.951 23.9003 210.523 24.0004 211.118 24.0004C212.302 24.0004 213.394 23.6039 214.268 22.9379C215.142 23.6039 216.234 24.0004 217.418 24.0004C218.602 24.0004 219.694 23.6039 220.568 22.9379C221.442 23.6039 222.534 24.0004 223.718 24.0004C224.313 24.0004 224.885 23.9003 225.418 23.7162V27C225.418 28.4425 225.416 29.4237 225.317 30.1586C225.222 30.8646 225.055 31.1916 224.832 31.4142C224.61 31.6368 224.283 31.8042 223.577 31.8991C223.026 31.9731 222.336 31.9929 221.418 31.9981ZM209.999 14C209.502 14 209.064 14.3259 208.921 14.8019L208.106 17.5211C207.981 17.936 207.918 18.3668 207.918 18.8C207.918 20.5674 209.351 22.0004 211.118 22.0004C212.074 22.0004 212.93 21.5828 213.518 20.9168C213.708 20.7017 213.981 20.5785 214.268 20.5785C214.555 20.5785 214.828 20.7017 215.018 20.9168C215.606 21.5828 216.462 22.0004 217.418 22.0004C218.374 22.0004 219.23 21.5828 219.818 20.9168C220.008 20.7017 220.281 20.5785 220.568 20.5785C220.855 20.5785 221.128 20.7017 221.318 20.9168C221.906 21.5828 222.762 22.0004 223.718 22.0004C225.485 22.0004 226.918 20.5677 226.918 18.8004C226.918 18.367 226.855 17.9359 226.73 17.5207L225.914 14.8019C225.772 14.3259 225.334 14 224.837 14H209.999Z"/></g></svg>',
+  Search:'<svg class="ic" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="7.5" stroke="currentColor" stroke-width="2"/><path d="M16 16L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+mmLs.innerHTML=tabs.map(t=>{let rows='',allOff=true;EXP.forEach((E,i)=>{if(E.tab!==t)return;if(!E.disabled)allOff=false;
+  rows+=`<button class="btn mm-it${E.sub?' two':''}${E.disabled?' off':''}" type="button"${E.disabled?' disabled aria-disabled="true"':` data-i="${i}"`} aria-label="${esc(t)}: ${esc(E.name)}${E.sub?' ('+esc(E.sub)+')':''}, ${esc(E.variant)}"><span class="lf"><span class="nm">${nameHTML(E.name)}</span>${E.sub?`<span class="mm-sub">${esc(E.sub)}</span>`:''}</span><span class="vr">${esc(E.variant)}</span></button>`});
+  return `<div class="mm-grp" data-tab="${esc(t)}"><div class="mm-parent${allOff?' off':''}">${FB_ICONS[t]||''}<span>${esc(t)}</span></div><div class="mm-children">${rows}</div></div>`}).join('');
+function syncMenu(){const activeTab=picked&&EXP[curI]&&EXP[curI].tab;
+  mm.classList.toggle('init',!picked);
+  mmLs.querySelectorAll('.mm-grp').forEach(g=>g.querySelector('.mm-parent').classList.toggle('active',g.dataset.tab===activeTab));
+  mmLs.querySelectorAll('.mm-it').forEach(b=>b.classList.toggle('cur',picked&&+b.dataset.i===curI))}
+let menuOpen=false,picked=false,mAn=[],mmSq=false,pickTm=0;
+function setMenuNow(on){clearTimeout(pickTm);pickTm=0;mAn.forEach(a=>a.cancel());mAn=[];menuOpen=on;if(on)syncMenu();phone.classList.toggle('menu-on',on);mm.classList.toggle('on',on);mpEl.setAttribute('aria-expanded',on?'true':'false');homeTell(on&&!picked)}
+function openMenu(){if(menuOpen)return;clearTimeout(pickTm);pickTm=0;menuOpen=true;syncMenu();phone.classList.add('menu-on');mm.classList.add('on');mpEl.setAttribute('aria-expanded','true');homeTell(!picked);
+  mAn.forEach(a=>a.cancel());
+  mmCard.style.transformOrigin='36px -48px';
+  const o={duration:RM.matches?0:448,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'};
+  mAn=[
+    mmCard.animate([{opacity:0,transform:'translate3d(-8px,-14px,0) scale(.84)',filter:'blur(10px)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0px)'}],o),
+    mmBg.animate([{opacity:0},{opacity:1}],{duration:RM.matches?0:384,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})
+  ];say('Menu')}
+function closeMenu(viaPick){if(!menuOpen)return;clearTimeout(pickTm);pickTm=0;menuOpen=false;phone.classList.remove('menu-on');mpEl.setAttribute('aria-expanded','false');homeTell(false);
+  mAn.forEach(a=>a.cancel());
+  mmCard.style.transformOrigin=viaPick?'50% 50%':'36px -48px';
+  const dur=RM.matches?0:(viaPick?448:384),ease='cubic-bezier(.22,1,.36,1)',o={duration:dur,easing:ease,fill:'both'};
+  const endKf=viaPick
+    ?{opacity:0,transform:'translate3d(0,0,0) scale(1.05)',filter:'blur(12px)'}
+    :{opacity:0,transform:'translate3d(-6px,-10px,0) scale(.86)',filter:'blur(8px)'};
+  mAn=[
+    mmCard.animate([{opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0px)'},endKf],o),
+    mmBg.animate([{opacity:1},{opacity:0}],o)
+  ];
+  mAn[0].onfinish=()=>{if(!menuOpen){mm.classList.remove('on');mmCard.style.transformOrigin='';mAn.forEach(a=>a.cancel());mAn=[]}}}
+mpEl.addEventListener('click',e=>{e.stopPropagation();openMenu()});
+$('mmX').addEventListener('click',()=>{if(picked)closeMenu(false)});
+mmBg.addEventListener('click',()=>{if(picked)closeMenu(false)});
+mmLs.querySelectorAll('.mm-it:not(.off)').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i,b)));
+function pick(i,btn){
+  clearTimeout(pickTm);picked=true;curI=i;syncMenu();
+  if(btn&&!RM.matches&&btn.animate){
+    btn.animate([{transform:'scale(.97)'},{transform:'scale(1.015)',offset:.55},{transform:'scale(1)'}],{duration:160,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  show(i,true);
+  pickTm=setTimeout(()=>{pickTm=0;closeMenu(true)},RM.matches?0:80);
+}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menuOpen){if(picked)closeMenu();return}if(!cur)return;
+  if(cur.vw){if(cur.state===3)cur.sheet.go(1,{w:16});else vwFeed(cur)}
+  else if(cur.state===3)cur.sheet.go(cur.ctaFrom==='feed'?1:2);else if(cur.state===2)close(cur)});
+
+/* ---------- video: the current experience's videos play while the phone is on screen ---------- */
+let seen=false,held=false,AUTO=null;
+function vidSync(){if(!cur)return;const full=document.documentElement.classList.contains('embed-full');
+  const on=(seen||demoClock.hosted||full)&&!document.hidden&&!held&&!(window.demoClock&&demoClock.paused),C=cur.E.c;
+  cur.vids.forEach(v=>{const vsHeld=v===cur.video&&((cur.vs&&(cur.vs.paused()||cur.vs.dragging()))||(cur.vw&&(cur.vwCta||(cur.vs&&(cur.vs.paused()||cur.vs.dragging())))));
+    /* the In-Content ad's own Reels video is paused by a tap on it: the watchdog leaves it paused (only the ad's player is its to drive) */
+    if(v===cur.reelVideo&&cur.reelHeld){if(!v.paused)v.pause();return}
+    /* a reel the viewer paused with a media tap stays paused (../shared/pause owns that state, as in the VAC prototype) */
+    const pzHeld=cur.pz&&cur.pz.paused===v;
+    if(pzHeld){if(!v.paused)v.pause();return}
+    /* In-Content banner thumbnail (as Solution 2): hold first frame on the surface; play only while growing into / sitting in split;
+       pause (keep frame) while shrinking back, and KEEP that frame once landed (Hang 2026-11-05: the banner shows the paused frame the
+       user was watching, never a reset to the poster — the seek to 0 also dropped the media out to a blank frame in Safari) */
+    if(C.mph){
+      const surf=cur.state===1&&!cur.vw,act=cur.mpTurn?cur.mpRight:cur.mpLeft;
+      const go=on&&(surf?v===act:(v===cur.video&&cur.state<3&&!vsHeld));
+      if(go){if(v.paused){const p=v.play();p&&p.catch&&p.catch(()=>{})}}else if(!v.paused)v.pause();
+      return}
+    if(C.srh){
+      const surf=cur.state===1&&!cur.vw,act=cur.srList[cur.srTurn||0];
+      const go=on&&(surf?v===act:(v===cur.video&&cur.state<3&&!vsHeld));
+      if(go){if(v.paused){const p=v.play();p&&p.catch&&p.catch(()=>{})}}else if(!v.paused)v.pause();
+      return}
+    if(C.reelTap&&v===cur.video){const a=clamp((812-cur.y)/(812-C.top));
+      if(on&&a>.01){if(!vsHeld&&v.paused){const p=v.play();p&&p.catch&&p.catch(()=>{})}cur._thumbWas=1}
+      else{if(!v.paused)v.pause();cur._thumbWas=0}
+      return}
+    if(on&&!vsHeld&&v.paused){const p=v.play();p&&p.catch&&p.catch(()=>{})}else if(!on&&!v.paused)v.pause()});AUTO&&AUTO.sync()}
+new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;vidSync()},{threshold:.35}).observe(frame);
+document.addEventListener('visibilitychange',vidSync);addEventListener('demo:host',vidSync);addEventListener('demo:play',vidSync);addEventListener('demo:pause',vidSync);addEventListener('pageshow',vidSync);
+addEventListener('embed:hold',()=>{held=true;vidSync()});addEventListener('embed:release',()=>{held=false;vidSync()});
+addEventListener('pointerdown',()=>setTimeout(vidSync,0),true);
+const INLP=/[?&]inline=1\b/.test(location.search),INL=()=>INLP&&!document.documentElement.classList.contains('embed-full');
+let wasInl=INL();
+if(INLP)new MutationObserver(()=>{const i=INL();if(i===wasInl)return;wasInl=i;
+  picked=false;show(0);homeS=null;setMenuNow(true)}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+
+function say(t){$('live').textContent=t}
+
+/* ---------- the inline demo (case page, ?inline=1, not full screen): autoplay only, no input; full screen moves only on real input ----------
+   The tab-based demos step through their states on a scripted loop; this prototype has no tabs, so the loop walks its Menu instead: one
+   experience per main area (the Menu's groups, in their order), each played through its split screen, then back to the Menu for the next.
+   It drives the prototype's own functions (pick, open via the surface's real tap handler, vwOpen / vwBack, close, openMenu, the dwells)
+   on the shared runner (../shared/demo/demo-loop.js: 1032ms taps with the touch indicator, the host's pause, the clean-start rules).
+   One loop (every scripted time a multiple of 8ms; the dwells are the experiences' own 4400):
+     Menu (home) 1200 · tap Feed › Watch & Browse (Nike, Video Tap) · Feed 1200 · tap the video → split screen · 1440 · tap expand →
+     full-screen viewer · 2000 · tap collapse → back to split · 1440 · tap × → Feed · 960 · tap Menu · 1200 ·
+     tap Reels › Watch & Navigate (Outdoor Voices ad, On Dwell) · the reel plays until its dwell splits it by itself, lands · 1600 · tap × → the reel · 960 · tap Menu · 1200 ·
+     tap Stories › Watch & Browse (Away, On Dwell) · the Story plays until its dwell raises the peek, lands · 1600 · tap × → the Story · 960 · tap Menu · 1200 ·
+     tap Marketplace › Watch & Browse (Nike tile, Video Tap) · 1200 · tap the tile → split screen · 2000 · tap × → Marketplace · 960 · tap Menu · 1200 ·
+     tap Search › Watch & Browse (Nike Pegasus, Video Tap) · 1200 · tap the video → split screen · 2000 · tap × → Search · 960 · tap Menu,
+   and round again from the Menu: no cut anywhere in the loop. */
+const AREAS=[0,5,7,8,9];   // Feed · Reels · Stories · Marketplace · Search: one representative experience each (the Menu's first row per group, Reels its ad)
+const D=window.DemoLoop&&DemoLoop.create({phone,frame,
+  canRun:()=>(seen||demoClock.hosted)&&!held,
+  clean:()=>!picked&&menuOpen&&curI===0&&!!cur&&cur.state===1&&!cur.vw,
+  reset:()=>{picked=false;show(0);homeS=null;setMenuNow(true)}});
+if(D){
+  const mid=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+  const item=i=>mmLs.querySelector(`.mm-it[data-i="${i}"]`);
+  const landed=()=>cur.state===2&&!cur.sheet.busy;
+  const pickArea=i=>tk=>D.tap(()=>D.at(item(i)),tk,()=>pick(i,item(i)));
+  const tapMenu=tk=>D.tap(()=>D.at(mpEl),tk,()=>openMenu());
+  /* the surface's own tap handler (a synthetic touch on its hit layer): Feed media → split, Marketplace tile → split, Search video → split */
+  const tapMedia=tk=>D.tap(()=>mid(cur.E.c.m.a),tk,xy=>D.press(cur.els.hit,xy[0],xy[1]));
+  const tapExpand=tk=>D.tap(()=>D.at(cur._ctlEx),tk,()=>vwOpen(cur));
+  const tapCollapse=tk=>D.tap(()=>D.at(cur._ctlEx),tk,()=>vwBack(cur));
+  const tapClose=tk=>D.tap(()=>D.at(cur.els.splx),tk,()=>close(cur));
+  const dwellSplit=tk=>D.until(landed,tk,9600);   // On Dwell: no tap, the experience splits by itself (4400) and its spring lands
+  const area=(i,...play)=>[1200,pickArea(i),...play,960,tapMenu];
+  D.play([
+    ...area(AREAS[0],1200,tapMedia,1440,tapExpand,2000,tapCollapse,1440,tapClose),   // Feed: split → viewer → split → Feed
+    ...area(AREAS[1],dwellSplit,1600,tapClose),                                      // Reels: the ad splits on dwell
+    ...area(AREAS[2],dwellSplit,1600,tapClose),                                      // Stories: the peek on dwell
+    ...area(AREAS[3],1200,tapMedia,2000,tapClose),                                   // Marketplace: the tile → split
+    ...area(AREAS[4],1200,tapMedia,2000,tapClose)]);                                 // Search: the video → split
+  AUTO=D;
+}
+const q0=+new URLSearchParams(location.search).get('x');
+if(q0>=1&&q0<=EXP.length){document.documentElement.classList.add('has-x');picked=true;show(q0-1)}else{show(0);setMenuNow(true)}
+window.FMSSAll={EXP,show,openMenu,closeMenu,get cur(){return cur},get i(){return curI},get menuOpen(){return menuOpen},get auto(){return AUTO&&AUTO.on},get stepI(){return AUTO?AUTO.stepI:-1}};   // for checks
+
+
+})();
+/* ---------- follow the site theme (parent case page owns the toggle) ---------- */
+(function(){const h=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');const sync=()=>{let t=null;try{t=localStorage.getItem('dbh-theme')}catch(_){}if(t!=='dark'&&t!=='light')t=mq.matches?'dark':'light';if(h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)};addEventListener('storage',e=>{if(e.key===null||e.key==='dbh-theme')sync()});mq.addEventListener('change',sync);try{if(parent!==window&&parent.document){const pd=parent.document.documentElement;new MutationObserver(()=>{const t=pd.getAttribute('data-theme');if((t==='dark'||t==='light')&&h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)}).observe(pd,{attributes:true,attributeFilter:['data-theme']})}}catch(_){}})();
+</script>
+</body>
+</html>

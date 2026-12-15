@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMSS · Profile → IAB — interactive prototype</title>
+<script src="../shared/demo/demo-clock.js?v=355"></script>   <!-- first: the shared pausable clock (one demo plays at a time, js/case.js) -->
+<script>
+/* theme: same contract as the portfolio (html[data-theme], localStorage 'dbh-theme'); ?theme=dark|light overrides for testing */
+(function(){var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('dbh-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)})();
+/* ?embed=1: framed inside a case-study page; only the device stage shows, the parent page supplies the container. 'proto-doc' on the iframe
+   tells the host this document exists, so a full-screen host (js/proto-fs.js, js/case.js) sets its state before the first paint */
+/* ?host=cb: framed inside fmss-cb's phone (Caption & Browse → tap Nike); only the profile and its IAB show, fmss-cb draws the reel under it */
+if(/[?&]host=cb(&|$)/.test(location.search))document.documentElement.classList.add('hosted');
+if(/[?&]embed=1(&|$)/.test(location.search)){document.documentElement.classList.add('embed');['selectstart','dragstart'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},true)});try{var pt=parent.document.documentElement.getAttribute('data-theme');if(pt==='dark'||pt==='light')document.documentElement.setAttribute('data-theme',pt)}catch(_){}try{frameElement&&frameElement.dispatchEvent(new Event('proto-doc'))}catch(_){}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/type.css?v=370"><link rel="stylesheet" href="../../css/theme.css?v=432">
+<link rel="stylesheet" href="../shared/iab/iab.css?v=355"><script src="../../js/squircle.js?v=375"></script><script src="../shared/iab/header.js?v=137"></script><script src="../shared/iab/iab.js?v=479"></script><script src="../shared/edge-back/edge-back.js?v=355"></script><script src="../../js/video-scrubber.js?v=424"></script><script src="../shared/pause/pause.js?v=423"></script>
+<link rel="stylesheet" href="../shared/appbar/appbar.css?v=359"><script src="../shared/appbar/appbar.js?v=355"></script>
+<link rel="stylesheet" href="../shared/videotab/videotab.css?v=363"><link rel="stylesheet" href="../shared/tabbar/tabbar.css?v=363"><script src="../shared/tabbar/tabbar.js?v=363"></script>
+<!-- preview-only page: no gate.js / passcode -->
+<link rel="stylesheet" href="../shared/device/device.css?v=499"><link rel="stylesheet" href="../../css/ad-cta.css?v=358"><link rel="stylesheet" href="../shared/ufi/ufi.css?v=358"><script src="../shared/ufi/ufi.js?v=356"></script><link rel="stylesheet" href="../shared/reel/reel.css?v=363"><script src="../shared/reel/reel.js?v=363"></script><script src="../shared/device/snap.js?v=356"></script><link rel="stylesheet" href="../shared/statusbar/statusbar.css?v=359">
+<style>
+:root{--sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--faint:#9a9a9a;--page:#ededed;--frame:#f4f4f4;--line:#e6e6e6;--ink:#171717;--mute:#6b6b6b;--ease:cubic-bezier(.2,.7,.2,1);
+  --push:cubic-bezier(.32,.72,0,1);--pushv:cubic-bezier(.22,.9,.24,1)}
+html[data-theme=dark]{--page:#111;--line:#2a2a2a;--ink:#f2f2f2;--mute:#a6a6a6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:400 16px/24px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:background-color .4s var(--ease),color .4s var(--ease)}
+.wrap{max-width:1440px;margin:0 auto;padding:48px 48px 96px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px}
+header.top h1{font-size:20px;line-height:24px;font-weight:600;margin:0;letter-spacing:-.01em}
+header.top p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:20px}
+.theme{appearance:none;border:1px solid var(--line);background:var(--frame);color:var(--ink);font:inherit;font-size:14px;line-height:16px;padding:8px 16px;border-radius:999px;cursor:pointer}
+.mframe{position:relative;width:100%;aspect-ratio:3840/2052;background:var(--frame);border:1px solid var(--line);overflow:hidden;contain:layout paint;transition:background-color .4s var(--ease),border-color .4s var(--ease);-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){.wrap{padding:24px 16px 64px}header.top{margin-bottom:24px}.mframe{aspect-ratio:4/5}}
+.stage{position:absolute;left:50%;top:50%;width:375px;height:812px;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--s,.8))}
+.below{max-width:640px;color:var(--mute);font-size:14px;line-height:24px;margin-top:32px}
+
+
+/* ---------- phone: same 375×812 screen + 8px theme-aware bezel as fmss-cb ---------- */
+.phone{position:absolute;inset:0;border-radius:40px;overflow:hidden;background:#000;isolation:isolate;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+.bezel{position:absolute;inset:-8px;filter:drop-shadow(40px 0 20px rgba(0,0,0,.2));pointer-events:none}
+.bezel-fill{position:absolute;inset:0;background:var(--bezel);border-radius:48px;transition:background-color .4s var(--ease)}
+/* the recording is a 402×874pt iPhone screen: everything below is laid out in recording points and scaled 375/402 into the phone */
+.root{position:absolute;left:0;top:0;width:402px;height:874px;transform-origin:0 0;transform:scale(.932836);overflow:hidden}
+.abs{position:absolute;display:block}
+.phone img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.phone{user-select:none;-webkit-user-select:none}
+.btn{appearance:none;border:0;padding:0;margin:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit}
+.scr{left:0;top:0;width:402px;height:874px;overflow:hidden;will-change:transform}
+
+/* reel: the clean Nike Pegasus Premium ad footage under the shared FMSS Reels overlay (../shared/reel, the one fmss-cb shows). The overlay
+   lives in its own 375×812 px like .iab: scale(402/375) undoes .root's 375/402, so the shared component's numbers hold */
+.reel{background:#000}
+.rov{left:0;top:0;width:375px;height:812px;transform-origin:0 0;transform:scale(1.072);pointer-events:none}
+.rov button{pointer-events:auto}
+.reel-dim{left:0;top:0;width:402px;height:874px;background:#000;opacity:0;pointer-events:none;z-index:9}
+/* the push reel ⇄ profile is one value on the shared IAB spring (pushRender below): no CSS transitions on the surfaces */
+.video{left:0;top:0;width:402px;height:874px;object-fit:cover;background:#000}
+.vid-alt{opacity:0;pointer-events:none;background:none}.vid-alt.on{opacity:1}
+.hot{left:8px;top:566px;width:116px;height:44px;border-radius:22px}   /* Nike: avatar, name and badges of the shared author row (570–606 px, as on fmss-cb) */
+.hot:active{background:rgba(255,255,255,.08)}
+/* tap the reel to pause: the shared quiet play glyph (../shared/pause) fades in at the centre while paused */
+#pz{left:169px;top:405px;z-index:1}   /* the shared play glyph (../shared/pause) */
+/* ---------- in-app browser (IAB): the shared FMSS foundation (../shared/iab) in fmss-cb's configuration ----------
+   .iab is a 375×812 layer in fmss-cb's own phone px: scale(402/375) undoes .root's 375/402, so the shared component's numbers hold. */
+.iab{left:0;top:0;width:375px;height:812px;transform-origin:0 0;transform:scale(1.072);z-index:20;pointer-events:none}
+.iab .overlay{left:0;top:0;width:375px;height:812px;background:rgba(0,0,0,.64);opacity:0;pointer-events:none}
+.iab .exit-area{left:12px;top:94px;width:351px;height:300px;z-index:7;display:none;border-radius:8px;pointer-events:auto}
+.iab .exit-area.on{display:block}
+/* P&B's own website: nike.com Pegasus Premium (recorded at 402pt, drawn at 375 here) with its rotating promo banner */
+.iab .web{height:5125.47px;background:#fff}
+.iab .web>img{position:absolute;left:0;top:0;width:375px;height:5125.47px}
+.iab .web .bn{position:absolute;left:0;top:57.37px;width:375px;height:54.57px;opacity:0;transition:opacity .352s ease}
+.iab .web .bn.on{opacity:1}
+
+/* profile (stitched from the recording's scroll) */
+.profile{background:#000;transform:translate3d(100%,0,0);z-index:10;touch-action:none}
+.profile.drag,.profile.drag~*,.drag-reel .reel,.drag-reel .reel-dim{transition:none!important}
+.pcont{left:0;top:0;width:402px;height:1703px;will-change:transform;background:#fff}
+.pcont img{display:block;width:402px;height:1703px}
+.ico{z-index:6;color:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.32))}   /* filled colour: the shared app bar (ab-ico) */
+.pback{left:0;top:64px;width:48px;height:48px;display:grid;place-items:center}
+.pdots{left:318px;top:72px;width:32px;height:32px;display:grid;place-items:center;pointer-events:none}
+.psearch{left:362px;top:72px;width:32px;height:32px;display:grid;place-items:center;pointer-events:none}
+/* the shared FMSS tab bar (../shared/tabbar), in its own 375×812 px like .iab: scale(402/375) undoes .root's 375/402; docked to the
+   phone's bottom edge, under the peek / card (z 8). Light, Video active; exits under the rising peek */
+.tbw{left:0;top:785.78px;width:375px;height:79px;transform-origin:0 0;transform:scale(1.072);z-index:7;pointer-events:none}
+.tbw .tb{top:0}
+/* the tab bar never moves on the push: the profile lets it out (overflow visible; .root still clips) so .tbw can sit still at the
+   phone's bottom while the profile slides, and the reel's dark bar is held against the reel's parallax; the push only changes its colour */
+.profile{overflow:visible}
+
+/* peek ⇄ floating card: one surface, geometry driven by a spring (m: 0 peek → 1 card) */
+.cta{z-index:8;background:#fff;overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;will-change:left,top,width,height}
+.cta[hidden]{display:none}
+.pk{left:0;top:0;width:402px;height:219px}
+/* the peek's header is the shared IAB sheet header (../shared/iab header(), as on the IAB's half sheet and every FMSS demo), in its
+   375 px like .iab: scale(402/375) undoes .root's 375/402; the page runs from its bottom edge (52 → 55.744 here), as in the IAB */
+.pkh{left:0;top:0;width:375px;height:52px;transform-origin:0 0;transform:scale(1.072);z-index:2}
+.load{left:0;height:2px;width:402px;background:#E5E5EA;z-index:3;opacity:0;pointer-events:none;overflow:hidden}
+.load i{position:absolute;inset:0;background:#2F4EBE;transform-origin:0 50%;transform:scaleX(0)}
+.pk .load{top:55.744px}
+.pk .pgw{left:0;top:55.744px;width:402px;height:820px;overflow:hidden}   /* tall enough for a peek dragged all the way up */
+.pg{position:absolute;left:0;top:0;width:402px;height:5494.5px;background:#fff}
+.pg>img{position:absolute;left:0;top:0;width:402px;height:5494.5px}
+.pg .bn{position:absolute;left:0;top:61.5px;width:402px;height:58.5px;opacity:0;transition:opacity .35s ease}
+.pg .bn.on{opacity:1}
+.cd{left:0;top:0;width:378px;height:63px;opacity:0}
+.cd .th{left:9.33px;top:7px;width:48px;height:48px;border-radius:8px}
+.cd .t1{left:69px;top:13px;font-size:15px;line-height:18px;font-weight:600;color:#000;white-space:nowrap}
+.cd .t2{left:69px;top:32.05px;font-size:13px;line-height:16px;font-weight:400;color:#5d5c5f;white-space:nowrap}
+.cx{z-index:9;width:44px;height:44px;display:grid;place-items:center;color:#000;border-radius:22px}
+
+/* the device status bar: the shared FMSS one (../shared/statusbar), as fmss-hs: 2:04, no Dynamic Island. In its own 375x44 px like
+   .iab: scale(402/375) undoes .root's 375/402, so it lands on fmss-hs's pixels. One, over both surfaces, in the IAB's own layer as
+   fmss-cb's (.sb-iab, ../shared/statusbar: above the IAB's 64% dim, under its sheet), so opening the IAB never greys it; white on the
+   reel and on the profile's clear header, black once the shared app bar fills (data-sb). .stk is the same bar in black over the IAB's
+   white status band. */
+.root .stk{transform-origin:0 0;transform:scale(1.072)}   /* #sbar sits in .iab, which already scales */
+.sbar{transition:background-color .24s ease}
+.root[data-sb=dark] .sbar{background:#000}
+html.hosted .root[data-scr="1"] .sbar{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.sbar{transition:none}}
+.stk{z-index:21;opacity:0}
+.home{left:129.18px;top:856.53px;width:143.65px;height:5.36px;border-radius:3.22px;background:#fff;z-index:55;pointer-events:none;transition:background-color .24s}   /* iOS home indicator (fmss-cb's 134×5 at 120.5,799 px), always on, above the IAB: white over the reel, black over the profile and the IAB */
+/* the profile panel's top-right corner, drawn as a vector over the bitmap's (its baked corner has compression specks): r 20pt at y 140 */
+.pc-corner{left:382px;top:139px;width:20px;height:22px;pointer-events:none;background:radial-gradient(circle 20px at 0 21px,#fff 19.5px,#000 20.5px)}   /* one layer (no clip seam) */
+.finger,.ufinger{left:0;top:0;width:47px;height:47px;margin:-23.5px 0 0 -23.5px;border-radius:50%;z-index:60;pointer-events:none;opacity:0;background:rgba(140,140,140,.35);box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 10px rgba(0,0,0,.35);transition:opacity .25s var(--ease),scale .18s var(--ease)}
+.finger.on,.ufinger.on{opacity:.9}
+.finger.down,.ufinger.down{scale:.85}
+.ufinger{z-index:61;transition:opacity .15s var(--ease),scale .12s var(--ease)}
+.phone.u-on .finger{opacity:0!important}
+.xf{left:0;top:0;width:100%;height:100%;z-index:95;pointer-events:none;opacity:0;background:#000}   /* resume crossfade cover */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.finger{display:none}*{transition-duration:0s!important}.ufinger.down{scale:1}}
+html.embed,html.embed body{height:100%;overflow:hidden;background:var(--frame)}
+/* embedded it is an app mock, never a document: no text/element selection anywhere in it (a drag that runs off the device would
+   otherwise select the transparent area below it, which Safari paints as a full-width highlight band over the full-screen backdrop) */
+html.embed{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.embed .wrap{max-width:none;padding:0}
+html.embed header.top,html.embed .below{display:none}
+html.embed .mframe{aspect-ratio:auto;height:100vh;border:0}
+/* phone full screen (projects/fmss.html lifts this iframe over the page layer, js/case.js): no frame fill, the device alone, centred; no native panning */
+html.embed-full,html.embed-full body,html.embed-full .mframe{background:transparent;touch-action:none;overscroll-behavior:none}
+/* hosted (?host=cb): the iframe is exactly the 375×812 screen inside fmss-cb's device; transparent so the host's reel shows during the push */
+html.hosted,html.hosted body{background:transparent;color-scheme:normal;overflow:hidden!important;scrollbar-width:none;height:100%;touch-action:none;overscroll-behavior:none}
+html.hosted .wrap{max-width:none;padding:0}
+html.hosted header.top,html.hosted .below,html.hosted .below~div,html.hosted .bezel,html.hosted #reel,html.hosted .home{display:none}
+html.hosted .mframe{position:fixed;inset:0;width:auto;aspect-ratio:auto;background:transparent;border:0}
+html.hosted .stage{left:0;top:0;transform:none}
+html.hosted .phone{background:transparent;border-radius:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Profile → In-App Browser</h1>
+      <p>FMSS · Nike reel → brand profile → peek sheet / floating card → in-app browser (IAB), rebuilt from the “Profile &amp; Browse” recording</p>
+    </div>
+    <button class="theme" id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+  </header>
+
+  <div class="mframe" id="frame" role="region" aria-roledescription="interactive prototype" aria-label="Profile to in-app browser prototype: tap Nike on the reel to open its profile; a peek of nike.com slides up, collapses into a floating card as you scroll, and expands into a full-screen in-app browser when tapped">
+    <div class="stage" id="stage">
+      <div class="bezel" aria-hidden="true"><div class="bezel-fill" id="bezelFill"></div></div>
+      <div class="phone" id="phone">
+      <div class="root" id="root" data-bn="shop">
+
+        <!-- ===== screen 1: the reel: clean ad footage under the shared FMSS Reels overlay (../shared/reel) ===== -->
+        <div class="abs scr reel" id="reel">
+          <video class="abs video" id="vid" src="assets/reel.mp4?v=361" poster="assets/reel-poster.jpg?v=361" muted autoplay playsinline webkit-playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
+          <img class="abs video vid-alt" id="vidAlt" alt="" aria-hidden="true" decoding="async">
+          <div class="abs" id="pz" aria-hidden="true"></div>
+          <div class="abs rov" id="rov">
+            <div data-reel="scrim"></div>
+            <div data-reel="rail"></div>
+            <img class="abs vt-tab" id="vtTab" src="../shared/videotab/tabbar.svg?v=363" alt="">   <!-- Caption & Browse's Facebook Video tab chrome (../shared/videotab): tab bar and "Video" title bar, under the IAB dim (#iab .overlay) -->
+            <img class="abs vt-nav" src="../shared/videotab/navbar.svg?v=363" alt="">
+            <div data-reel="details" aria-hidden="true"></div>
+            <button data-reel="more" id="more" type="button" aria-describedby="rsCapT" aria-label="More: open the in-app browser (IAB) as a half sheet" tabindex="-1"></button>
+            <button data-reel="cta" id="shop" type="button" aria-label="Learn more: open the in-app browser (IAB) full screen"></button>
+            <img data-reel="pill" alt="">
+            <div id="rc"></div>   <!-- the Reels video controls (../shared/pause: the split screen's scrubber, above the comment bar) -->
+            <button class="abs btn hot" id="author" type="button" aria-label="Nike: open profile"></button>
+          </div>
+          <p class="sr" id="rsCapT">Nike. Engineered for greatness. Designed for you. Nike Pegasus Premium delivers explosive energy return and a locked-in fit so every stride feels faster than the last.</p>
+          <div class="abs reel-dim" id="reelDim"></div>
+        </div>
+
+        <!-- ===== screen 2: Nike profile (pushed in from the right) ===== -->
+        <div class="abs scr profile" id="profile" role="region" aria-label="Nike profile" aria-hidden="true">
+          <div class="abs pcont" id="pcont"><i class="abs pc-corner" aria-hidden="true"></i><img src="assets/profile.webp" alt="Nike Facebook profile: JUST DO IT. cover, 39M followers · 24 following · 357 posts, Sportswear Store, Follow and Message, tabs All, Photos, Reels, Links nike.com, Contact info Nike, All posts" width="402" height="1703" decoding="async"></div>
+          <button class="abs btn ico ab-ico pback" id="back" type="button" aria-label="Back to reel" tabindex="-1">
+            <svg width="12" height="20" viewBox="0 0 12 20" fill="none" aria-hidden="true"><path d="M10.5 1.4L2 10l8.5 8.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="abs ico ab-ico pdots" aria-hidden="true"><svg width="18" height="4" viewBox="0 0 18 4" fill="currentColor"><circle cx="2" cy="2" r="2"/><circle cx="9" cy="2" r="2"/><circle cx="16" cy="2" r="2"/></svg></span>
+          <span class="abs ico ab-ico psearch" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="9.6" cy="9.6" r="8.2" stroke="currentColor" stroke-width="2.3"/><path d="M15.6 15.6L21 21" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span>
+          <div class="abs tbw" aria-hidden="true"><div id="tabbar"></div></div>
+
+          <!-- peek sheet ⇄ floating card (same surface) -->
+          <div class="abs cta" id="cta" role="button" tabindex="-1" aria-label="nike.com: open in the in-app browser" hidden>
+            <div class="abs pk" id="pk">
+              <div class="abs pkh" id="pkh"></div>
+              <div class="abs load" id="pkLoad" aria-hidden="true"><i></i></div>
+              <div class="abs pgw"><div class="pg" id="pkPg"><img src="assets/page.webp" alt="" decoding="async"><img class="bn bn-shop on" src="assets/banner-shop.png" alt=""><img class="bn bn-gift" src="assets/banner-gift.png" alt=""></div></div>
+            </div>
+            <div class="abs cd" id="cd">
+              <img class="abs th" src="assets/card-thumb.png" alt="">
+              <span class="abs t1">Pegasus Premium for women</span>
+              <span class="abs t2">nike.com</span>
+              <button class="abs btn cx" id="cardX" type="button" aria-label="Dismiss the nike.com card" tabindex="-1" style="left:330px;top:9.33px">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5l13 13M14.5 1.5l-13 13" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== in-app browser (IAB): the shared component (built into #iab by FMSSIAB.create) in fmss-cb's 375×812 px; opened by Learn more (reel) and by the peek / card (profile) ===== -->
+        <div class="abs iab" id="iab">
+          <div class="abs overlay" id="overlay"></div>
+          <i class="abs sb sb-iab sbar" id="sbar" aria-hidden="true"></i>   <!-- the shared status bar in the IAB's layer, as fmss-cb: above the dim, under the sheet (.sb-iab) -->
+          <button class="abs btn exit-area" id="exitArea" type="button" aria-label="Close in-app browser (IAB)" tabindex="-1"></button>
+        </div>
+        <div class="abs home" id="home" aria-hidden="true"></div>
+
+        <i class="abs sb sb-dark stk" id="stk" aria-hidden="true"></i>
+        <div class="abs finger" id="finger" aria-hidden="true"></div>
+        <div class="abs ufinger" id="ufinger" aria-hidden="true"></div>
+      </div>
+      </div>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+  <p class="below">Tap Nike on the reel to open its profile. A peek of nike.com slides up; scroll the profile and the peek collapses into a floating card (scrolling back up keeps the card until you reach the very top, where the peek springs back). Tap the peek or the card to expand the full-screen in-app browser (IAB); × or Escape closes it back to the profile with the tab bar (the peek shows again the next time you open the profile from the reel), and a swipe down (from the header, or a pull past the page top) morphs it into the floating card. On the reel, Learn more opens the same IAB full screen, where it stays put: scroll the page, and × or Escape closes it. Tapping the caption (“… more”) opens it as a half sheet, as on Caption &amp; Browse: drag it up to go full, down to return to half or dismiss. The card's × dismisses only the card. Back, or a swipe from the left edge, returns to the reel.</p>
+  <div style="height:120vh" aria-hidden="true"></div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const frame=$('frame'),stage=$('stage'),phone=$('phone'),root=$('root'),vid=$('vid'),pz=FMSSPause.mount($('pz'),{video:vid,at:$('rc'),bar:734,scope:$('rov')});   // a media tap also brings up the video controls above the comment bar (734)
+const reel=$('reel'),profile=$('profile'),pcont=$('pcont'),cta=$('cta'),pk=$('pk'),cd=$('cd');
+$('pkh').append(FMSSIAB.header({url:'nike.com'}));   // the peek's header: the shared IAB sheet header (same as the IAB's half sheet)
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const HOSTED=document.documentElement.classList.contains('hosted');
+const host=()=>{if(!HOSTED)return null;try{return parent.__cbHost||null}catch(_){return null}};   // fmss-cb's hooks: reel parallax, resume, idle demo
+const W=402,H=874;                                   // recording points (iPhone 402×874), scaled 375/402 into the 375×812 phone
+const tbw=$('tabbar').parentNode,vtTab=$('vtTab');const tb=FMSSTabBar.mount($('tabbar'),{theme:'light',tab:'video'});tb.setExit(1);   // the profile's shared FMSS tab bar: light, Video active (the tab the reel is on; the reel itself shows fmss-cb's dark Video tab bar, ../shared/videotab). It never moves on the push or the pop: only its colour changes, light over the reel's dark bar
+/* the push reel ⇄ profile: one value, x (the profile's left edge, W on the reel → 0 on the profile), on the shared IAB spring
+   (FMSSIAB.makeSpring: critically damped ω18, 4 substeps). Everything rides it: profile slide, reel parallax −30%, reel dim .2.
+   Transform/opacity only; the tab bar stays still and only changes colour (dark → light); the surface (status bar colour) flips at the cut, when the push starts. */
+let pushX=W;
+const pushS=FMSSIAB.makeSpring(()=>pushX,x=>{pushX=x;pushRender()});
+function pushRender(){const q=1-pushX/W;
+  profile.style.transform=`translate3d(${pushX.toFixed(2)}px,0,0)`;
+  tbw.style.transform=pushX?`translate3d(${(-pushX).toFixed(2)}px,0,0) scale(1.072)`:'';tbw.style.opacity=q<1?q.toFixed(3):'';   // the tab bar stays still: the profile's light bar is held in place against the push and fades in over the reel's dark one, so only its colour changes
+  vtTab.style.transform=q>0?`translate3d(${(.3*W*q/1.072).toFixed(2)}px,0,0)`:'';   // the reel's dark bar held against the reel's parallax (.rov's 375 px)
+  reel.style.transform=q>0?`translate3d(${(-.3*W*q).toFixed(2)}px,0,0)`:'';$('reelDim').style.opacity=(.2*q).toFixed(3)}
+function pushTo(x,instant){if(instant||RM.matches){pushS.stop();pushX=x;pushRender()}else pushS.to(x,{w:18})}
+/* the screen's surface: status bar colour (profile's header filled → black) */
+function setSurface(){root.dataset.scr=screen;root.dataset.sb=screen===2&&appbar.filled?'dark':'light'}
+
+/* ---------- fit phone to container (8-based padding) ---------- */
+function fit(){
+  const r=frame.getBoundingClientRect();
+  const pad=r.width<=640?24:40,fs=document.documentElement.classList.contains('embed-full');   // full screen: the parent sets the vertical margins, 16px each side here; width 511 = 391 bezel + 70 shadow room each side (drop-shadow 40px right + 20px blur), so it is never cut
+  const s=fs?Math.min(r.height/(812+16),r.width/531):Math.min((r.height-pad*2)/(812+16),(r.width-pad*2)/(375+16+40));
+  stage.style.setProperty('--s',s.toFixed(4));FMSSSnap(stage);
+}
+new ResizeObserver(fit).observe(frame);fit();
+
+/* ---------- the Reels ad overlay: the shared FMSS build (../shared/reel), as on Caption & Browse; Learn more in the pink the
+   recording's button showed (#F53C60 as Chrome and Safari drew it). The caption tap opens the IAB half sheet as fmss-cb's does (below:
+   capOpen) ---------- */
+const ad=FMSSReel.mount($('rov'),{cta:'Learn more',color:'#F53C60',cap:'Engineered for greatness. Designed f',
+  capX:"Engineered for greatness. Designed for you. Nike Pegasus Premium delivers explosive energy return and a locked-in fit so every stride feels faster than the last.",counts:{like:'12.4K',comment:'842',share:'1.1K'}});
+
+/* ---------- Figma corner smoothing (same squircle as fmss-cb) ---------- */
+function squircle(w,h,R,sm){
+  const rad=x=>x*Math.PI/180,budget=Math.min(w,h)/2;R=Math.min(R,budget);
+  let p=(1+sm)*R;const arcM=90*(1-sm),arc=Math.sin(rad(arcM/2))*R*Math.SQRT2,al=(90-arcM)/2,p34=R*Math.tan(rad(al/2)),be=45*sm;
+  const c=p34*Math.cos(rad(be)),d=c*Math.tan(rad(be));let b=(p-arc-c-d)/3,a=2*b;
+  if(p>budget){const m=budget-d-arc-c,minA=m/6;b=Math.min(b,m-minA);a=m-b;p=budget}
+  const f=n=>+n.toFixed(3),A=f(a),AB=f(a+b),ABC=f(a+b+c),BC=f(b+c),C=f(c),D=f(d),S=f(arc),r=f(R);
+  return `M${f(w-p)} 0c${A} 0 ${AB} 0 ${ABC} ${D}a${r} ${r} 0 0 1 ${S} ${S}c${D} ${C} ${D} ${BC} ${D} ${ABC}`+
+    `L${w} ${f(h-p)}c0 ${A} 0 ${AB} ${-D} ${ABC}a${r} ${r} 0 0 1 ${-S} ${S}c${-C} ${D} ${-BC} ${D} ${-ABC} ${D}`+
+    `L${f(p)} ${h}c${-A} 0 ${-AB} 0 ${-ABC} ${-D}a${r} ${r} 0 0 1 ${-S} ${-S}c${-D} ${-C} ${-D} ${-BC} ${-D} ${-ABC}`+
+    `L0 ${f(p)}c0 ${-A} 0 ${-AB} ${D} ${-ABC}a${r} ${r} 0 0 1 ${S} ${-S}c${C} ${-D} ${BC} ${-D} ${ABC} ${-D}Z`;
+}
+if(!HOSTED&&CSS.supports('clip-path','path("M0 0H1V1Z")')){
+  phone.style.clipPath=`path('${squircle(375,812,40,.6)}')`;
+  $('bezelFill').style.clipPath=`path('${squircle(391,828,48,.6)}')`;
+}
+
+/* ---------- generic critically damped spring (ω≈18 like fmss-cb, 4 substeps) ---------- */
+function spring(get,set,target,{v=0,w=18,z=1,eps=.0004,veps=.01,onDone}={}){
+  let raf=0,dead=false,x=get(),vel=v,last=performance.now();
+  if(RM.matches){set(target);onDone&&onDone();return{cancel(){}}}
+  const step=now=>{if(dead)return;const dt=Math.min(.032,(now-last)/1000);last=now;
+    for(let i=0;i<4;i++){const h=dt/4;vel+=(-w*w*(x-target)-2*z*w*vel)*h;x+=vel*h}
+    if(Math.abs(x-target)<eps&&Math.abs(vel)<veps){set(target);onDone&&onDone();return}
+    set(x);raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+  return{cancel(){dead=true;cancelAnimationFrame(raf)},get v(){return vel}};
+}
+const S=()=>root.getBoundingClientRect().width/W;     // css px per recording point
+function rectIn(el){const p=root.getBoundingClientRect(),r=el.getBoundingClientRect(),s=p.width/W;return{x:(r.left-p.left)/s,y:(r.top-p.top)/s,w:r.width/s,h:r.height/s}}
+function ptOf(e){const p=root.getBoundingClientRect(),s=p.width/W;return[(e.clientX-p.left)/s,(e.clientY-p.top)/s]}
+
+/* ---------- screen state: 1 reel · 2 profile (the IAB is a sheet over either: state 1/2/3 below) ---------- */
+let screen=1,kbd=false,timers=[];
+addEventListener('keydown',()=>{kbd=true},true);addEventListener('pointerdown',()=>{kbd=false},true);
+function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t}
+function clearLater(){timers.forEach(clearTimeout);timers=[]}
+function setLive(t){$('live').textContent=t}
+function setTabs(){
+  const s=screen,c=ctaState;
+  const o=iab.state===1,r1=s===1&&o;$('author').tabIndex=r1?0:-1;$('more').tabIndex=r1?0:-1;$('shop').tabIndex=r1?0:-1;$('back').tabIndex=s===2&&o?0:-1;
+  cta.tabIndex=s===2&&o&&(c==='peek'||c==='card')?0:-1;$('cardX').tabIndex=s===2&&o&&c==='card'?0:-1;
+  profile.setAttribute('aria-hidden',s===2&&o?'false':'true');
+}
+
+/* ---------- push (reel → profile): .34s, reel parallax −30% + dim; FB tab bar shows, drops away, then the peek slides up and loads ---------- */
+function openProfile(){
+  if(screen!==1||iab.state!==1)return;screen=2;clearLater();homeTell(false);
+  setPScroll(0);setCta('hidden');
+  tb.setExit(0);setSurface();pushTo(0);
+  phone.classList.add('pushed');setTabs();setHome();setLive('Nike profile');host()?.push(true);
+  later(()=>{if(screen===2)peekIn()},RM.matches?0:480);
+}
+function backToReel(){
+  if(screen!==2)return;screen=1;clearLater();stopP();
+  phone.classList.remove('pushed');setSurface();pushTo(W,instantBack);
+  setTabs();setHome();setLive('Reel');resumeReel();                // back on the reel: playback resumes even if it was paused
+  host()?.push(false,instantBack);instantBack=false;
+  later(()=>{if(screen===1){setCta('hidden');setPScroll(0);if(iab.state===1)homeTell(true)}},360);   // the push back has settled
+}
+
+/* ---------- in-app browser (IAB): the shared FMSS foundation (../shared/iab) in fmss-cb's configuration ----------
+   Learn more on the reel rises straight to full (full header held) as a CTA open (entry 'cta'): the sheet never follows a drag, a press
+   on the page scrolls it; × or Escape close; nothing on the reel moves: only the dim and the sheet do. The caption tap opens the half
+   sheet as on fmss-cb (capOpen): the shared details rise with it over the dim (FMSSReel rise), lifted into #iab under the sheet for
+   the trip (#iab and .rov are the same 375×812 px at the reel's origin, so nothing shifts) and put back once the sheet is home. The profile's peek / floating card opens this same sheet (iabFrom 'profile', entry
+   'collapse'); × or Escape there brings the tab bar back and leaves the peek and card dismissed (they re-arm on the next push in);
+   only the swipe down morphs the sheet back into the card. */
+const Y1=812,Y2=406,Y3=44,stk=$('stk');
+let iabFrom='reel',capOpen=false;
+function capHome(){if(!capOpen)return;capOpen=false;ad.rise(0);$('more').before(ad.details)}   // the details back on the reel
+/* proto-state, to the host page (js/proto-fs.js desktop, js/case.js phone): postMessage {type:'proto-state',home} on each change;
+   home = the first screen at rest (false as a move off it starts, true once the IAB's close spring is at rest: onSettled(1), and the reel back from the profile push) */
+let homeS=null;function homeTell(h){if(h===homeS)return;homeS=h;if(parent!==window)parent.postMessage({type:'proto-state',home:h},'*')}
+const iab=FMSSIAB.create({
+  host:$('iab'),y2:Y2,label:'In-app browser (IAB): nike.com',
+  url:'nike.com',headers:{full:'assets/iab-header-full.svg?v=2'},   // half sheet header: the shared one (../shared/iab header())
+  handle:true,shift:'p',halfZ:.82,
+  web:'<div class="web" id="web"><img src="assets/page.webp" alt="nike.com product page: Nike Pegasus Premium, Women\'s Road Running Shoes, $220" decoding="async"><img class="bn bn-shop on" src="assets/banner-shop.png" alt=""><img class="bn bn-gift" src="assets/banner-gift.png" alt=""></div>',webH:5125.47,visH:622,
+  onRender({t,st,sd}){$('overlay').style.opacity=t.toFixed(3);stk.style.opacity=sd.toFixed(3);setHome(t);if(capOpen)ad.rise(st)},
+  onState(s){
+    $('exitArea').classList.toggle('on',s===2);$('exitArea').tabIndex=s===2?0:-1;
+    setTabs();
+    setLive(s===1?'In-app browser closed':s===2?'In-app browser (IAB) open, half sheet':'In-app browser (IAB) open, full screen');
+  },
+  onClose(){if(iabFrom==='reel')resumeReel();else iabClosing()},   // back on the reel from the browser: playback resumes even if it was paused
+  onClosed:()=>{iabFrom='reel';capHome()},
+  onOpen:()=>homeTell(false),onSettled:s=>{if(s===1&&screen===1)homeTell(true)},
+  onLoad(){loads++;bnT0=performance.now();setBanner()},
+  onX:()=>{close();if(kbd)(iabFrom==='profile'?$('back'):$('shop')).focus({preventScroll:true})},
+  wheelTo:(e,d,apply)=>wheelTo(e,d,apply),wd:e=>wd(e),
+  /* entry 'collapse' (opened from the profile's peek / card): a swipe down on the full screen IAB morphs it into the floating card, the
+     same morph and spring as the peek → card on the first scroll (renderCta, toCard: ω20) */
+  collapse:{
+    w:20,min:120,flick:500,
+    to:()=>({x:CARD.x*PT,y:CARD.y*PT,w:CARD.w*PT,h:CARD.h*PT,r:CARD.r*PT}),
+    content(){const n=$('cd').cloneNode(true);n.removeAttribute('id');n.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+      n.querySelectorAll('button').forEach(b=>b.tabIndex=-1);n.style.cssText=`opacity:1;transform:scale(${PT});transform-origin:0 0`;return n},
+    onStart(){setLive('nike.com card')},
+    onDone(){if(screen===2&&ctaState==='full'){setCta('card');setLive('Nike profile, nike.com card');if(kbd)cta.focus({preventScroll:true})}iabFrom='reel'}
+  }
+});
+const sheet=iab.sheet,go=iab.go,render=iab.render,setState=iab.setState,setScroll=iab.setScroll,stopScroll=iab.stopScroll;
+/* home indicator colour: black once the IAB covers the bottom (fmss-cb: t > .5) and over the white profile; white over the reel */
+function setHome(t=clamp((Y1-iab.y)/(Y1-Y2))){$('home').style.background=t>.5||screen===2?'#000':'#fff'}
+const openIabFull=()=>go(3,{entry:'cta'}), close=()=>go(1);   // Learn more: a CTA open, no drag on the full screen sheet
+/* × / Escape from the profile (the IAB came from the peek or the card): the peek and card stay dismissed and the tab bar comes back
+   as the sheet leaves, on the same spring as a dismissed peek's (ω20); the next push in (tap Nike on the reel) brings the peek again */
+function iabClosing(){
+  if(screen!==2||ctaState!=='full')return;ctaState='none';cta.hidden=true;setTabs();
+  let k=1;spring(()=>k,v=>{k=v;tabsWith(v)},0,{w:20,eps:.002,onDone:()=>tabsWith(0)});
+  setLive('Nike profile');
+}
+/* reel: the caption → half sheet, Learn more → full; anywhere else on the media toggles pause */
+$('shop').addEventListener('click',()=>{if(iab.state===1&&screen===1){iabFrom='reel';openIabFull()}});
+$('more').addEventListener('click',()=>{if(iab.state===1&&screen===1){iabFrom='reel';capOpen=true;$('overlay').after(ad.details);go(2)}});   // caption → half (fmss-cb's openHalf)
+$('exitArea').addEventListener('click',()=>{close();if(kbd)(iabFrom==='profile'?$('back'):$('shop')).focus({preventScroll:true})});
+reel.addEventListener('click',e=>{
+  if(screen!==1||iab.state!==1||iab.busy||e.target.closest('button'))return;
+  const [x,y]=ptOf(e);
+  if(y>=96*W/375&&y<570*W/375&&(x<326*W/375||y<486*W/375))mediaTap();   // fmss-cb's zone: the footage, not the status/Video bar row (96 px), the author/caption/CTA/Sponsored rows and tab bar (570 px on) or the action rail (326, 486 px)
+});
+
+/* ---------- peek ⇄ card surface ---------- */
+const PEEK={x:0,y:655.33,w:402,h:H-655.33,r:20},CARD={x:12,y:728.67,w:378,h:63,r:16};
+let ctaState='hidden',m=0,mSpring=null,peekDy=0,cardIn=1,everLoaded=false,cardDy=0,cardS=null;   // cardDy: the floating card's drag offset
+function renderCta(){
+  const e=clamp(m,0,1.08),q=clamp(m);
+  const dy=peekDy*(1-q);
+  const x=lerp(PEEK.x,CARD.x,e),y=lerp(PEEK.y+dy,CARD.y,e),w=lerp(PEEK.w,CARD.w,e),r=lerp(PEEK.r,CARD.r,q);
+  const h=lerp(H-(PEEK.y+dy)+40,CARD.h,e);                           // peek runs past the bottom edge
+  const lift=(1-cardIn)*40+cardDy*q;
+  cta.style.left=x.toFixed(2)+'px';cta.style.top=(y+lift).toFixed(2)+'px';cta.style.width=w.toFixed(2)+'px';cta.style.height=Math.max(1,h).toFixed(2)+'px';
+  cta.style.borderRadius=q>.001?`${r.toFixed(2)}px`:`${r}px ${r}px 0 0`;
+  cta.style.opacity=cardIn<1?clamp(cardIn*1.4).toFixed(3):'';
+  cta.style.boxShadow=`0 ${lerp(-1,4,q).toFixed(2)}px ${lerp(10,18,q).toFixed(2)}px rgba(0,0,0,${lerp(.10,.13,q).toFixed(3)})`;
+  pk.style.opacity=(1-clamp(m/.45)).toFixed(3);
+  cd.style.opacity=clamp((m-.35)/.5).toFixed(3);
+}
+function setCta(s){
+  if(mSpring){mSpring.cancel();mSpring=null}
+  if(cardS){cardS.cancel();cardS=null}cardDy=0;
+  ctaState=s;cta.hidden=(s==='hidden'||s==='none'||s==='full');
+  if(s==='peek'){m=0}else if(s==='card'){m=1}
+  cardIn=1;renderCta();setTabs();
+}
+function peekIn(){
+  setCta('peek');m=0;peekDy=H-PEEK.y;renderCta();
+  if(!everLoaded){everLoaded=true;loadInto('pk')}else loadInto('pk');
+  const d0=peekDy;spring(()=>peekDy,v=>{peekDy=v;renderCta();tabsWith(prog(v,d0,0))},0,{w:20,eps:.3,veps:4,onDone:()=>{peekDy=0;updPeekDy();renderCta();tabsWith(1)}});
+  setLive('nike.com peek');
+}
+function toCard(){
+  if(ctaState!=='peek')return;ctaState='card';setTabs();
+  if(mSpring)mSpring.cancel();
+  mSpring=spring(()=>m,v=>{m=v;renderCta()},1,{w:20,onDone:()=>{mSpring=null}});
+}
+function toPeek(){
+  if(ctaState!=='card')return;ctaState='peek';setTabs();
+  if(mSpring)mSpring.cancel();
+  mSpring=spring(()=>m,v=>{m=v;renderCta()},0,{w:18,onDone:()=>{mSpring=null}});
+}
+/* the tab bar rides the peek / card springs: it slides down and fades as the peek rises over it, and comes back the same way as the
+   peek or card leaves (k: that spring's progress from its start to its target) */
+const prog=(v,a,b)=>b===a?1:clamp((v-a)/(b-a));
+function tabsWith(k){if(screen===2)tb.setExit(k)}
+const cardPull=d=>d<0?-FMSSIAB.rb(-d,56):d;             // up: short iOS rubber-band pull (d = 56pt); down: follows the finger
+function cardHome(v=0){if(cardS)cardS.cancel();cardS=spring(()=>cardDy,q=>{cardDy=q;renderCta()},0,{v,w:18,eps:.3,veps:4,onDone:()=>{cardS=null}})}   // the IAB's spring (w 18)
+function dismissCard(v0){
+  if(ctaState!=='card')return;ctaState='none';setTabs();
+  if(v0!==undefined||cardDy){const c0=cardDy,c1=H-CARD.y+24;if(cardS)cardS.cancel();cardS=spring(()=>cardDy,q=>{cardDy=q;renderCta();tabsWith(1-prog(q,c0,c1))},c1,{v:v0||0,w:18,eps:.5,veps:20,onDone:()=>{cardS=null;cta.hidden=true;cardDy=0;renderCta();tabsWith(0)}})}
+  else{const i0=cardIn;spring(()=>cardIn,v=>{cardIn=v;renderCta();tabsWith(1-prog(v,i0,0))},0,{w:22,eps:.004,onDone:()=>{cta.hidden=true;cardIn=1;tabsWith(0)}})}
+  setLive('Card dismissed');
+}
+
+/* ---------- profile scroll: rubber band + fling + bounce (max scroll 829pt, measured from the recording) ---------- */
+const PMAX=1703-H;
+/* profile header: the shared FMSS app bar. It fills white (icons + status black, 'Nike' ✓ centred, 1px divider) once the cover's
+   bottom edge (139) passes up behind the bar's bottom (112), i.e. at 27px of scroll; back below that it clears again. */
+const appbar=FMSSAppBar.create({host:profile,before:$('back'),onChange:()=>setSurface(),height:112,scrim:128,titleY:88,title:'Nike',verified:false,threshold:27,z:5});
+let py=0,prevPy=0,praf=0;
+function dismissPeek(v0=0){                            // drag the peek down: it springs away the way it came in
+  if(ctaState!=='peek')return;ctaState='none';setTabs();
+  const d0=peekDy,d1=H-PEEK.y;spring(()=>peekDy,v=>{peekDy=v;renderCta();tabsWith(1-prog(v,d0,d1))},d1,{v:v0,w:20,eps:.3,veps:4,onDone:()=>{cta.hidden=true;peekDy=0;tabsWith(0)}});
+  setLive('nike.com peek dismissed');
+}
+function updPeekDy(){if(ctaState==='peek'&&!mSpring)peekDy=Math.max(0,py)*.6}
+function setPScroll(v){
+  prevPy=py;py=v;pcont.style.transform=`translate3d(0,${(-v).toFixed(2)}px,0)`;appbar.set(v);
+  if(ctaState==='peek'){peekDy=Math.max(0,v)*.6;renderCta();if(v>110)toCard()}
+  else if(ctaState==='card'&&v<=.5&&prevPy>.5)toPeek();    // only reaching the very top brings the peek back
+}
+function stopP(){cancelAnimationFrame(praf);praf=0;if(pBack){pBack.cancel();pBack=null}}
+let pBack=null;
+function pSettle(v0=0){
+  const target=clamp(py,0,PMAX);if(Math.abs(py-target)<.5&&Math.abs(v0)<1){setPScroll(target);return}
+  pBack=spring(()=>py,setPScroll,target,{v:v0,w:16,eps:.3,veps:8,onDone:()=>{pBack=null}});
+}
+function pFling(v){
+  stopP();if(RM.matches||Math.abs(v)<60)return pSettle();
+  let last=performance.now();
+  const f=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;v*=Math.exp(-dt/.325);const n=py+v*dt;
+    if(n<0||n>PMAX){praf=0;setPScroll(n);pSettle(v);return}             // hit an end with speed: overshoot then spring back
+    setPScroll(n);if(Math.abs(v)<12){praf=0;return}praf=requestAnimationFrame(f)};
+  praf=requestAnimationFrame(f);
+}
+const pRubber=v=>FMSSIAB.rbRange(v,0,PMAX,H);
+
+/* profile gestures: vertical drag scrolls; a drag from the left edge pops back to the reel interactively */
+let pg=null,suppressClick=false;
+profile.addEventListener('pointerdown',e=>{
+  if(e.button!==0||screen!==2)return;
+  const [x,y]=ptOf(e);stopP();
+  pg={id:e.pointerId,x0:e.clientX,y0:e.clientY,s:S(),py0:py,edge:EB.zone(x),peek:ctaState==='peek'&&!mSpring&&py<=.5&&!!e.target.closest('#cta'),card:ctaState==='card'&&!mSpring&&!!e.target.closest('#cta'),mode:null,samples:[[performance.now(),py]]};
+  if(pg.peek&&peekUpS){peekUpS.cancel();peekUpS=null}             // catch a peek that is still springing back
+  if(pg.card&&cardS){cardS.cancel();cardS=null;pg.cd0=cardDy}else if(pg.card)pg.cd0=0
+});
+profile.addEventListener('pointermove',e=>{
+  if(!pg||e.pointerId!==pg.id)return;
+  const dx=(e.clientX-pg.x0)/pg.s,dy=(e.clientY-pg.y0)/pg.s;
+  if(!pg.mode){
+    if(pg.card&&Math.hypot(dx,dy)>6)pg.mode=Math.abs(dy)>=Math.abs(dx)?'card':'done';   // a drag on the floating card moves only the card
+    else if(pg.edge&&EB.claims(dx,dy))pg.mode='edge';
+    else if(pg.peek&&dy>6&&dy>Math.abs(dx))pg.mode='peek';
+    else if(pg.peek&&dy<-6&&-dy>Math.abs(dx))pg.mode='peekUp';          // an upward drag on the peek expands it, it never scrolls the profile
+    else if(Math.abs(dy)>6)pg.mode='scroll';
+    else return;
+    try{profile.setPointerCapture(e.pointerId)}catch(_){}
+    suppressClick=true;
+    if(pg.mode==='edge'){phone.classList.add('drag-reel');profile.classList.add('drag');EB.begin(pg.samples[0][0])}
+  }
+  const now=performance.now();
+  if(pg.mode==='scroll'){
+    setPScroll(pRubber(pg.py0-dy));pg.samples.push([now,py]);
+  }else if(pg.mode==='peek'){
+    if(ctaState!=='peek'){pg.mode='done';return}
+    peekDy=Math.max(0,dy);renderCta();pg.samples.push([now,peekDy]);
+  }else if(pg.mode==='peekUp'){
+    if(ctaState!=='peek'){pg.mode='done';return}
+    peekDy=peekLift(Math.min(0,dy));renderCta();pg.samples.push([now,peekDy]);
+  }else if(pg.mode==='card'){
+    if(ctaState!=='card'){pg.mode='done';return}
+    cardDy=cardPull(pg.cd0+dy);renderCta();pg.samples.push([now,cardDy]);
+  }else if(pg.mode==='edge'){
+    EB.move(dx);
+  }
+  while(pg.samples.length>2&&now-pg.samples[0][0]>100)pg.samples.shift();
+});
+function edgeRender(p){host()?.edge(p);pushS.stop();pushX=p*W;pushRender()}   // the swipe back moves the same push value
+/* the edge pop: the shared FMSS edge swipe back (../shared/edge-back): past a third of the width or flicked right finishes */
+const EB=FMSSEdgeBack.create({width:W,onMove:edgeRender,onEnd:done=>{
+  phone.classList.remove('drag-reel');profile.classList.remove('drag');
+  if(done){screen=2;backToReelInstant()}else{pushTo(0,true);host()?.edge(null)}}});
+function pUp(e){
+  const d=pg;if(!d||e.pointerId!==d.id)return;pg=null;
+  setTimeout(()=>{suppressClick=false},0);
+  if(!d.mode)return;
+  const s=d.samples,a=s[0],b=s[s.length-1],dt=(b[0]-a[0])/1000,fresh=performance.now()-b[0]<80,v=dt>0&&fresh?(b[1]-a[1])/dt:0;
+  if(d.mode==='scroll'){if(py<0||py>PMAX)return pSettle();pFling(v);return}
+  if(d.mode==='peek'){if(ctaState!=='peek')return;
+    if(peekDy>90||v>500)return dismissPeek(Math.max(0,v));
+    spring(()=>peekDy,q=>{peekDy=q;renderCta()},0,{v,w:20,eps:.3,veps:4});return}
+  if(d.mode==='card'){if(ctaState!=='card')return;
+    if(cardDy>34||v>450)return dismissCard(Math.max(0,v));   // down past a third of its height, or flicked down: it leaves
+    return cardHome(v)}
+  if(d.mode==='peekUp'){if(ctaState!=='peek')return;
+    if(-peekDy>120||v<-500)return expandPeek(Math.min(0,v));
+    return peekBack(v)}
+  if(d.mode==='edge')EB.end((e.clientX-d.x0)/d.s);
+}
+/* peek → full screen by dragging (or wheel / trackpad swiping) it up: the sheet follows, then springs to the top and hands over to the IAB */
+const PEEK_TOP=Y3*W/375-PEEK.y;                        // peekDy with the peek's top edge under the status bar: the IAB's full top (Y3 44px, fmss-hs's status bar height) in recording pt
+const peekLift=dy=>dy<PEEK_TOP?PEEK_TOP-FMSSIAB.rb(PEEK_TOP-dy,H):dy;   // rubber-band past the top
+let peekUpS=null;
+function peekBack(v=0){if(peekUpS)peekUpS.cancel();peekUpS=spring(()=>peekDy,q=>{peekDy=q;renderCta()},0,{v,w:20,eps:.3,veps:4,onDone:()=>{peekUpS=null}})}
+function expandPeek(v=0){
+  if(ctaState!=='peek'||screen!==2)return;
+  if(peekUpS)peekUpS.cancel();ctaState='lifting';setTabs();
+  peekUpS=spring(()=>peekDy,q=>{peekDy=q;renderCta()},PEEK_TOP,{v,w:18,eps:.5,veps:20,onDone:()=>{peekUpS=null;if(screen!==2||ctaState!=='lifting')return;ctaState='peek';openFromProfile()}});
+}
+let wLift=0,wT=0;
+function peekWheel(e){                                 // over the peek: a scroll-up (deltaY > 0) lifts it, past 120pt it expands; never scrolls the profile
+  wheelTo(e,wd(e),d=>{
+    if(ctaState!=='peek'||mSpring)return ctaState==='lifting';
+    if(peekUpS&&!wLift)return true;
+    const n=clamp(wLift+d,0,-PEEK_TOP);if(Math.abs(n-wLift)<.5)return false;   // a downward scroll with the peek at rest: the page scrolls
+    if(peekUpS){peekUpS.cancel();peekUpS=null}
+    wLift=n;peekDy=-wLift;renderCta();
+    clearTimeout(wT);
+    if(wLift>120){wLift=0;expandPeek();return true}
+    wT=setTimeout(()=>{if(ctaState==='peek'&&wLift){wLift=0;peekBack()}},160);return true});
+}
+let instantBack=false;
+function backToReelInstant(){instantBack=true;backToReel()}
+phone.addEventListener('dragstart',e=>e.preventDefault());
+profile.addEventListener('pointerup',pUp);profile.addEventListener('pointercancel',pUp);
+profile.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault()}},true);
+profile.addEventListener('wheel',e=>{if(screen!==2)return;if(ctaState==='card'&&e.target.closest('#cta'))return wheelTo(e,wd(e),()=>true);if(ctaState==='lifting'||(ctaState==='peek'&&py<=.5&&e.target.closest('#cta')))return peekWheel(e);wheelTo(e,wd(e),d=>{const n=clamp(py+d,0,PMAX);if(Math.abs(n-py)<.5)return false;stopP();setPScroll(n);return true})},{passive:false});
+
+/* ---------- page load: the shared IAB timing (1140ms bar, page fades in after 1/3) ---------- */
+let loadAnims=[],loads=0,bnT0=0;
+function resetLoad(){loadAnims.forEach(a=>a.cancel());loadAnims=[]}
+function loadInto(which){                              // the peek's page: the IAB's own bar + fade (FMSSIAB.playLoad); the IAB sheet loads itself (onLoad)
+  resetLoad();loads++;bnT0=performance.now();setBanner();
+  const bar=$(which+'Load');loadAnims=FMSSIAB.playLoad(bar,bar.firstElementChild,$(which+'Pg'))||[];
+}
+/* nike.com's rotating promo banner, the three messages seen in the recording, 6s each from page load */
+const BN=['shop','gift','memb'];
+function setBanner(){const i=Math.floor((performance.now()-bnT0)/6000)%3,b=BN[i];if(root.dataset.bn===b)return;root.dataset.bn=b;
+  document.querySelectorAll('.bn').forEach(el=>el.classList.toggle('on',el.classList.contains('bn-'+b)))}
+setInterval(setBanner,250);setBanner();
+
+/* ---------- the profile's peek / card → the same IAB sheet (fmss-cb's), then back to the card ----------
+   From the peek the sheet takes over at the peek's own top edge (the page is already loaded) and springs to full, the header blending
+   half → full on the way; from the floating card it rises from the bottom with the full header held and the page loading. */
+const PT=375/W;                                        // recording pt → fmss-cb px
+function openFromProfile(){
+  if(screen!==2||iab.state!==1||(ctaState!=='peek'&&ctaState!=='card'))return;
+  const src=ctaState;stopP();iabFrom='profile';
+  stopScroll();setScroll(0);
+  if(src==='peek'){
+    iab.setY(Math.max(Y3,(PEEK.y+peekDy*(1-clamp(m)))*PT));peekDy=0;cta.hidden=true;   // the peek hands over instantly (recording 22.83s)
+    ctaState='full';go(3,{hold:0,load:false,entry:'collapse'});        // no fresh load: the peek's page carries over
+    setLive('In-app browser open: nike.com');
+  }else{
+    iab.setY(Y1);ctaState='full';go(3,{entry:'collapse'});later(()=>{if(iab.state>1)cta.hidden=true},64);
+  }
+  setTabs();
+  if(kbd)setTimeout(()=>iab.x.focus({preventScroll:true}),0);
+}
+
+/* ---------- controls ---------- */
+$('author').addEventListener('click',openProfile);
+$('back').addEventListener('click',backToReel);
+cta.addEventListener('click',e=>{if(e.target.closest('#cardX'))return;openFromProfile()});
+cta.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+cta.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===cta){e.preventDefault();openFromProfile()}});
+$('cardX').addEventListener('click',e=>{e.stopPropagation();dismissCard()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;userActed();if(iab.state!==1){close();if(kbd)(iabFrom==='profile'?$('back'):$('shop')).focus({preventScroll:true})}else if(screen===2)backToReel()});
+
+/* ---------- theme toggle + follow site theme (same as fmss-cb) ---------- */
+$('theme').addEventListener('click',()=>{const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem('dbh-theme',n)}catch(_){}} );
+(function(){if(new URLSearchParams(location.search).get('theme'))return;const h=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');const sync=()=>{let t=null;try{t=localStorage.getItem('dbh-theme')}catch(_){}if(t!=='dark'&&t!=='light')t=mq.matches?'dark':'light';if(h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)};addEventListener('storage',e=>{if(e.key===null||e.key==='dbh-theme')sync()});mq.addEventListener('change',sync);try{if(parent!==window&&parent.document){const pd=parent.document.documentElement;new MutationObserver(()=>{const t=pd.getAttribute('data-theme');if((t==='dark'||t==='light')&&h.getAttribute('data-theme')!==t)h.setAttribute('data-theme',t)}).observe(pd,{attributes:true,attributeFilter:['data-theme']})}}catch(_){}})();
+
+/* ---------- idle autoplay: mirrors the recording (tap Nike → peek → scroll, card, back to top ×2 → tap peek → × → back) ---------- */
+const finger=$('finger');
+const glog=[];
+let autoOn=false,token=0,visible=false,interacted=false,uShow=false;
+const sleep=(ms,tk)=>new Promise((res,rej)=>setTimeout(()=>tk===token?res():rej('x'),ms));
+const easeIO=q=>-(Math.cos(Math.PI*q)-1)/2,easeOut=q=>1-Math.pow(1-q,3);
+function fingerAt(x,y){finger.style.translate=`${x}px ${y}px`;finger.dataset.x=x.toFixed(2);finger.dataset.y=y.toFixed(2)}
+function frames(ms,tk,fn){const t0=performance.now();return new Promise((res,rej)=>{const f=now=>{if(tk!==token)return rej('x');const q=clamp((now-t0)/ms);fn(q);q<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+async function tap(target,x,y,tk,fn){
+  glog.push({kind:'tap',target,x,y});
+  fingerAt(x,y);finger.classList.add('on');await sleep(320,tk);
+  finger.classList.add('down');await sleep(150,tk);
+  finger.classList.remove('down');fn();await sleep(120,tk);
+  finger.classList.remove('on');await sleep(240,tk);
+}
+/* drag the profile like a thumb: content follows 1:1, then let go into the real fling/bounce physics */
+async function swipe(dist,ms,tk,flingV=0){
+  stopP();const x=250,y0=dist>0?620:300,s0=py;glog.push({kind:'scroll',target:'profile',from:s0,to:s0+dist});
+  fingerAt(x,y0);finger.classList.add('on');await sleep(260,tk);
+  finger.classList.add('down');await sleep(100,tk);
+  gUndo=()=>{stopP();pBack=spring(()=>py,setPScroll,s0,{w:18,eps:.3,veps:8,onDone:()=>{pBack=null}})};   // a real press: back to the step start
+  await frames(ms,tk,q=>{const e=easeIO(q);setPScroll(pRubber(s0+dist*e));fingerAt(x,y0-dist*e*.9)});
+  gUndo=null;finger.classList.remove('down');
+  if(flingV)pFling(flingV);else pSettle();
+  await sleep(120,tk);finger.classList.remove('on');await sleep(240,tk);
+}
+/* the demo as steps: a number is a wait (a hover may hold during it), a function is one gesture (always finishes under a hover) */
+const STEPS=[
+  4700,tk=>tap('author',32,630,tk,openProfile),                 // reel plays, then tap Nike (the avatar, 30,588 px)
+  2200,tk=>swipe(300,1100,tk),                                  // peek slides up and loads; scroll: peek collapses into the card
+  2000,tk=>swipe(-300,520,tk,-1800),                            // back to the very top: peek springs back
+  2000,tk=>swipe(420,900,tk,2200),                              // down again, all the way
+  2000,tk=>swipe(-560,600,tk,-2600),                            // fling up: rubber-band at the top, peek returns
+  2200,tk=>tap('peek',201,770,tk,openFromProfile),
+  1500,tk=>tap('x',372,73,tk,close),                           // × centre (347,68 px)
+  1700,tk=>tap('back',24,88,tk,backToReel),
+  600];
+function fingerOff(){finger.classList.remove('on','down')}
+const realBusy=()=>!!(iab.sc||pg||iab.drag);
+function reset(){                                   // the clean start, instantly (under the crossfade cover; hosted: the host's reset)
+  const was=screen;clearLater();stopP();stopScroll();
+  if(peekUpS){peekUpS.cancel();peekUpS=null}clearTimeout(wT);wLift=0;if(cardS){cardS.cancel();cardS=null}cardDy=0;
+  pg=null;
+  [profile,reel,$('reelDim')].forEach(el=>el.style.transition='none');
+  phone.classList.remove('pushed','drag-reel');profile.classList.remove('drag');
+  screen=1;pushTo(W,true);tb.setExit(1);setSurface();setCta('hidden');peekDy=0;setPScroll(0);
+  resetLoad();iabFrom='reel';iab.reset();capHome();         // the IAB's clean start
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{[profile,reel,$('reelDim')].forEach(el=>el.style.transition='')}));
+  setTabs();resumeReel();fingerOff();if(was!==1)host()?.push(false,true);homeS=null;homeTell(true);   // always told: the host's cue that this is the clean start
+}
+/* ---------- when the demo runs (v101) ----------
+   The demo autoplays ONLY inline on the case page (?inline=1, not lifted full screen), while visible. Full screen (html.embed-full,
+   desktop js/proto-fs.js or phone js/case.js) never autoplays: entering it stops the demo and lands on the clean start, and the
+   prototype then moves only on real input, however long it sits idle. Back inline, the demo runs again from a clean start. */
+const FINE=matchMedia('(hover:hover) and (pointer:fine)');
+const isFine=e=>e.pointerType!=='touch'&&FINE.matches;
+let lastInput=0,hov=false,hovT=0,stepI=0,inStep=false,broken=false,userDirty=false,gUndo=null,pageScrollT=0,fwdT=0;
+const wait=(ms,tk)=>new Promise((res,rej)=>{const t0=performance.now();const f=()=>{if(tk!==token)return rej('x');const left=ms-(performance.now()-t0);left<=0?res():setTimeout(f,Math.min(50,left))};f()});
+async function loop(tk){
+  while(tk===token){
+    const s=STEPS[stepI];
+    if(typeof s==='number')await wait(s,tk);
+    else{inStep=true;await s(tk);inStep=false}
+    stepI=(stepI+1)%STEPS.length;
+  }
+}
+const xf=document.createElement('div');xf.className='abs xf';xf.setAttribute('aria-hidden','true');phone.appendChild(xf);
+function xfade(tk){                                 // ≈250ms: fade to the screen colour, reset underneath, fade back in
+  if(RM.matches||!xf.animate){reset();return Promise.resolve()}
+  return new Promise((res,rej)=>{const a=xf.animate([{opacity:0},{opacity:1}],{duration:120,easing:'ease-in',fill:'forwards'});
+    a.onfinish=()=>{reset();xf.animate([{opacity:1},{opacity:0}],{duration:130,easing:'ease-out'}).onfinish=()=>{tk===token?res():rej('x')};a.cancel()}})
+}
+/* inline on a case page (?inline=1, the page puts a click target over the frame that opens it full screen): autoplay only, no input
+   model at all; once the page lifts it full screen (html.embed-full) the input model below applies and the demo never runs */
+const INLP=/[?&]inline=1\b/.test(location.search),INL=()=>INLP&&!document.documentElement.classList.contains('embed-full');
+let wasInl=INL();
+if(INLP)new MutationObserver(()=>{const i=INL();if(i===wasInl)return;wasInl=i;
+  if(!i){stopAuto();reset();stepI=0;broken=userDirty=false;lastInput=0;hov=false;return}   // into full screen: the clean start, no demo
+  if(stepI||userDirty)broken=true;sched()})
+  .observe(document.documentElement,{attributes:true,attributeFilter:['class']});   // back inline: the demo runs again from a clean start
+const HOSTED_=HOSTED;
+function canRun(){return !HOSTED_&&!(/[?&]auto=0\b/.test(location.search))&&!RM.matches&&visible&&!document.hidden&&INL()}
+function startAuto(){
+  if(autoOn||!canRun())return;
+  autoOn=true;const tk=++token;frame.dataset.autoplay='on';
+  const run=()=>loop(tk).catch(()=>{});
+  if(broken||userDirty){broken=userDirty=false;stepI=0;xfade(tk).then(run,()=>{})}else run();
+}
+function stopAuto(){
+  if(!autoOn)return;autoOn=false;token++;frame.dataset.autoplay='off';fingerOff();
+  if(inStep){inStep=false;broken=true}
+  if(gUndo){const u=gUndo;gUndo=null;u()}
+}
+function sched(){if(!autoOn&&canRun())startAuto()}
+function userActed(){
+  if(INL())return;
+  host()?.acted();lastInput=performance.now();interacted=true;userDirty=true;
+}
+function hovOn(){if(hov||INL())return;hov=true;hovT=performance.now();host()?.hover(true);}
+function hovOff(){if(!hov)return;hov=false;host()?.hover(false);}
+const inPhone=e=>{const r=phone.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
+/* phone-only input: a fine press acts at once; a touch only once it ends as a tap or a drag inside the mock (a touch the browser
+   turns into a page scroll is cancelled and never counts) */
+frame.addEventListener('pointerdown',e=>{if(!e.isTrusted||!inPhone(e))return;if(isFine(e))hovOn();userActed()},{capture:true,passive:true});
+frame.addEventListener('keydown',e=>{if(e.isTrusted)userActed()},{capture:true,passive:true});
+frame.addEventListener('focusin',e=>{if(e.isTrusted&&frame.matches(':focus-visible, :focus-within'))userActed()});
+/* fine cursor on the phone: hover starts with real movement (not the synthetic enter/move of the page scrolling under a still cursor) */
+phone.addEventListener('pointermove',e=>{if(!e.isTrusted||!isFine(e))return;if(!hov&&(e.movementX||e.movementY)&&performance.now()-pageScrollT>300)hovOn()});
+phone.addEventListener('pointerleave',e=>{if(isFine(e)&&!realBusy())hovOff()});
+/* the page around the frame: its own scrolling (not ours) blocks the mock from taking the wheel for 500ms */
+try{top.addEventListener('scroll',()=>{if(performance.now()-fwdT>150)pageScrollT=performance.now()},{capture:true,passive:true})}catch(_){}
+/* wheel: the mock takes it only once engaged (stopped by real input, or the cursor has rested on the phone ≥300ms), never while the
+   demo drives. A wheel the mock cannot use (at its scroll ends) goes to the page: natively when it starts there, forwarded when a
+   gesture the mock was consuming runs into the end. */
+let wSeqT=0,wMode='';
+function wheelOK(){const now=performance.now();if(autoOn||now-pageScrollT<500)return false;return HOSTED_||!!lastInput||(hov&&now-hovT>=300)}
+function fwdWheel(e){const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;fwdT=performance.now();try{top.scrollBy(e.deltaX*k,e.deltaY*k)}catch(_){try{parent.postMessage({type:'fmss:wheel',dx:e.deltaX*k,dy:e.deltaY*k},'*')}catch(_){}}}
+function wheelTo(e,d,apply){
+  if(INL())return;
+  const now=performance.now(),fresh=now-wSeqT>180;wSeqT=now;
+  if(fresh)wMode=wheelOK()?'mock':'page';
+  if(wMode==='page')return;
+  if(apply(d)){wMode='mock';if(e.cancelable)e.preventDefault();userActed();return}
+  if(fresh){wMode='page';return}
+  wMode='fwd';if(e.cancelable){e.preventDefault();fwdWheel(e)}
+}
+const wd=e=>e.deltaMode===1?e.deltaY*16:e.deltaY;
+window.__v95=()=>({inStep,stepI,isWait:typeof STEPS[stepI]==='number',hov,broken,userDirty,lastInput,wMode,auto:autoOn});   // test hook
+
+/* ---------- reel video: keep it playing (muted, inline, looped) — same retry + animated-WebP fallback as fmss-cb ---------- */
+if(HOSTED){vid.removeAttribute('autoplay');vid.preload='none';vid.removeAttribute('src');vid.removeAttribute('poster');vid.load()}   // hosted: the host plays its own reel
+vid.muted=true;vid.defaultMuted=true;vid.playsInline=true;vid.setAttribute('webkit-playsinline','');
+let vidArmed=false;
+let userPaused=false,vidKick=0;                // userPaused: tapped to pause, so nothing auto-resumes it; vidKick: a first gesture just (re)started a refused autoplay
+const vidShould=()=>!HOSTED&&visible&&!document.hidden&&!userPaused;
+function vidGesture(){if(vidMode!=='video'||!vidShould()||!vid.paused)return;vid.muted=true;vidKick=performance.now();const p=vid.play();if(p&&p.then)p.then(vidDisarm,()=>{})}
+function vidArm(){if(vidArmed)return;vidArmed=true;['touchend','click','keydown','pointerup'].forEach(ev=>document.addEventListener(ev,vidGesture,{capture:true,passive:true}))}
+function vidDisarm(){if(!vidArmed)return;vidArmed=false;['touchend','click','keydown','pointerup'].forEach(ev=>document.removeEventListener(ev,vidGesture,{capture:true}))}
+const vidAlt=$('vidAlt');
+let vidMode='video',vidSince=0,vidT0=-1,altT0=0;   // altT0: when the fallback image started animating
+function altShow(){if(userPaused){vidMode='video';return}vidAlt.classList.add('on');altT0=performance.now();vidDisarm();try{vid.pause()}catch(e){}vid.style.visibility='hidden'}   // paused meanwhile: the <video> keeps its paused frame
+function altUse(mode){vidMode=mode;vidAlt.onload=altShow;vidAlt.onerror=()=>{if(vidMode==='img-mp4')altUse('img-webp')};vidAlt.src=mode==='img-mp4'?'assets/reel.mp4?v=361':'assets/reel.webp?v=361'}
+function vidFallback(why){if(vidMode!=='video')return;vidAlt.dataset.why=why;altUse(/[?&]alt=mp4\b/.test(location.search)?'img-mp4':'img-webp')}
+setInterval(()=>{
+  if(vidMode!=='video')return;
+  if(!vidShould()){vidSince=0;return}
+  const now=performance.now(),t=vid.currentTime;
+  if(!vidSince||t!==vidT0){vidSince=now;vidT0=t;return}
+  if(now-vidSince>(vid.paused?1500:6000))vidFallback(vid.paused?'paused':'stalled');
+},250);
+/* tap to pause: video.pause() holds the current frame, and play() resumes from it. When autoplay was refused (iOS) the reel sits paused
+   without the user asking: that first tap starts it and is not a pause.
+   The animated-image fallback cannot pause (and a canvas copy of it is its FIRST frame in Safari), so pausing it hands the reel back to
+   the <video>, paused at the image's current position: played and paused inside this tap (a user gesture, so iOS loads it even in Low
+   Power Mode), seeked there, and shown over the image once that frame is ready; resuming then plays the <video> on from that frame. */
+function altPause(){
+  const el=(performance.now()-altT0)/1000;vidMode='video';
+  const show=()=>{if(vidMode==='video'&&userPaused){vid.style.visibility='';vidAlt.classList.remove('on')}};
+  const seek=()=>{if(!userPaused)return;vid.pause();const d=vid.duration,t=d>0?el%d:0;
+    if(vid.readyState>=2&&Math.abs(vid.currentTime-t)<.02)show();else{vid.addEventListener('seeked',show,{once:true});vid.currentTime=t}};
+  const ready=()=>{if(vid.readyState>=1)seek();else vid.addEventListener('loadedmetadata',seek,{once:true})};
+  vid.muted=true;const p=vid.play();if(p&&p.then)p.then(ready,ready);else ready();
+}
+function setPaused(on,tap){
+  if(userPaused===on)return;userPaused=on;pz.set(on,tap);
+  if(vidMode==='video'){if(on)vid.pause();else playVid()}else if(on)altPause();
+  setLive(on?'Reel paused':'Reel playing');
+}
+function resumeReel(){setPaused(false)}
+function mediaTap(){
+  if(vidMode!=='video'&&!vidAlt.classList.contains('on'))return;   // fallback image not shown yet: the poster is not playing, nothing to pause
+  if(vidMode==='video'&&!userPaused&&(vid.paused||performance.now()-vidKick<700)){
+    if(vid.paused){vid.muted=true;const p=vid.play();if(p&&p.then)p.then(vidDisarm,()=>{})}
+    vidKick=0;return;                                           // this tap was the start; the next one pauses
+  }
+  setPaused(!userPaused,true);
+}
+function vidRefused(e){return e&&(e.name==='NotAllowedError'||e.name==='NotSupportedError')}
+function playVid(){
+  if(vidMode!=='video'||!vidShould()||!vid.paused)return;
+  vid.muted=true;
+  const p=vid.play();
+  if(p&&p.then)p.then(vidDisarm,e=>{if(vid.paused){vidArm();if(vidRefused(e))vidFallback('refused')}});
+}
+vid.addEventListener('playing',vidDisarm);
+vid.addEventListener('canplay',playVid);
+vid.addEventListener('pause',()=>{if(vidMode==='video'&&vidShould())setTimeout(playVid,250)});
+addEventListener('pageshow',playVid);
+let seen=false,held=false;   // held: phone full screen turned to landscape (js/case.js embed:hold / embed:release), the device is hidden
+addEventListener('demo:host',()=>setVis());addEventListener('embed:hold',()=>{held=true;setVis()});addEventListener('embed:release',()=>{held=false;setVis()});
+new IntersectionObserver(es=>{seen=es[0].isIntersecting;setVis()},{threshold:.35}).observe(frame);
+function setVis(){
+  visible=(seen||demoClock.hosted)&&!held;   // hosted: the page picks which demo plays and pauses (freezes) the rest, see shared/demo/demo-clock.js
+  if(visible){playVid();sched()}
+  else{if(vidMode==='video')vid.pause();stopAuto()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vidMode==='video')vid.pause();stopAuto()}else{playVid();sched()}});
+RM.addEventListener&&RM.addEventListener('change',()=>{if(RM.matches)stopAuto()});
+
+/* ---------- real pointer → touch-indicator circle (same as fmss-cb) ---------- */
+const uf=$('ufinger');
+let ux=0,uy=0,uraf=0,uTouch=null;
+function uWrite(){uf.style.translate=`${ux.toFixed(2)}px ${uy.toFixed(2)}px`}
+function uPos(e,sync){[ux,uy]=ptOf(e);
+  if(sync){cancelAnimationFrame(uraf);uraf=0;uWrite()}else if(!uraf)uraf=requestAnimationFrame(()=>{uraf=0;uWrite()})}
+function uOn(e){uPos(e,true);if(!uShow){uShow=true;uf.classList.add('on');phone.classList.add('u-on');host()?.uIn()}}
+function uOff(){if(!uShow)return;uShow=false;uf.classList.remove('on','down');phone.classList.remove('u-on')}
+/* fine pointer: the normal cursor stays (hand on tappables, grab on handles); the circle shows only while pressing. Touch: same as before. */
+phone.addEventListener('pointermove',e=>{if(!e.isTrusted)return;if(uShow&&(e.pointerId===uTouch||isFine(e)))uPos(e)});
+phone.addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!isFine(e))uTouch=e.pointerId;uOn(e);uf.classList.add('down')});
+function uUp(e){if(!e.isTrusted)return;uf.classList.remove('down');
+  if(e.pointerId===uTouch){uTouch=null;uOff()}
+  else if(isFine(e)){uOff();if(!inPhone(e))hovOff()}}
+window.addEventListener('pointerup',uUp,true);window.addEventListener('pointercancel',uUp,true);
+
+setTabs();renderCta();
+(window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>profile.querySelectorAll('img').forEach(i=>i.decode&&i.decode().catch(()=>{})));   // decode the profile's images ahead of the first push, so its first frames are not spent decoding them
+window.__pf={get screen(){return screen},get cta(){return ctaState},get m(){return m},get iab(){return iab},get busy(){return !!(iab.busy||mSpring||peekUpS)},get pscroll(){return py},get scroll(){return iab.scroll},get loads(){return loads},get vidMode(){return vidMode},get gestures(){return glog.slice()},get loading(){return iab.loading||loadAnims.some(a=>a.playState==='running')},get banner(){return root.dataset.bn},get state(){return iab.state},get y(){return iab.y},get iabFrom(){return iabFrom},get rbusy(){return !!(iab.busy||iab.drag)},get paused(){return userPaused},get vidPaused(){return vid.paused},get uShow(){return uShow},get dragging(){return !!(iab.sc||pg||iab.drag)},get hov(){return hov},get auto(){return autoOn},get lastInput(){return lastInput},get stepI(){return stepI},uOff,resetNow:reset,
+  go,openIabFull,close,openFromProfile,mediaTap,
+  openProfile,backToReel,dismissCard,setPScroll,pFling,setScroll,toCard,toPeek};
+setState(1);render();                                // the IAB's start state (as fmss-cb): sheet, toolbar and status band parked off screen
+})();
+</script>
+</body>
+</html>

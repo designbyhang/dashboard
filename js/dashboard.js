@@ -51,7 +51,7 @@
     document.querySelectorAll("#page-choices button").forEach(function (el) {
       el.setAttribute("aria-pressed", el === button ? "true" : "false");
     });
-    frame.title = button.textContent.indexOf("FMSS") === 0 ? "Staging copy of the FMSS case study" : "Staging copy of the homepage";
+    frame.title = "Staging copy of " + (button.getAttribute("data-page") === "staging/index.html" ? "the homepage" : "the " + button.textContent.replace(" case study", "") + " case study");
     frame.src = button.getAttribute("data-page");
   });
 
@@ -69,9 +69,12 @@
   function fitStage(mode) {
     if (mode) stageMode = mode;
     var target = DEVICE[stageMode] || DEVICE.desktop;
-    var box = stageWrap.clientWidth;
+    var host = stageWrap.parentElement;
+    var cs = getComputedStyle(host);
+    var box = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var height = stageWrap.clientHeight;
     var scale = Math.min(1, box / target);
+    stageWrap.style.width = Math.min(box, Math.round(target * scale)) + "px";
     frame.style.width = target + "px";
     frame.style.height = Math.round(height / scale) + "px";
     frame.style.transform = "translateX(-50%) scale(" + scale + ")";

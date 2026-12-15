@@ -1,0 +1,11 @@
+/* FMSS shared device tokens: the one source for the phone's device frame (bezel) colour in every FMSS demo
+   (fmss-cb, fmss-hs, fmss-profile, fmss-sol1, fmss-sol2: .bezel-fill reads var(--bezel), drawn under the screen, never over it).
+   Follows the site theme: near-black #111 in light, #868686 grey in dark (#E0E0E0 40% darker). Colour only; the
+   frame's width and geometry live with each demo's device markup. */
+:root{--bezel:#111}
+html[data-theme=dark]{--bezel:#868686}
+/* full screen (html.embed-full, set by the case page while the prototype is lifted into its layer): the bezel takes the new theme in
+   the same frame as the layer behind it, which switches instantly (css/hang-egg.css, css/proto-fs.css). With the 400ms fade the
+   bezel was still #111 on the dark #161616 layer for the first frames of a light->dark toggle, so its 8px frame vanished and the
+   phone looked ~4% smaller, then grew back as the grey faded in. Inline (case page cross-fading its own colours) keeps the fade. */
+html.embed-full .bezel-fill{transition:none}
