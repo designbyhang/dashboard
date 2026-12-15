@@ -107,8 +107,10 @@ a { color: inherit; }
 /* Separator dot: plain middle dot with one regular space on each side, no margin or padding, same size and color as the line */
 .acrostic .sep { font: inherit; letter-spacing: inherit; word-spacing: normal; color: inherit; }
 /* Mono labels: same style as the case study pages (case.css shared mono rule): Bitcount Grid Single 14px, 400, .04em, Title Case, dark gray.
-   Used by the page kicker, section numbers, jump nav, and the How I design / How I lead labels. */
+   Section numbers (.kicker) and section labels (.sub-kicker). */
 .kicker, .sub-kicker { font-family: "Bitcount Grid Single", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; font-weight: 400; font-style: normal; letter-spacing: 0.04em; word-spacing: -0.32em; text-transform: none; color: #333; }
+/* Mast kicker: the homepage header brand (.home .brand). Bitcount 14px/1, .04em, -.32em, uppercase, ink. */
+.mast .kicker { font: 400 14px/1 "Bitcount Grid Single", ui-monospace, Menlo, monospace; letter-spacing: 0.04em; word-spacing: -0.32em; text-transform: uppercase; color: var(--ink); }
 /* Two-column section grid, matches case study .sec-grid: 232px label column, 48px gap, stacks under 900px */
 .sec-grid { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 0 var(--s12); align-items: start; }
 /* label sits 8px down so its 24px line box centers on the first 40px line of the text beside it (same for Design Philosophy, How I design, How I lead) */
